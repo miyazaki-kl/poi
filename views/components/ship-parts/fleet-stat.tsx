@@ -315,6 +315,21 @@ const CountdownLabel = memo(
 )
 CountdownLabel.displayName = 'CountdownLabel'
 
+/** The expedition a fleet is away on */
+const MissionName = ({ fleetId }: { fleetId: number }) => {
+  const { t } = useTranslation('resources')
+  const mission = useSelector((state: RootState) => {
+    const missionId = state.info?.fleets?.[fleetId]?.api_mission?.[1]
+    return missionId ? state.const?.$missions?.[missionId] : undefined
+  })
+  return mission ? (
+    <span className="expedition-mission">
+      {' '}
+      {mission.api_disp_no} - {t(`resources:${mission.api_name}`)}
+    </span>
+  ) : null
+}
+
 const tykuSelectorFactory = memoizeId((fleetId: number) =>
   createSelector(fleetShipsEquipDataWithEscapeSelectorFactory(fleetId), (equipsData = []) =>
     getTyku(equipsData),
@@ -702,6 +717,7 @@ export const FleetStat = memo(({ fleetId, isMini, isMainView = false }: FleetSta
                   shouldNotify={!inExpedition && !inBattle && !isMainView && !!canNotify}
                 />
               </Item>
+              {inExpedition && <MissionName fleetId={fleetId} />}
               {!inExpedition && completeTime > 0 && (
                 <> {t('main:UntilAllCond', { cond: condTarget })}</>
               )}

@@ -18,6 +18,7 @@ import { dispatchBattleResult } from './battle'
 import { saveQuestTracking, schedualDailyRefresh } from './info/quests'
 import { dockingCompleteObserver } from './info/repairs'
 import { equipsCrossSliceMiddleware } from './middlewares/equips-cross-slice'
+import { expeditionLogMiddleware } from './middlewares/expedition-log'
 import { questGoalsFcdMiddleware } from './middlewares/quest-goals-fcd'
 import { questsCrossSliceMiddleware } from './middlewares/quests-cross-slice'
 import { resourceHistoryMiddleware } from './middlewares/resource-history'
@@ -112,6 +113,7 @@ export const store: Store<RootState> = createStore(
       questGoalsFcdMiddleware,
       selectorCachesMiddleware,
       resourceHistoryMiddleware,
+      expeditionLogMiddleware,
     ),
   ),
 )

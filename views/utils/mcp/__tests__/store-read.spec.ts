@@ -33,6 +33,7 @@ const emptyInfo: InfoState = {
   presets: { api_max_num: 0, api_deck: {} },
   server: { ip: null, id: null, name: null },
   useitems: {},
+  expeditionLog: [],
 }
 
 // A real port capture through the info reducer, and real api_start2 master data.

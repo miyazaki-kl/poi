@@ -350,6 +350,7 @@ const baseState: Partial<RootState> = {
     server: { id: 1, ip: '203.104.209.71', name: '呉' },
     ships,
     useitems: {},
+    expeditionLog: [],
   },
   sortie: {
     combinedFlag: 0,

@@ -30,4 +30,14 @@ describe('panels under the game', () => {
       ],
     })
   })
+
+  it('draws the construction docks as tall as the resources, without saving that', () => {
+    const resources = panel('resource-panel', 0)
+    const docks = { ...panel('construction-panel', 6), h: 9, minH: 9 }
+    const layout = { lg: [resources, docks] }
+    const drawn = withoutMovedPanels(layout)
+
+    expect(drawn.lg?.[1]).toEqual({ ...docks, h: resources.h, minH: resources.h })
+    expect(restoreMovedPanels(drawn, layout)).toEqual(layout)
+  })
 })

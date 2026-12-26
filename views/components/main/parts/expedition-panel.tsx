@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { createSelector } from 'reselect'
 import { css, styled } from 'styled-components'
+import { PanelTitle } from 'views/components/etc/panel-title'
 import { getStore } from 'views/create-store'
 import { ROOT } from 'views/env'
 import i18next from 'views/env-parts/i18next'
@@ -143,6 +144,7 @@ export const ExpeditionPanel = ({
   const { t } = useTranslation('main')
   return (
     <CardWrapper elevation={editable ? 2 : 0} interactive={editable}>
+      {alwaysVisible && <PanelTitle>{t('main:Expedition')}</PanelTitle>}
       {range(1, 4).map((i) => {
         const [status, expeditionId, rawCompleteTime] = fleetsExpedition[i] ?? [-1, 0, -1]
         const fleetName = fleetNames?.[i] ?? '???'

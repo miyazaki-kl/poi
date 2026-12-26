@@ -22,6 +22,9 @@ const Container = styled.div`
 
 const Fleet = styled.div`
   display: flex;
+
+  /* the ship rows stack above 100 among themselves, which must not cover the quest tooltips */
+  isolation: isolate;
   flex: 1 1 0;
   flex-direction: column;
   min-width: 0;
@@ -36,6 +39,9 @@ const Side = styled.div`
   gap: 2px;
   min-width: 180px;
   overflow: auto;
+
+  /* the quests, expeditions and docks are read at a glance, so they are drawn larger */
+  zoom: 1.25;
 
   .countdown-timer-label {
     flex: none;
@@ -57,12 +63,12 @@ const Quests = styled.div`
 
 const Expeditions = styled.div`
   display: flex;
-  flex: 0 0 88px;
+  flex: 0 0 110px;
   flex-direction: column;
 `
 
 const Repairs = styled.div`
-  flex: 0 0 120px;
+  flex: 0 0 142px;
 
   /* one dock per row, however wide the card is */
   ${Panel} {
