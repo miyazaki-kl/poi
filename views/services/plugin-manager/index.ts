@@ -59,6 +59,8 @@ const PLUGIN_NODE_MODULES_PATH = join(PLUGIN_PATH, 'node_modules')
 const getPluginPath = (packageName: string) => join(PLUGIN_PATH, 'node_modules', packageName)
 const getPluginExtraPath = (packageName: string) =>
   join(PLUGIN_EXTRA_PATH, 'node_modules', packageName)
+// Customised plugins shipped with this fork; see bundled-plugins/README.md.
+const SHIPPED_PLUGIN_PATH = join(ROOT, 'bundled-plugins')
 const PLUGIN_DATA_PATH = join(ROOT, 'assets', 'data', 'plugin.json')
 const BUNDLED_PLUGINS: Record<string, BundlePluginMeta> = readJsonSync(PLUGIN_DATA_PATH)
 
@@ -108,6 +110,16 @@ class PluginManager extends EventEmitter {
     return sortPlugins(paths.flat())
   }
 
+  // Marked as extra, so that they are never updated over from the registry
+  private async readShippedPlugins(): Promise<Plugin[]> {
+    const paths = await Promise.all(
+      PLUGIN_NAME_PATTERNS.map((pattern) =>
+        this.readFromWildcardPath(join(SHIPPED_PLUGIN_PATH, pattern), true),
+      ),
+    )
+    return paths.flat()
+  }
+
   private mergePlugins(plugins: Plugin[], extraPlugins: Plugin[]): Plugin[] {
     const extraPluginIdSet = new Set(extraPlugins.map((plugin) => plugin.id))
     return sortPlugins([
@@ -127,7 +139,10 @@ class PluginManager extends EventEmitter {
   async readPlugins(): Promise<Plugin[]> {
     const plugins = await this.readPluginDirectories(PLUGIN_PATH)
     const extraPlugins = await this.readPluginDirectories(PLUGIN_EXTRA_PATH, true)
-    const mergedPlugins = await this.enablePlugins(this.mergePlugins(plugins, extraPlugins))
+    const shippedPlugins = await this.readShippedPlugins()
+    const mergedPlugins = await this.enablePlugins(
+      this.mergePlugins(this.mergePlugins(plugins, shippedPlugins), extraPlugins),
+    )
     notifyFailed(mergedPlugins)
     dispatch(createPluginInitializeAction(mergedPlugins))
     return mergedPlugins

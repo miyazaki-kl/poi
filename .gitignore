@@ -41,6 +41,7 @@ node_modules
 build/download
 app_compiled/
 dist/
+!/bundled-plugins/*/dist/
 
 # Storybook
 storybook-static/
