@@ -58,6 +58,24 @@ export const FleetColumn = styled.div<{ $split?: boolean }>`
   }
 `
 
+/* the odds take what they need, the log what is left */
+export const ExpeditionColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  > :first-child {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  > :last-child {
+    flex: 1 1 0;
+    min-height: 80px;
+  }
+`
+
 export const PluginAppTabpane = styled(PoiAppTabpane)`
   height: 100%;
   padding-bottom: 8px;
