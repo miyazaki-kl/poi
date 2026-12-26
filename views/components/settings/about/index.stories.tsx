@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import React from 'react'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { styled } from 'styled-components'
-import { getStore } from 'views/create-store'
 import i18next from 'views/env-parts/i18next'
 
 import { emitUpdaterEvent } from '../../../../.storybook/shims/electron-remote'
@@ -231,13 +230,6 @@ export const FcdAndWctfUpdatePanel = {
     expect(canvas.getByText('0.0.0')).toBeVisible()
     expect(canvas.getByText(i18next.t('setting:poi internal data'))).toBeVisible()
     expect(canvas.getByText(i18next.t('setting:Who Calls The Fleet Database'))).toBeVisible()
-
-    const beta = canvas.getByRole('checkbox', {
-      name: i18next.t('setting:Check update of beta version'),
-    })
-    expect(beta).not.toBeChecked()
-    await userEvent.click(beta)
-    await waitFor(() => expect(getStore('config.poi.update.beta')).toBe(true))
 
     await userEvent.click(updateButtons[0])
     await waitFor(() => expect(updateButtons[0]).toBeEnabled())

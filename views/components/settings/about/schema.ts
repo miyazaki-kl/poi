@@ -4,8 +4,6 @@ export const ABOUT_TAB_ID = -1
 export const ABOUT_TAB_TITLE = 'About'
 
 export const ABOUT_ENTRY = {
-  checkUpdate: 'about.check-update',
-  betaUpdate: 'about.beta-update',
   fcd: 'about.fcd',
   wctfDb: 'about.wctf-db',
   gpuStatus: 'about.gpu-status',
@@ -20,14 +18,6 @@ export const createAboutSchema = (): SettingsTabSchema => ({
       id: 'about.update',
       title: 'Update',
       entries: [
-        {
-          id: ABOUT_ENTRY.checkUpdate,
-          label: 'Check Update',
-        } satisfies SettingsEntry,
-        {
-          id: ABOUT_ENTRY.betaUpdate,
-          label: 'Check update of beta version',
-        } satisfies SettingsEntry,
         {
           id: ABOUT_ENTRY.fcd,
           label: 'poi internal data',

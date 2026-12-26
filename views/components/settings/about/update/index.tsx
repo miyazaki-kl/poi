@@ -1,9 +1,7 @@
-import { Button, Intent } from '@blueprintjs/core'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { Section } from 'views/components/settings/components/section'
-import { SettingRow, SwitchRow } from 'views/components/settings/components/setting-row'
-import { checkUpdate } from 'views/services/update'
+import { SettingRow } from 'views/components/settings/components/setting-row'
 
 import { settingEntryAnchor } from '../../schema-types'
 import { ABOUT_ENTRY } from '../schema'
@@ -16,17 +14,6 @@ export const Update = () => {
   return (
     <Section title={t('Update')}>
       <DownloadProgress />
-      <SettingRow id={settingEntryAnchor(ABOUT_ENTRY.checkUpdate)} stacked>
-        <Button variant="outlined" intent={Intent.PRIMARY} onClick={checkUpdate}>
-          {t('Check Update')}
-        </Button>
-      </SettingRow>
-      <SwitchRow
-        id={settingEntryAnchor(ABOUT_ENTRY.betaUpdate)}
-        label={t('Check update of beta version')}
-        configName="poi.update.beta"
-        defaultValue={false}
-      />
       <SettingRow id={settingEntryAnchor(ABOUT_ENTRY.fcd)} label={t('poi internal data')}>
         <FCD />
       </SettingRow>
