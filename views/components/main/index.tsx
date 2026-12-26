@@ -104,20 +104,70 @@ function isLayoutsEqual(layouts1: Layouts, layouts2: Layouts): boolean {
     .reduce((a, b) => a && b, true)
 }
 
+/**
+ * With the fleet under the game the accepted quests are shown beside it, so the overview
+ * drops its quest panel and the expeditions move into that place. Only what is drawn
+ * changes: the saved layout keeps both.
+ */
+const withoutTaskPanel = (layouts: Layouts): Layouts =>
+  Object.fromEntries(
+    Object.entries(layouts).map(([breakpoint, panels]) => {
+      const task = panels?.find((panel) => panel.i === 'task-panel')
+      return [
+        breakpoint,
+        (panels ?? [])
+          .filter((panel) => panel.i !== 'task-panel')
+          .map((panel) =>
+            task && panel.i === 'expedition-panel'
+              ? { ...panel, x: task.x, y: task.y, w: task.w }
+              : panel,
+          ),
+      ]
+    }),
+  )
+
+/** The panels that `withoutTaskPanel` moves or drops, taken back from the saved layout. */
+const restoreMovedPanels = (drawn: Layouts, saved: Layouts): Layouts =>
+  Object.fromEntries(
+    Object.entries(drawn).map(([breakpoint, panels]) => [
+      breakpoint,
+      (saved[breakpoint] ?? []).map((savedPanel) =>
+        savedPanel.i === 'task-panel' || savedPanel.i === 'expedition-panel'
+          ? savedPanel
+          : (panels?.find((panel) => panel.i === savedPanel.i) ?? savedPanel),
+      ),
+    ]),
+  )
+
 const MainView = () => {
   const dispatch = useDispatch()
-  const layouts = useSelector((state: RootState) =>
+  const savedLayouts = useSelector((state: RootState) =>
     layoutConfigFix(state.config?.poi?.mainpanel?.layout ?? defaultLayout),
+  )
+  // the isolated game window has no room under the game for the quests
+  const questsBesideFleet = useSelector(
+    (state: RootState) =>
+      !!state.config?.poi?.layout?.fleetbelow && !state.config?.poi?.layout?.isolate,
+  )
+  const layouts = useMemo(
+    () => (questsBesideFleet ? withoutTaskPanel(savedLayouts) : savedLayouts),
+    [questsBesideFleet, savedLayouts],
   )
   const editable = useSelector((state: RootState) => state.config?.poi?.layout?.editable ?? false)
   const mainpanewidth = useSelector((state: RootState) => state.layout?.mainpane?.width ?? 450)
 
-  const onLayoutChange = useCallback((_layout: Layout, newLayouts: Layouts) => {
-    const currentLayouts = config.get('poi.mainpanel.layout')
-    if (!isLayoutsEqual(newLayouts, currentLayouts)) {
-      config.set('poi.mainpanel.layout', newLayouts)
-    }
-  }, [])
+  const onLayoutChange = useCallback(
+    (_layout: Layout, drawnLayouts: Layouts) => {
+      const currentLayouts = config.get('poi.mainpanel.layout')
+      const newLayouts = questsBesideFleet
+        ? restoreMovedPanels(drawnLayouts, currentLayouts)
+        : drawnLayouts
+      if (!isLayoutsEqual(newLayouts, currentLayouts)) {
+        config.set('poi.mainpanel.layout', newLayouts)
+      }
+    },
+    [questsBesideFleet],
+  )
 
   const handleResize = useMemo(
     () =>
@@ -171,9 +221,11 @@ const MainView = () => {
           <div className="expedition-panel" key="expedition-panel">
             <ExpeditionPanel editable={editable} />
           </div>
-          <div className="task-panel" key="task-panel">
-            <TaskPanel editable={editable} />
-          </div>
+          {!questsBesideFleet && (
+            <div className="task-panel" key="task-panel">
+              <TaskPanel editable={editable} />
+            </div>
+          )}
         </ResponsiveReactGridLayout>
       </MainPanelContent>
     </ResizeSensor>

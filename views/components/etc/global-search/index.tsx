@@ -29,6 +29,7 @@ import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { PanelModal, usePanelModalState } from 'views/components/etc/panel-modal'
 import { StatusLabel } from 'views/components/ship-parts/statuslabel'
+import { toggleTrainingShip, trainingShipsSelector } from 'views/components/training/plan'
 import i18next from 'views/env-parts/i18next'
 import {
   ALL_EQUIPS_CATEGORY,
@@ -266,6 +267,7 @@ const ShipResultRow = ({
   onSearchEquips,
   active,
   via,
+  planned,
 }: {
   entry: ShipEntry
   position: SelectorPosition | RemodelPosition | undefined
@@ -276,6 +278,8 @@ const ShipResultRow = ({
   inRepair: boolean
   onSearchEquips: (entry: ShipEntry) => void
   active: boolean
+  /** whether the ship is in the training plan */
+  planned: boolean
 }) => {
   const { t } = useTranslation('main')
   const { ship, $ship } = entry
@@ -330,6 +334,20 @@ const ShipResultRow = ({
           <StatusLabel label={labelStatus} />
         </TileStatusLabel>
       </ShipTile>
+      <Tooltip
+        content={planned ? t('main:RemoveFromTrainingPlan') : t('main:AddToTrainingPlan')}
+        position={Position.TOP}
+      >
+        <Button
+          small
+          minimal
+          icon={planned ? 'star' : 'star-empty'}
+          intent={planned ? 'warning' : 'none'}
+          aria-pressed={planned}
+          aria-label={planned ? t('main:RemoveFromTrainingPlan') : t('main:AddToTrainingPlan')}
+          onClick={() => toggleTrainingShip(ship.api_id)}
+        />
+      </Tooltip>
       <Tooltip content={t('main:Search equipment for this ship')} position={Position.TOP}>
         <Button small minimal icon="search" onClick={() => onSearchEquips(entry)} />
       </Tooltip>
@@ -440,8 +458,11 @@ const GlobalSearchPanel = ({
   // the query or changing a filter can remove rows above it, and the highlight
   // should stay on the result the user can actually see (or disappear with it).
   const [activeKey, setActiveKey] = useState<string | null>(null)
+  const [plannedOnly, setPlannedOnly] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
+  const trainingShips = useSelector(trainingShipsSelector)
+  const planned = useMemo(() => new Set(trainingShips), [trainingShips])
   const shipEntries = useSelector(shipEntriesSelector)
   const equipEntries = useSelector(equipEntriesSelector)
   const constState = useSelector(constSelector)
@@ -520,6 +541,7 @@ const GlobalSearchPanel = ({
     const direct: ShipResult[] = []
     const viaFamily: ShipResult[] = []
     for (const entry of list) {
+      if (plannedOnly && !planned.has(entry.ship.api_id)) continue
       if (shipScope && !shipTakesEquip(entry, shipScope, shipScopeSlot, constState, tables)) {
         continue
       }
@@ -548,6 +570,8 @@ const GlobalSearchPanel = ({
     shipScope,
     shipScopeSlot,
     constState,
+    plannedOnly,
+    planned,
   ])
 
   const airbaseScene = mode === 'equip' && equipScene === 'airbase'
@@ -886,6 +910,15 @@ const GlobalSearchPanel = ({
           >
             {translateCaption(t, '全艦艇')}
           </TabButton>
+          <TabButton
+            small
+            icon="star"
+            aria-pressed={plannedOnly}
+            $selected={plannedOnly}
+            onClick={() => setPlannedOnly((on) => !on)}
+          >
+            {t('main:TrainingPlan')}
+          </TabButton>
           <Tag minimal>{t('main:{{count}} shown', { count: results.length })}</Tag>
         </FilterRow>
       )}
@@ -1018,6 +1051,7 @@ const GlobalSearchPanel = ({
               onSearchEquips={searchEquipsFor}
               active={index === highlightedIndex}
               via={via}
+              planned={planned.has(entry.ship.api_id)}
             />
           ))
         ) : !airbaseScene ? (

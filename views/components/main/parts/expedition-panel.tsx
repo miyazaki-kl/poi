@@ -57,8 +57,10 @@ const fleetsNamesSelector = createSelector(fleetsSelector, (fleets) =>
 )
 const emptyMissions: Record<string, never> = {}
 
-const FleetStatus = ({ fleetId }: { fleetId: number }) => {
+const FleetStatus = ({ fleetId, fleetName }: { fleetId: number; fleetName: string }) => {
   const { t } = useTranslation('main')
+  // its own element, so that the status stays a text of its own
+  const fleet = <span>{t('main:FleetNumberName', { fleetId: fleetId + 1, name: fleetName })} </span>
   const fleetShipsData = useSelector((state: RootState) =>
     fleetShipsDataSelectorFactory(fleetId)(state),
   )
@@ -69,6 +71,7 @@ const FleetStatus = ({ fleetId }: { fleetId: number }) => {
   if (fleetInBattle) {
     return (
       <ExpeditionName className="expedition-name" success>
+        {fleet}
         {t('main:In Sortie')}
       </ExpeditionName>
     )
@@ -88,12 +91,18 @@ const FleetStatus = ({ fleetId }: { fleetId: number }) => {
   if (notSuppliedShips.length) {
     return (
       <ExpeditionName className="expedition-name" warning>
+        {fleet}
         {t('main:Resupply Needed')}
       </ExpeditionName>
     )
   }
 
-  return <ExpeditionName className="expedition-name">{t('main:Ready')}</ExpeditionName>
+  return (
+    <ExpeditionName className="expedition-name">
+      {fleet}
+      {t('main:Ready')}
+    </ExpeditionName>
+  )
 }
 
 const getTagIntent = (_props: unknown, timeRemaining: number): Intent =>
@@ -141,7 +150,7 @@ export const ExpeditionPanel = ({ editable }: { editable?: boolean }) => {
         return (
           <ExpeditionItem className="panel-item expedition-item" key={i}>
             {status === 0 ? (
-              <FleetStatus fleetId={i} />
+              <FleetStatus fleetId={i} fleetName={fleetName} />
             ) : (
               <ExpeditionName className="expedition-name">{expeditionName}</ExpeditionName>
             )}

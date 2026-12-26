@@ -467,7 +467,14 @@ const TaskRow = ({ idx, quest, colwidth }: { idx: number; quest: Quest; colwidth
   )
 }
 
-export const TaskPanel = ({ editable }: { editable?: boolean }) => {
+export const TaskPanel = ({
+  editable,
+  activeOnly,
+}: {
+  editable?: boolean
+  /** One column of the accepted quests alone, without the empty and locked slots */
+  activeOnly?: boolean
+}) => {
   const activeQuests = useSelector((state: RootState) => state.info?.quests?.activeQuests)
   const activeCapacity = useSelector((state: RootState) => state.info?.quests?.activeCapacity ?? 0)
   const activeNum = useSelector((state: RootState) => state.info?.quests?.activeNum ?? 0)
@@ -478,7 +485,7 @@ export const TaskPanel = ({ editable }: { editable?: boolean }) => {
     setDimension((prev) => (prev !== newDimension ? newDimension : prev))
   }, [])
 
-  const colwidth = Math.floor(12 / dimension)
+  const colwidth = activeOnly ? 12 : Math.floor(12 / dimension)
   return (
     <ResizeSensor onResize={handleResize}>
       <CardWrapper className="task-card" elevation={editable ? 2 : 0} interactive={editable}>
@@ -488,6 +495,7 @@ export const TaskPanel = ({ editable }: { editable?: boolean }) => {
             activeCapacity={activeCapacity}
             activeNum={activeNum}
             colwidth={colwidth}
+            activeOnly={activeOnly}
           />
         </ScollShadowWrapper>
       </CardWrapper>
@@ -500,7 +508,9 @@ const TaskPanelContent = ({
   activeCapacity,
   activeNum,
   colwidth,
+  activeOnly,
 }: {
+  activeOnly?: boolean
   activeQuests: Record<string, { detail: Quest }>
   activeCapacity: number
   activeNum: number
@@ -512,7 +522,10 @@ const TaskPanelContent = ({
       {sortBy(map(values(activeQuests), 'detail'), 'api_no').map((quest, idx) => (
         <TaskRow key={quest?.api_no ?? idx} idx={idx} quest={quest} colwidth={colwidth} />
       ))}
-      {range(Object.keys(activeQuests).length, Math.max(activeCapacity, 7)).map((idx) =>
+      {range(
+        Object.keys(activeQuests).length,
+        activeOnly ? activeNum : Math.max(activeCapacity, 7),
+      ).map((idx) =>
         idx < activeNum ? (
           <TaskRowBase
             key={idx}
