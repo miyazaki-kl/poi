@@ -256,7 +256,7 @@ export const HealthySparkled = {
     expect(text).toContain(i18next.t('main:Lv', { level: 99 }))
     expect(text).toContain(i18next.t('main:TotalExp', { exp: 822489 }))
     expect(text).toContain(i18next.t('main:NextExp', { nextExp: 29011 }))
-    expect(text).toContain(i18next.t('main:Morale'))
+    expect(text).toContain('cond')
     expect(text).toContain('20 / 20')
     expect(text).toContain(i18next.t('main:AACIType', { count: 1 }))
     expect(text).toContain(i18next.t('main:OASW Eligible', { asw: 105 }))
