@@ -8,12 +8,12 @@ export const ADVANCED_ENTRY = {
   maxCacheSize: 'advanced.max-cache-size',
   thirdPartyCache: 'advanced.third-party-cache',
   clearStorage: 'advanced.clear-storage',
+  exportLists: 'advanced.export-lists',
   disableHwaccel: 'advanced.disable-hwaccel',
   safeMode: 'advanced.safe-mode',
   networkLog: 'advanced.network-log',
   startupShortcut: 'advanced.startup-shortcut',
   dmmCookie: 'advanced.dmm-cookie',
-  bypassGoogle: 'advanced.bypass-google',
   disableNetworkAlert: 'advanced.disable-network-alert',
   mcpEnabled: 'advanced.mcp-enabled',
   mcpPort: 'advanced.mcp-port',
@@ -57,6 +57,18 @@ export const createAdvancedSchema = (
       ],
     },
     {
+      id: 'advanced.export',
+      title: 'Export',
+      entries: [
+        {
+          id: ADVANCED_ENTRY.exportLists,
+          label: 'Export lists as CSV',
+          description: 'export-lists-description',
+          aliases: ['CSV', 'Ship list', 'Equipment list', 'Quest list', 'Item list'],
+        } satisfies SettingsEntry,
+      ],
+    },
+    {
       id: 'advanced.system',
       title: 'System',
       entries: [
@@ -91,10 +103,6 @@ export const createAdvancedSchema = (
           id: ADVANCED_ENTRY.dmmCookie,
           label: 'Editing DMM Cookie Region Flag',
           description: 'workaround-description',
-        } satisfies SettingsEntry,
-        {
-          id: ADVANCED_ENTRY.bypassGoogle,
-          label: 'Bypass Google login restriction',
         } satisfies SettingsEntry,
         {
           id: ADVANCED_ENTRY.disableNetworkAlert,

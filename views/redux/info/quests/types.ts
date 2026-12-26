@@ -126,7 +126,16 @@ export interface ActiveQuest {
   time: number
 }
 
+/** A quest as last listed by the quest screen, whatever its state. */
+export interface SeenQuest {
+  detail: APIList
+  time: number
+  claimed?: boolean
+}
+
 export interface QuestsState {
+  /** Missing from a store cache written before it existed. */
+  questList?: Record<string | number, SeenQuest>
   records: Record<string | number, QuestRecord>
   activeQuests: Record<string | number, ActiveQuest>
   questGoals: Record<string | number, QuestGoal>

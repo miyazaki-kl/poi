@@ -26,7 +26,6 @@ interface PoiMisc {
   shortcut: boolean
   disablenetworkalert: boolean
   dmmcookie: boolean
-  bypassgooglerestriction: boolean
   homepage: string
   networklog: boolean
   async: boolean
@@ -345,7 +344,6 @@ const defaultConfig: Config = {
       shortcut: true,
       disablenetworkalert: false,
       dmmcookie: false,
-      bypassgooglerestriction: false,
       homepage: 'https://play.games.dmm.com/game/kancolle',
       networklog: true,
       async: true,

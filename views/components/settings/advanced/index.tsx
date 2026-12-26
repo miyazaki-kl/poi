@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Section, SettingsPage } from '../components/section'
 import { SwitchRow } from '../components/setting-row'
 import { settingEntryAnchor } from '../schema-types'
+import { ExportConfig } from './export-config'
 import { McpConfig } from './mcp-config'
 import { ADVANCED_ENTRY } from './schema'
 import { StorageConfig } from './storage-config'
@@ -58,11 +59,6 @@ export const WorkaroundConfig = () => {
         configName="poi.misc.dmmcookie"
       />
       <SwitchRow
-        id={settingEntryAnchor(ADVANCED_ENTRY.bypassGoogle)}
-        label={t('Bypass Google login restriction')}
-        configName="poi.misc.bypassgooglerestriction"
-      />
-      <SwitchRow
         id={settingEntryAnchor(ADVANCED_ENTRY.disableNetworkAlert)}
         label={t('Prevent DMM Network Change Popup')}
         configName="poi.misc.disablenetworkalert"
@@ -75,6 +71,7 @@ export const WorkaroundConfig = () => {
 export const AdvancedSettings = () => (
   <SettingsPage>
     <StorageConfig />
+    <ExportConfig />
     <SystemConfig />
     <WorkaroundConfig />
     <McpConfig />
