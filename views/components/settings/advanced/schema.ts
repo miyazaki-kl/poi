@@ -7,6 +7,7 @@ export const ADVANCED_ENTRY = {
   currentCacheSize: 'advanced.current-cache-size',
   maxCacheSize: 'advanced.max-cache-size',
   thirdPartyCache: 'advanced.third-party-cache',
+  logFiles: 'advanced.log-files',
   clearStorage: 'advanced.clear-storage',
   exportLists: 'advanced.export-lists',
   disableHwaccel: 'advanced.disable-hwaccel',
@@ -47,6 +48,11 @@ export const createAdvancedSchema = (
         {
           id: ADVANCED_ENTRY.thirdPartyCache,
           label: '3rd party cache',
+        } satisfies SettingsEntry,
+        {
+          id: ADVANCED_ENTRY.logFiles,
+          label: 'Log files',
+          aliases: ['Open folder'],
         } satisfies SettingsEntry,
         {
           id: ADVANCED_ENTRY.clearStorage,

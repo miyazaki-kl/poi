@@ -21,6 +21,7 @@ import { anchorageRepairMiddleware } from './middlewares/anchorage-repair'
 import { equipsCrossSliceMiddleware } from './middlewares/equips-cross-slice'
 import { expeditionLogMiddleware } from './middlewares/expedition-log'
 import { questGoalsFcdMiddleware } from './middlewares/quest-goals-fcd'
+import { questLogMiddleware } from './middlewares/quest-log'
 import { questsCrossSliceMiddleware } from './middlewares/quests-cross-slice'
 import { resourceHistoryMiddleware } from './middlewares/resource-history'
 import { resourcesCrossSliceMiddleware } from './middlewares/resources-cross-slice'
@@ -115,6 +116,7 @@ export const store: Store<RootState> = createStore(
       selectorCachesMiddleware,
       resourceHistoryMiddleware,
       expeditionLogMiddleware,
+      questLogMiddleware,
       anchorageRepairMiddleware,
     ),
   ),

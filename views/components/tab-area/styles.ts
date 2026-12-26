@@ -76,6 +76,13 @@ export const ExpeditionColumn = styled.div`
   }
 `
 
+/* the quest log takes the bottom quarter under the list of sparkled ships */
+export const KiraColumn = styled(FleetColumn)`
+  > :first-child {
+    flex: 3 1 0;
+  }
+`
+
 export const PluginAppTabpane = styled(PoiAppTabpane)`
   height: 100%;
   padding-bottom: 8px;
