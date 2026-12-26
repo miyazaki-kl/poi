@@ -207,11 +207,8 @@ const preview: Preview = {
       toolbar: {
         icon: 'globe',
         items: [
-          { title: '简体中文', value: 'zh-CN' },
-          { title: '正體中文', value: 'zh-TW' },
           { title: '日本語', value: 'ja-JP' },
           { title: 'English', value: 'en-US' },
-          { title: '한국어', value: 'ko-KR' },
         ],
         title: 'Locale',
       },

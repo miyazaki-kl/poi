@@ -52,12 +52,8 @@ window.LOCALES = [...LOCALES]
 const normalizeLanguage = (language: string): string => {
   if (!LOCALES.some((lng) => lng.locale === language)) {
     switch (language.slice(0, 2).toLowerCase()) {
-      case 'zh':
-        return 'zh-TW'
       case 'ja':
         return 'ja-JP'
-      case 'ko':
-        return 'ko-KR'
       default:
         return 'en-US'
     }
@@ -157,7 +153,7 @@ if (isMain) {
 
 export const emitResourceAddedDebounce = debounce(() => {
   // @ts-expect-error simulate added event
-  i18next.store.emit('added', 'zh-CN', 'others', {})
+  i18next.store.emit('added', 'en-US', 'others', {})
 }, 500)
 
 // Every mounted `useTranslation` re-renders on `added` (see `bindI18nStore`), and

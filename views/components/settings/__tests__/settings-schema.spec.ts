@@ -5,9 +5,6 @@ import { describe, expect, it, vi } from 'vitest'
 
 import enSetting from '../../../../i18n/setting/en-US.json'
 import jaSetting from '../../../../i18n/setting/ja-JP.json'
-import koSetting from '../../../../i18n/setting/ko-KR.json'
-import zhSetting from '../../../../i18n/setting/zh-CN.json'
-import zhTwSetting from '../../../../i18n/setting/zh-TW.json'
 import defaultConfig from '../../../../lib/default-config'
 import { ADVANCED_ENTRY } from '../advanced/schema'
 import { DISPLAY_ENTRY } from '../display/schema'
@@ -30,10 +27,7 @@ const makeTranslator = (bundle: Record<string, string>) => {
 
 const SETTING_BUNDLES: ReadonlyArray<{ locale: string; bundle: Record<string, string> }> = [
   { locale: 'en-US', bundle: enSetting },
-  { locale: 'zh-CN', bundle: zhSetting },
-  { locale: 'zh-TW', bundle: zhTwSetting },
   { locale: 'ja-JP', bundle: jaSetting },
-  { locale: 'ko-KR', bundle: koSetting },
 ]
 
 const SEARCH_UI_KEYS = [
@@ -55,7 +49,7 @@ const hasBundleKey = (bundle: Record<string, string>, key: string, context?: str
 }
 
 const enTranslate = makeTranslator(enSetting)
-const zhTranslate = makeTranslator(zhSetting)
+const jaTranslate = makeTranslator(jaSetting)
 
 const freshConfig = (): Config => cloneDeep(defaultConfig)
 
@@ -106,14 +100,14 @@ describe('settings schema cold import & integrity', () => {
 
       for (const tab of tabs) {
         expect(
-          hasBundleKey(zhSetting, tab.title, 'tab'),
-          `missing zh-CN key for tab ${tab.title}`,
+          hasBundleKey(jaSetting, tab.title, 'tab'),
+          `missing ja-JP key for tab ${tab.title}`,
         ).toBe(true)
 
         for (const section of tab.sections) {
           expect(
-            hasBundleKey(zhSetting, section.title),
-            `missing zh-CN key for section ${section.title}`,
+            hasBundleKey(jaSetting, section.title),
+            `missing ja-JP key for section ${section.title}`,
           ).toBe(true)
 
           for (const entry of section.entries) {
@@ -125,8 +119,8 @@ describe('settings schema cold import & integrity', () => {
             anchors.add(anchor)
 
             expect(
-              hasBundleKey(zhSetting, entry.label),
-              `missing zh-CN key for entry ${entry.id} label "${entry.label}"`,
+              hasBundleKey(jaSetting, entry.label),
+              `missing ja-JP key for entry ${entry.id} label "${entry.label}"`,
             ).toBe(true)
 
             if (entry.blockedBy) {
@@ -179,7 +173,7 @@ describe('settings search & prerequisite navigation', () => {
     expect(result.hits).toEqual([])
   })
 
-  it('finds proxy port in en-US and 代理端口 in zh-CN without mutating config', () => {
+  it('finds proxy port in en-US and ポート in ja-JP without mutating config', () => {
     const current = freshConfig()
     const before = cloneDeep(current)
 
@@ -192,14 +186,14 @@ describe('settings search & prerequisite navigation', () => {
     expect(enResult.hits.map((h) => h.id)).toContain(NETWORK_ENTRY.httpPort)
     expect(enResult.hits.map((h) => h.id)).toContain(NETWORK_ENTRY.socks5Port)
 
-    const zhResult = querySettings({
+    const jaResult = querySettings({
       tabs,
-      query: '代理端口',
+      query: 'ポート',
       current,
-      translate: zhTranslate,
+      translate: jaTranslate,
     })
-    expect(zhResult.hits.map((h) => h.id)).toContain(NETWORK_ENTRY.httpPort)
-    expect(zhResult.hits.map((h) => h.id)).toContain(NETWORK_ENTRY.socks5Port)
+    expect(jaResult.hits.map((h) => h.id)).toContain(NETWORK_ENTRY.httpPort)
+    expect(jaResult.hits.map((h) => h.id)).toContain(NETWORK_ENTRY.socks5Port)
     expect(current).toEqual(before)
 
     // Blocked SOCKS5 port resolves to proxy type when proxy.use is 'none'.

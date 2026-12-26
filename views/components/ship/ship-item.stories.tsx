@@ -511,13 +511,13 @@ export const LanguageSwitchWithTooltipOpen = {
     const label = () => i18next.t('data:Firepower')
 
     try {
-      // Chinese and Japanese share this label, so always start from English.
+      // Japanese labels differ from English, so always start from English.
       await i18next.changeLanguage('en-US')
       const before = label()
       const slot = row.querySelector('.ship-slot .slotitem-container')
       const tooltip = await hoverTooltip(slot, before)
 
-      await i18next.changeLanguage('zh-CN')
+      await i18next.changeLanguage('ja-JP')
       expect(label()).not.toBe(before)
       await waitFor(() => expect(tooltip.textContent).toContain(label()))
       expect(tooltip.textContent).not.toContain(before)

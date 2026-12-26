@@ -4,11 +4,8 @@ import { initReactI18next } from 'react-i18next'
 import { config } from './config-instance'
 
 const LOCALES = [
-  { locale: 'zh-CN', lng: '简体中文' },
-  { locale: 'zh-TW', lng: '正體中文' },
   { locale: 'ja-JP', lng: '日本語' },
   { locale: 'en-US', lng: 'English' },
-  { locale: 'ko-KR', lng: '한국어' },
 ]
 
 type I18nResources = Record<string, Record<string, object>>
@@ -34,12 +31,8 @@ for (const [filePath, data] of Object.entries(modules)) {
 const normalizeLanguage = (language: string): string => {
   if (LOCALES.some(({ locale }) => locale === language)) return language
   switch (language.slice(0, 2).toLowerCase()) {
-    case 'zh':
-      return 'zh-TW'
     case 'ja':
       return 'ja-JP'
-    case 'ko':
-      return 'ko-KR'
     default:
       return 'en-US'
   }

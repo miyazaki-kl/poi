@@ -74,18 +74,6 @@ interface Link {
 
 const LINKS: Link[] = [
   {
-    icon: ['fab', 'weibo'],
-    name: 'Weibo',
-    language: ['zh-CN', 'zh-TW'],
-    href: 'http://weibo.com/letspoi',
-  },
-  {
-    icon: ['fab', 'qq'],
-    name: 'QQ Group 378320628',
-    language: ['zh-CN', 'zh-TW'],
-    href: 'https://jq.qq.com/?_wv=1027&k=5MRX31j',
-  },
-  {
     icon: ['fab', 'discord'],
     name: 'Discord channel',
     language: ['en-US'],
