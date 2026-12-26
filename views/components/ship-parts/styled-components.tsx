@@ -155,13 +155,39 @@ export const ShipItem = styled.div.withConfig({
       /* tall enough for five lines of equipment names */
       grid-template-rows: 16px 10px 16px 28px;
 
+      /* each ship on its own card: a tint, no outline */
+      background: rgb(143 153 168 / 0.1);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      padding-right: 8px;
+      padding-bottom: 4px;
+
+      /* darker than the card, so the empty part of a gauge still shows */
+      .hp-bar,
+      .supply-bar {
+        background-color: rgb(0 0 0 / 0.3);
+      }
+
+      /* one smooth bar, without the damage threshold ticks */
+      .hp-bar::after {
+        display: none;
+      }
+
       .ship-fb {
         flex-direction: column;
         justify-content: flex-end;
-        gap: 6px;
+        gap: 2px;
 
         > * {
+          align-items: center;
+          gap: 4px;
           height: auto;
+        }
+
+        .material-icon {
+          flex: none;
+          width: 14px;
+          height: 14px;
         }
       }
     `}

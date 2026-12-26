@@ -25,6 +25,7 @@ import {
   InfoTooltipItem,
 } from 'views/components/etc/styled-components'
 import { CountdownTimer } from 'views/components/main/parts/countdown-timer'
+import { AnchorageTimer } from 'views/components/ship-parts/anchorage-timer'
 import { getStore } from 'views/create-store'
 import { ROOT } from 'views/env'
 import i18next from 'views/env-parts/i18next'
@@ -33,6 +34,7 @@ import {
   getFleetSpeed,
   getSaku33,
   getCombinedSaku33,
+  getSpeedColor,
   getSpeedLabel,
   getTyku,
 } from 'views/utils/game-utils'
@@ -239,6 +241,11 @@ interface DualProps {
   own: React.ReactNode
   /** combined fleet counterpart, `undefined` when no combined fleet is formed */
   combined?: React.ReactNode
+}
+
+const SpeedValue = ({ speed }: { speed: number }) => {
+  const { t } = useTranslation('main')
+  return <span style={{ color: getSpeedColor(speed) }}>{t(`main:${getSpeedLabel(speed)}`)}</span>
 }
 
 // `combined (own)` inside tooltips, where there is room for both
@@ -581,8 +588,8 @@ export const FleetStat = memo(({ fleetId, isMini, isMainView = false }: FleetSta
           )}
           <StatValue className="fleet-stat-value">
             <DualStat
-              own={t(`main:${getSpeedLabel(speed)}`)}
-              combined={combined && t(`main:${getSpeedLabel(combined.fleetSpeed.speed)}`)}
+              own={<SpeedValue speed={speed} />}
+              combined={combined && <SpeedValue speed={combined.fleetSpeed.speed} />}
             />
           </StatValue>
           <Item label={t('main:FighterPowerShort')}>
@@ -618,8 +625,8 @@ export const FleetStat = memo(({ fleetId, isMini, isMainView = false }: FleetSta
             )}
             <Item label={t('data:Speed')}>
               <DualStat
-                own={t(`main:${getSpeedLabel(speed)}`)}
-                combined={combined && t(`main:${getSpeedLabel(combined.fleetSpeed.speed)}`)}
+                own={<SpeedValue speed={speed} />}
+                combined={combined && <SpeedValue speed={combined.fleetSpeed.speed} />}
               />
             </Item>
             <Item label={t('data:Lv')}>
@@ -717,11 +724,13 @@ export const FleetStat = memo(({ fleetId, isMini, isMainView = false }: FleetSta
                   shouldNotify={!inExpedition && !inBattle && !isMainView && !!canNotify}
                 />
               </Item>
-              {inExpedition && <MissionName fleetId={fleetId} />}
+              {!!inExpedition && <MissionName fleetId={fleetId} />}
               {!inExpedition && completeTime > 0 && (
                 <> {t('main:UntilAllCond', { cond: condTarget })}</>
               )}
             </span>
+            {/* one timer serves every fleet, so only the first fleet's line carries it */}
+            {fleetId === 0 && <AnchorageTimer />}
             {(combined?.heavilyDamaged ?? heavilyDamaged) > 0 && (
               <DamageAlert className="fleet-damage-alert">
                 <Icon icon="warning-sign" size={12} />

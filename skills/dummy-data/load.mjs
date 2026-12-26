@@ -82,6 +82,13 @@ Object.assign(ship(0), {
 Object.assign(ship(1), { api_lv: 41, api_fuel: 6, api_bull: 9, api_nowhp: 12, api_slot_ex: exItem })
 // expansion slot open but empty
 ship(2).api_slot_ex = -1
+// cond without sparkle: normal, slightly tired, tired, exhausted
+Object.assign(ship(2), { api_cond: 49 })
+Object.assign(ship(3), { api_cond: 35 })
+Object.assign(ship(4), { api_cond: 25 })
+Object.assign(ship(5), { api_cond: 12 })
+// 明石改 leads the first fleet, which starts the anchorage repair timer
+ship(0).api_ship_id = 187
 
 for (const action of actions) {
   const payload = {

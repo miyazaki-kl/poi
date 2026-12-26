@@ -34,6 +34,7 @@ export {
   createAPIPortPortResponseAction,
   createAPIGetMemberRequireInfoAction,
   createAPIReqMissionResultResponseAction,
+  createAPIReqMissionStartResponseAction,
   createAPIReqPracticeResultResponseAction,
   createAPIReqSortieBattleResultResponseAction,
   createAPIReqKousyouGetShipResponseAction,

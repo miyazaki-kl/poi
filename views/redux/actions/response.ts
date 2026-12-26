@@ -49,6 +49,8 @@ import type {
   APIGetMemberRequireInfoRequest,
   APIReqMissionResultRequest,
   APIReqMissionResultResponse,
+  APIReqMissionStartRequest,
+  APIReqMissionStartResponse,
   APIReqPracticeBattleResultRequest,
   APIReqPracticeBattleResultResponse,
   APIReqSortieBattleresultResponse,
@@ -206,6 +208,10 @@ export const createAPIGetMemberRequireInfoAction = createAction<
 export const createAPIReqMissionResultResponseAction = createAction<
   GameResponsePayload<APIReqMissionResultResponse, APIReqMissionResultRequest>
 >('@@Response/kcsapi/api_req_mission/result')
+
+export const createAPIReqMissionStartResponseAction = createAction<
+  GameResponsePayload<APIReqMissionStartResponse, APIReqMissionStartRequest>
+>('@@Response/kcsapi/api_req_mission/start')
 
 export const createAPIReqPracticeResultResponseAction = createAction<
   GameResponsePayload<APIReqPracticeBattleResultResponse, APIReqPracticeBattleResultRequest>

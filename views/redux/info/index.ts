@@ -5,6 +5,7 @@ import { get, pick } from 'lodash'
 import reduceReducers from 'reduce-reducers'
 
 import type { AirBase } from './airbase'
+import type { AnchorageRepairState } from './anchorage-repair'
 import type { EquipsState } from './equips'
 import type { ExpeditionLogState } from './expedition-log'
 import type { FleetsState } from './fleets'
@@ -20,6 +21,7 @@ import type { UseItemsState } from './useitems'
 import { createAPIGetMemberRequireInfoAction } from '../actions'
 import { combineReducers } from '../combine-reducers'
 import { reducer as airbase } from './airbase'
+import { reducer as anchorageRepair } from './anchorage-repair'
 import { reducer as basic } from './basic'
 import { reducer as constructions } from './constructions'
 import { reducer as equips } from './equips'
@@ -49,6 +51,7 @@ export interface InfoState {
   server: ServerState
   useitems: UseItemsState
   expeditionLog: ExpeditionLogState
+  anchorageRepair: AnchorageRepairState
 }
 
 export const reducer = reduceReducers(
@@ -77,5 +80,6 @@ export const reducer = reduceReducers(
     server,
     useitems,
     expeditionLog,
+    anchorageRepair,
   }),
 )
