@@ -93,7 +93,7 @@ export const MiniShip = ({ editable }: { editable?: boolean }) => {
   )
 
   const handleChangeShipView = useCallback(() => {
-    dispatch(createTabSwitchAction({ tabInfo: { activeMainTab: 'ship-view' } }))
+    dispatch(createTabSwitchAction({ tabInfo: { activeMainTab: 'main-view' } }))
   }, [dispatch])
 
   const handleResize = useMemo(

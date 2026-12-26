@@ -17,7 +17,6 @@ import { createLayoutUpdateAction } from 'views/redux/actions/layout'
 import { AdmiralPanel } from './parts/admiral-panel'
 import { ConstructionPanel } from './parts/construction-panel'
 import { ExpeditionPanel } from './parts/expedition-panel'
-import { MiniShip } from './parts/mini-ship'
 import { RepairPanel } from './parts/repair-panel'
 import { ResourcePanel } from './parts/resource-panel'
 
@@ -47,7 +46,12 @@ const MainPanelContent = styled.div`
 `
 
 const defaultLayout = remoteSnapshot(config.getDefault('poi.mainpanel.layout'))
-const configLayout = config.get('poi.mainpanel.layout')
+const savedLayout = config.get('poi.mainpanel.layout')
+// a layout saved while the overview still had the fleet panel starts over from the default
+const hasFleetPanel = Object.values(savedLayout ?? {}).some((panels: Layout | undefined) =>
+  panels?.some((panel) => panel.i === 'miniship'),
+)
+const configLayout = hasFleetPanel ? defaultLayout : savedLayout
 const keys = ['minW', 'maxW', 'minH', 'maxH'] as const
 // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
 const newLayout = fromPairs(
@@ -60,7 +64,7 @@ const newLayout = fromPairs(
   ]),
 ) as unknown as Layouts
 
-if (!isEqual(newLayout, configLayout)) {
+if (!isEqual(newLayout, savedLayout)) {
   config.set('poi.mainpanel.layout', newLayout)
 }
 
@@ -157,9 +161,6 @@ const MainView = () => {
           </div>
           <div className="resource-panel" key="resource-panel">
             <ResourcePanel editable={editable} />
-          </div>
-          <div className="miniship" key="miniship">
-            <MiniShip editable={editable} />
           </div>
           <div className="repair-panel panel-col" key="repair-panel">
             <RepairPanel editable={editable} />

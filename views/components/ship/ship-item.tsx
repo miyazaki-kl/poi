@@ -42,10 +42,12 @@ interface ShipRowProps {
   showSpAttackLabel?: boolean
   /** Wide fuel and ammo gauges, and the levels left until the next remodel */
   wideSupply?: boolean
+  /** Keep the equipment as icons on a `wideSupply` row */
+  iconSlots?: boolean
 }
 
 export const ShipRow = memo(
-  ({ shipId, enableAvatar, compact, showSpAttackLabel, wideSupply }: ShipRowProps) => {
+  ({ shipId, enableAvatar, compact, showSpAttackLabel, wideSupply, iconSlots }: ShipRowProps) => {
     'use memo'
     const { t } = useTranslation(['main', 'resources'])
     const selector = React.useMemo(() => shipRowDataSelectorFactory(shipId), [shipId])
@@ -190,7 +192,7 @@ export const ShipRow = memo(
           </span>
         </ShipFB>
 
-        {wideSupply && !compact ? (
+        {wideSupply && !compact && !iconSlots ? (
           <EquipNames shipId={shipId} />
         ) : (
           <ShipSlot className="ship-slot" style={labelStatusStyle}>

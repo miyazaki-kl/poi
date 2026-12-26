@@ -31,6 +31,7 @@ const MaterialContainer = styled.div<{ dimension: number }>`
         `
       : css`
           flex-basis: ${100 / dimension}%;
+          justify-content: center;
         `}
 `
 
@@ -56,14 +57,14 @@ const MaterialAmount = styled.div`
   width: 100%;
   height: 100%;
   padding-left: 4px;
-  padding-right: 12px;
+  padding-right: 4px;
 `
 
 const AdditionalValue = styled.div<{ $inc?: boolean; $dec?: boolean }>`
   position: absolute;
   top: 0;
   left: 4px;
-  right: 12px;
+  right: 4px;
   height: 100%;
   padding-left: 4px;
   padding-right: 8px;
@@ -91,7 +92,7 @@ const order = [0, 2, 1, 3, 4, 6, 5, 7]
 const getPanelDimension = (width: number): number => {
   if (width < 150) return 1
   if (width > 700) return 8
-  if (width > 350) return 4
+  if (width > 240) return 4
   return 2
 }
 

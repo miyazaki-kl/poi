@@ -18,7 +18,10 @@ import { PluginDrawer } from './plugin-drawer'
 import { PluginWindowWrap } from './plugin-window-wrapper'
 import { PluginWrap } from './plugin-wrapper'
 import {
+  FleetSection,
+  MainViewTabpane,
   NAV_DENSITIES,
+  OverviewSection,
   NavTabs,
   PluginAppTabpane,
   PluginContentArea,
@@ -26,7 +29,6 @@ import {
   PluginDropdownButton,
   PoiAppTabpane,
   PoiTabContainer,
-  ShipViewTabpanel,
 } from './styles'
 import { TabContentsUnion } from './tab-contents-union'
 import { isPluginTab } from './tab-keys'
@@ -164,10 +166,9 @@ export const LeftPanel = ({
   ))
 
   const overviewLabel = t('main:Overview')
-  const fleetLabel = t('main:Fleet')
   const settingsLabel = t('setting:Settings')
 
-  // Overview and Fleet first. The single layout follows them with the plugin tab and its drawer
+  // Overview (with the fleet below it) first. The single layout follows them with the plugin tab and its drawer
   // chevron, and settings as an icon at the trailing end; the double layout gives plugins their
   // own panel, which leaves room for settings to keep its label.
   const nav = (
@@ -187,14 +188,6 @@ export const LeftPanel = ({
           icon={<NavIcon icon={MAIN_VIEW.icon} label={overviewLabel} iconOnly={iconOnly} />}
         >
           <span className="poi-nav-label">{MAIN_VIEW.displayName}</span>
-        </Tab>
-        <Tab
-          key="ship-view"
-          id="ship-view"
-          aria-label={fleetLabel}
-          icon={<NavIcon icon={SHIP_VIEW.icon} label={fleetLabel} iconOnly={iconOnly} />}
-        >
-          <span className="poi-nav-label">{SHIP_VIEW.displayName}</span>
         </Tab>
         {!doubleTabbed && (
           <Tab
@@ -251,20 +244,18 @@ export const LeftPanel = ({
             ref={doubleTabbed ? mainTabKeyUnionRef : tabKeyUnionRef}
             activeTab={activeMainTab}
           >
-            <PoiAppTabpane
+            <MainViewTabpane
               id={MAIN_VIEW.name}
               className="main-view poi-app-tabpane"
               key="main-view"
             >
-              <MAIN_VIEW.reactClass />
-            </PoiAppTabpane>
-            <ShipViewTabpanel
-              id={SHIP_VIEW.name}
-              className="ship-view poi-app-tabpane"
-              key="ship-view"
-            >
-              <SHIP_VIEW.reactClass />
-            </ShipViewTabpanel>
+              <OverviewSection>
+                <MAIN_VIEW.reactClass />
+              </OverviewSection>
+              <FleetSection id={SHIP_VIEW.name} className="ship-view">
+                <SHIP_VIEW.reactClass />
+              </FleetSection>
+            </MainViewTabpane>
             {!doubleTabbed && pluginContents}
             <PoiAppTabpane
               id={settingsName}

@@ -254,7 +254,7 @@ const ControlledTabAreaFC = (): React.ReactElement => {
     onTab: useCallback(() => handleSetTabOffset(1), [handleSetTabOffset]),
     onNumberKey: useCallback(
       (num: number): void => {
-        const keys = ['main-view', 'ship-view', ...plugins.map((p) => p.id)]
+        const keys = ['main-view', 'main-view', ...plugins.map((p) => p.id)]
         selectTab(keys[num - 1] ?? '')
       },
       [plugins, selectTab],
@@ -379,7 +379,7 @@ const ControlledTabAreaFC = (): React.ReactElement => {
         plugins: allPlugins,
         selectTab: select,
       } = latestRef.current
-      const keys = ['main-view', 'ship-view', activePlugin || allPlugins[0]?.id]
+      const keys = ['main-view', 'main-view', activePlugin || allPlugins[0]?.id]
       select(keys[message] ?? '')
     }
 
