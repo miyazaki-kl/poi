@@ -53,5 +53,13 @@
   "Preset updated": "預設已更新",
   "Clear": "清除",
   "Preset name": "預設名稱:",
+  "Export quest data": "匯出任務列表為 CSV",
+  "Saved quest data": "任務列表已儲存",
+  "Failed to save quest data": "任務列表儲存失敗",
+  "Failed to export quest data! Please sync quest data first": "匯出失敗！請先同步任務資料",
+  "State": "狀態",
+  "StateCompleted": "已完成",
+  "StateLocked": "未解鎖",
+  "StateUnlocked": "已解鎖",
   "": ""
 }

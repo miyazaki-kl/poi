@@ -1,3 +1,177 @@
+diff --git a/i18n/en-US.json b/i18n/en-US.json
+index 545ab88..76cfdcd 100644
+--- a/i18n/en-US.json
++++ b/i18n/en-US.json
+@@ -33,9 +33,8 @@
+   "Requires": "Requires",
+   "Unlocks": "Unlocks",
+   "Import quest data": "Import quest data",
+-  "Export quest data": "Export quest data",
++  "Export quest data": "Export quest data as CSV",
+   "Import data success": "Import data success",
+-  "Copied data to clipboard": "Copied data to clipboard",
+   "Failed to export quest data! Please sync quest data first": "Failed to export quest data! Please sync quest data first",
+   "Search in wikiwiki": "Search in 艦これ 攻略 Wiki",
+   "Search in Kcwiki": "Search in Kcwiki",
+@@ -58,5 +57,11 @@
+   "Preset updated": "Preset updated",
+   "Clear": "Clear",
+   "Preset name": "Preset name:",
++  "Saved quest data": "Saved quest data",
++  "Failed to save quest data": "Failed to save quest data",
++  "State": "State",
++  "StateCompleted": "Completed",
++  "StateLocked": "Locked",
++  "StateUnlocked": "Unlocked",
+   "": ""
+ }
+diff --git a/i18n/ja-JP.json b/i18n/ja-JP.json
+index 997cfe3..ea4de70 100644
+--- a/i18n/ja-JP.json
++++ b/i18n/ja-JP.json
+@@ -53,5 +53,13 @@
+   "Preset updated": "プリセットを更新しました",
+   "Clear": "クリア",
+   "Preset name": "プリセット名:",
++  "Export quest data": "任務一覧をCSVで書き出す",
++  "Saved quest data": "任務一覧を保存しました",
++  "Failed to save quest data": "任務一覧を保存できませんでした",
++  "Failed to export quest data! Please sync quest data first": "書き出せません。先にゲームで任務画面を開いてください",
++  "State": "状態",
++  "StateCompleted": "完了済",
++  "StateLocked": "ロック中",
++  "StateUnlocked": "ロック解除",
+   "": ""
+ }
+diff --git a/i18n/ko-KR.json b/i18n/ko-KR.json
+index 91eec96..5462a8a 100644
+--- a/i18n/ko-KR.json
++++ b/i18n/ko-KR.json
+@@ -37,5 +37,13 @@
+   "Preset updated": "프리셋이 업데이트되었습니다",
+   "Clear": "초기화",
+   "Preset name": "프리셋 이름:",
++  "Export quest data": "임무 목록을 CSV로 내보내기",
++  "Saved quest data": "임무 목록을 저장했습니다",
++  "Failed to save quest data": "임무 목록을 저장하지 못했습니다",
++  "Failed to export quest data! Please sync quest data first": "내보낼 수 없습니다. 먼저 임무 데이터를 동기화해 주세요",
++  "State": "상태",
++  "StateCompleted": "완료",
++  "StateLocked": "잠김",
++  "StateUnlocked": "해제",
+   "": ""
+ }
+diff --git a/i18n/zh-CN.json b/i18n/zh-CN.json
+index 3f4a1b0..661a8ed 100644
+--- a/i18n/zh-CN.json
++++ b/i18n/zh-CN.json
+@@ -53,5 +53,13 @@
+   "Preset updated": "预设已更新",
+   "Clear": "清除",
+   "Preset name": "预设名称:",
++  "Export quest data": "导出任务列表为 CSV",
++  "Saved quest data": "任务列表已保存",
++  "Failed to save quest data": "任务列表保存失败",
++  "Failed to export quest data! Please sync quest data first": "导出失败！请先同步任务数据",
++  "State": "状态",
++  "StateCompleted": "已完成",
++  "StateLocked": "未解锁",
++  "StateUnlocked": "已解锁",
+   "": ""
+ }
+diff --git a/i18n/zh-TW.json b/i18n/zh-TW.json
+index c28a8b7..1945c3d 100644
+--- a/i18n/zh-TW.json
++++ b/i18n/zh-TW.json
+@@ -53,5 +53,13 @@
+   "Preset updated": "預設已更新",
+   "Clear": "清除",
+   "Preset name": "預設名稱:",
++  "Export quest data": "匯出任務列表為 CSV",
++  "Saved quest data": "任務列表已儲存",
++  "Failed to save quest data": "任務列表儲存失敗",
++  "Failed to export quest data! Please sync quest data first": "匯出失敗！請先同步任務資料",
++  "State": "狀態",
++  "StateCompleted": "已完成",
++  "StateLocked": "未解鎖",
++  "StateUnlocked": "已解鎖",
+   "": ""
+ }
+diff --git a/src/Settings.tsx b/src/Settings.tsx
+index 322ad1f..7e748c7 100644
+--- a/src/Settings.tsx
++++ b/src/Settings.tsx
+@@ -15,8 +15,19 @@ import { version as DATA_VERSION } from '../build/kcanotifyGamedata'
+ import PKG from '../package.json'
+ import { IN_POI } from './poi/env'
+ import { usePluginTranslation, useStateExporter } from './poi/hooks'
+-import { tips } from './poi/utils'
+-import { StoreProvider, useDataSource, useRemoveStorage } from './store'
++import { saveCsv, tips } from './poi/utils'
++import { questsToCsv } from './questCsv'
++import {
++  StoreProvider,
++  useDataSource,
++  useQuest,
++  useRemoveStorage,
++} from './store'
++import {
++  GameQuestProvider,
++  useGlobalGameQuest,
++  useGlobalQuestStatusQuery,
++} from './store/gameQuest'
+ 
+ const Container = styled.div`
+   display: flex;
+@@ -30,7 +41,10 @@ const Container = styled.div`
+ const DataExportArea = () => {
+   const [text, setText] = useState<string>('')
+   const { t } = usePluginTranslation()
+-  const { exportQuestDataToClipboard, importAsPoiState } = useStateExporter()
++  const { importAsPoiState } = useStateExporter()
++  const quests = useQuest()
++  const gameQuest = useGlobalGameQuest()
++  const questStatusQuery = useGlobalQuestStatusQuery()
+ 
+   const handleChange = useCallback((e: ChangeEvent<HTMLTextAreaElement>) => {
+     setText(e.target.value)
+@@ -43,14 +57,21 @@ const DataExportArea = () => {
+   }, [importAsPoiState, t, text])
+ 
+   const handleExportData = useCallback(async () => {
++    // Without the quest list from the game every quest would look locked
++    if (!gameQuest.length) {
++      tips.error(t('Failed to export quest data! Please sync quest data first'))
++      return
++    }
+     try {
+-      await exportQuestDataToClipboard()
+-      tips.success(t('Copied data to clipboard'))
++      const csv = questsToCsv(quests, questStatusQuery, (key) => t(key))
++      if (await saveCsv(t('Export quest data'), 'poi-quest-info', csv)) {
++        tips.success(t('Saved quest data'))
++      }
+     } catch (error) {
+       console.error(error)
+-      tips.error(t('Failed to export quest data! Please sync quest data first'))
++      tips.error(t('Failed to save quest data'))
+     }
+-  }, [exportQuestDataToClipboard, t])
++  }, [gameQuest, quests, questStatusQuery, t])
+ 
+   return IN_POI ? (
+     <Button
+@@ -134,7 +155,9 @@ export const SettingsMain = () => {
+         href={PKG.homepage}
+         target="_blank"
+       />
+-      <DataExportArea />
++      <GameQuestProvider>
++        <DataExportArea />
++      </GameQuestProvider>
+ 
+       <Text>{t('Version', { version: PKG.version })}</Text>
+       <Text>{t('Data Version', { version: DATA_VERSION })}</Text>
 diff --git a/src/Toolbar.tsx b/src/Toolbar.tsx
 index 8f04142..cecc289 100644
 --- a/src/Toolbar.tsx
@@ -12,6 +186,200 @@ index 8f04142..cecc289 100644
          case PROGRESS_TAG.Locked:
            return (
              questStatus === QUEST_STATUS.LOCKED ||
+diff --git a/src/__tests__/questCsv.spec.ts b/src/__tests__/questCsv.spec.ts
+new file mode 100644
+index 0000000..2a430a4
+--- /dev/null
++++ b/src/__tests__/questCsv.spec.ts
+@@ -0,0 +1,39 @@
++import { questsToCsv } from '../questCsv'
++import { QUEST_STATUS } from '../questHelper'
++
++const quest = (gameId: number, desc = 'desc') => ({
++  gameId,
++  docQuest: { code: `A${gameId}`, name: 'name', desc },
++})
++
++describe('questsToCsv', () => {
++  it('labels each quest by its state, sorted by id', () => {
++    const status: Record<number, QUEST_STATUS> = {
++      1: QUEST_STATUS.ALREADY_COMPLETED,
++      2: QUEST_STATUS.LOCKED,
++      3: QUEST_STATUS.UNKNOWN,
++      4: QUEST_STATUS.IN_PROGRESS,
++    }
++    const csv = questsToCsv(
++      [quest(4), quest(2), quest(3), quest(1)],
++      (id) => status[id],
++      (key) => key,
++    )
++    expect(csv).toBe(
++      '\uFEFFID,Code,Name,Description,State\r\n' +
++        '1,A1,name,desc,StateCompleted\r\n' +
++        '2,A2,name,desc,StateLocked\r\n' +
++        '3,A3,name,desc,StateLocked\r\n' +
++        '4,A4,name,desc,StateUnlocked\r\n',
++    )
++  })
++
++  it('quotes commas and quotes, and drops line break tags', () => {
++    const csv = questsToCsv(
++      [quest(1, 'a,<br>"b"')],
++      () => QUEST_STATUS.DEFAULT,
++      (key) => key,
++    )
++    expect(csv).toContain('1,A1,name,"a, ""b""",StateUnlocked\r\n')
++  })
++})
+diff --git a/src/poi/hooks.ts b/src/poi/hooks.ts
+index 76624c7..8dedf92 100644
+--- a/src/poi/hooks.ts
++++ b/src/poi/hooks.ts
+@@ -1,12 +1,7 @@
+ import { useEffect, useState } from 'react'
+ import { useTranslation } from 'react-i18next'
+ import { PACKAGE_NAME } from './env'
+-import {
+-  exportPoiState,
+-  importPoiState,
+-  observePluginStore,
+-  observePoiStore,
+-} from './store'
++import { importPoiState, observePluginStore, observePoiStore } from './store'
+ import { GameQuest, PoiQuestState, PoiState, QuestTab } from './types'
+ 
+ export const activeQuestsSelector = (state: PoiState): PoiQuestState =>
+@@ -86,16 +81,6 @@ const checkQuestList = (questList: unknown): questList is GameQuest[] => {
+ }
+ 
+ export const useStateExporter = () => {
+-  const exportQuestDataToClipboard = async () => {
+-    const state = await exportPoiState()
+-    if (!state?.ext[PACKAGE_NAME]._.questList) {
+-      console.error('poi state', state)
+-      throw new Error('Failed to export quest data! questList not found!')
+-    }
+-    return navigator.clipboard.writeText(
+-      JSON.stringify(state?.ext[PACKAGE_NAME]._.questList),
+-    )
+-  }
+   const importAsPoiState = (stateString: string) => {
+     const maybeQuestList: unknown = JSON.parse(stateString)
+ 
+@@ -119,7 +104,6 @@ export const useStateExporter = () => {
+     })
+   }
+   return {
+-    exportQuestDataToClipboard,
+     importAsPoiState,
+   }
+ }
+diff --git a/src/poi/utils.ts b/src/poi/utils.ts
+index d103e8a..08500a4 100644
+--- a/src/poi/utils.ts
++++ b/src/poi/utils.ts
+@@ -1,7 +1,7 @@
+ /**
+  * See https://dev.poooi.app/docs/api-poi-utils.html#notifications
+  */
+-import { IN_POI } from './env'
++import { importFromPoi, IN_POI } from './env'
+ 
+ export const toast = (message: string) => {
+   if (!IN_POI) {
+@@ -48,3 +48,31 @@ export const tips = {
+     window.success(message) // display on the information bar below game window
+   },
+ }
++
++/**
++ * Ask where to save, like poi's own list export.
++ *
++ * @returns false if canceled
++ * @env poi
++ */
++export const saveCsv = async (title: string, name: string, csv: string) => {
++  const remote = await importFromPoi('@electron/remote')
++  const { writeFile } = await importFromPoi('fs-extra')
++  const { join } = await importFromPoi('path')
++  // yyyymmddhhmmss in local time
++  const stamp = new Date().toLocaleString('sv-SE').replace(/\D/g, '')
++  const { canceled, filePath } = await remote.dialog.showSaveDialog(
++    remote.getCurrentWindow(),
++    {
++      title,
++      defaultPath: join(
++        remote.app.getPath('documents'),
++        `${name}-${stamp}.csv`,
++      ),
++      filters: [{ name: 'CSV', extensions: ['csv'] }],
++    },
++  )
++  if (canceled || !filePath) return false
++  await writeFile(filePath, csv, 'utf8')
++  return true
++}
+diff --git a/src/questCsv.ts b/src/questCsv.ts
+new file mode 100644
+index 0000000..c0685d8
+--- /dev/null
++++ b/src/questCsv.ts
+@@ -0,0 +1,55 @@
++import { QUEST_STATUS, type UnionQuest } from './questHelper'
++
++const escapeCell = (cell: string | number) => {
++  const text = String(cell)
++  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
++}
++
++type CsvLabel =
++  | 'Code'
++  | 'Name'
++  | 'Description'
++  | 'State'
++  | 'StateCompleted'
++  | 'StateLocked'
++  | 'StateUnlocked'
++
++/** Same grouping as the progress tags */
++const stateLabel = (status: QUEST_STATUS): CsvLabel => {
++  switch (status) {
++    case QUEST_STATUS.ALREADY_COMPLETED:
++      return 'StateCompleted'
++    case QUEST_STATUS.LOCKED:
++    case QUEST_STATUS.UNKNOWN:
++      return 'StateLocked'
++    default:
++      return 'StateUnlocked'
++  }
++}
++
++/**
++ * Same format as poi's own list export:
++ * comma separated, CRLF, with a BOM so that Excel reads it as UTF-8
++ */
++export const questsToCsv = (
++  quests: UnionQuest[],
++  questStatusQuery: (gameId: number) => QUEST_STATUS,
++  t: (key: CsvLabel) => string,
++) => {
++  const header = ['ID', t('Code'), t('Name'), t('Description'), t('State')]
++  const rows = [...quests]
++    .sort((a, b) => a.gameId - b.gameId)
++    .map(({ gameId, docQuest }) => [
++      gameId,
++      docQuest.code,
++      docQuest.name,
++      docQuest.desc.replace(/<br\s*\/?>/gi, ' '),
++      t(stateLabel(questStatusQuery(gameId))),
++    ])
++  return (
++    '\uFEFF' +
++    [header, ...rows]
++      .map((row) => row.map(escapeCell).join(',') + '\r\n')
++      .join('')
++  )
++}
 diff --git a/src/tags.tsx b/src/tags.tsx
 index 98b47a7..505438e 100644
 --- a/src/tags.tsx

@@ -53,5 +53,13 @@
   "Preset updated": "プリセットを更新しました",
   "Clear": "クリア",
   "Preset name": "プリセット名:",
+  "Export quest data": "任務一覧をCSVで書き出す",
+  "Saved quest data": "任務一覧を保存しました",
+  "Failed to save quest data": "任務一覧を保存できませんでした",
+  "Failed to export quest data! Please sync quest data first": "書き出せません。先にゲームで任務画面を開いてください",
+  "State": "状態",
+  "StateCompleted": "完了済",
+  "StateLocked": "ロック中",
+  "StateUnlocked": "ロック解除",
   "": ""
 }

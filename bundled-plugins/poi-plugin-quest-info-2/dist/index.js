@@ -62282,11 +62282,6 @@ const getPoiStore = async () => {
 	globalStore = genFallbackStore();
 	return globalStore;
 };
-const exportPoiState = async () => {
-	if (!IN_POI) throw new Error("Failed export state from poi! You are not currently in the poi environment!");
-	const { getState } = await getPoiStore();
-	return getState();
-};
 /**
 * TODO fix state update
 */
@@ -62357,14 +62352,6 @@ const checkQuestList = (questList) => {
 	return questList.every((q) => q && q.api_no);
 };
 const useStateExporter = () => {
-	const exportQuestDataToClipboard = async () => {
-		const state = await exportPoiState();
-		if (!state?.ext[PACKAGE_NAME]._.questList) {
-			console.error("poi state", state);
-			throw new Error("Failed to export quest data! questList not found!");
-		}
-		return navigator.clipboard.writeText(JSON.stringify(state?.ext[PACKAGE_NAME]._.questList));
-	};
 	const importAsPoiState = (stateString) => {
 		const maybeQuestList = JSON.parse(stateString);
 		if (!checkQuestList(maybeQuestList)) {
@@ -62384,10 +62371,7 @@ const useStateExporter = () => {
 			plugins: []
 		});
 	};
-	return {
-		exportQuestDataToClipboard,
-		importAsPoiState
-	};
+	return { importAsPoiState };
 };
 
 //#endregion
@@ -91408,6 +91392,29 @@ const tips = {
 		window.success(message);
 	}
 };
+/**
+* Ask where to save, like poi's own list export.
+*
+* @returns false if canceled
+* @env poi
+*/
+const saveCsv = async (title, name$1, csv) => {
+	const remote = await importFromPoi("@electron/remote");
+	const { writeFile } = await importFromPoi("fs-extra");
+	const { join } = await importFromPoi("path");
+	const stamp = (/* @__PURE__ */ new Date()).toLocaleString("sv-SE").replace(/\D/g, "");
+	const { canceled, filePath } = await remote.dialog.showSaveDialog(remote.getCurrentWindow(), {
+		title,
+		defaultPath: join(remote.app.getPath("documents"), `${name$1}-${stamp}.csv`),
+		filters: [{
+			name: "CSV",
+			extensions: ["csv"]
+		}]
+	});
+	if (canceled || !filePath) return false;
+	await writeFile(filePath, csv, "utf8");
+	return true;
+};
 
 //#endregion
 //#region src/filter-sphere/presetCollection.tsx
@@ -91695,6 +91702,41 @@ const useAdvancedFilterPredicate = () => {
 };
 
 //#endregion
+//#region src/questCsv.ts
+const escapeCell = (cell) => {
+	const text = String(cell);
+	return /[",\r\n]/.test(text) ? `"${text.replaceAll("\"", "\"\"")}"` : text;
+};
+/** Same grouping as the progress tags */
+const stateLabel = (status) => {
+	switch (status) {
+		case QUEST_STATUS.ALREADY_COMPLETED: return "StateCompleted";
+		case QUEST_STATUS.LOCKED:
+		case QUEST_STATUS.UNKNOWN: return "StateLocked";
+		default: return "StateUnlocked";
+	}
+};
+/**
+* Same format as poi's own list export:
+* comma separated, CRLF, with a BOM so that Excel reads it as UTF-8
+*/
+const questsToCsv = (quests, questStatusQuery, t) => {
+	return "﻿" + [[
+		"ID",
+		t("Code"),
+		t("Name"),
+		t("Description"),
+		t("State")
+	], ...[...quests].sort((a, b) => a.gameId - b.gameId).map(({ gameId, docQuest }) => [
+		gameId,
+		docQuest.code,
+		docQuest.name,
+		docQuest.desc.replace(/<br\s*\/?>/gi, " "),
+		t(stateLabel(questStatusQuery(gameId)))
+	])].map((row) => row.map(escapeCell).join(",") + "\r\n").join("");
+};
+
+//#endregion
 //#region src/Settings.tsx
 const Container$1 = styled_components.default.div`
   display: flex;
@@ -91707,7 +91749,10 @@ const Container$1 = styled_components.default.div`
 const DataExportArea = () => {
 	const [text, setText] = (0, react.useState)("");
 	const { t } = usePluginTranslation();
-	const { exportQuestDataToClipboard, importAsPoiState } = useStateExporter();
+	const { importAsPoiState } = useStateExporter();
+	const quests = useQuest();
+	const gameQuest = useGlobalGameQuest();
+	const questStatusQuery = useGlobalQuestStatusQuery();
 	const handleChange = (0, react.useCallback)((e$1) => {
 		setText(e$1.target.value);
 	}, []);
@@ -91721,14 +91766,23 @@ const DataExportArea = () => {
 		text
 	]);
 	const handleExportData = (0, react.useCallback)(async () => {
+		if (!gameQuest.length) {
+			tips.error(t("Failed to export quest data! Please sync quest data first"));
+			return;
+		}
 		try {
-			await exportQuestDataToClipboard();
-			tips.success(t("Copied data to clipboard"));
+			const csv = questsToCsv(quests, questStatusQuery, (key) => t(key));
+			if (await saveCsv(t("Export quest data"), "poi-quest-info", csv)) tips.success(t("Saved quest data"));
 		} catch (error$47) {
 			console.error(error$47);
-			tips.error(t("Failed to export quest data! Please sync quest data first"));
+			tips.error(t("Failed to save quest data"));
 		}
-	}, [exportQuestDataToClipboard, t]);
+	}, [
+		gameQuest,
+		quests,
+		questStatusQuery,
+		t
+	]);
 	return IN_POI ? /* @__PURE__ */ react.default.createElement(__blueprintjs_core.Button, {
 		icon: __blueprintjs_icons.IconNames.EXPORT,
 		text: t("Export quest data"),
@@ -91785,7 +91839,7 @@ const SettingsMain = () => {
 		text: t("Star project, support the author"),
 		href: homepage,
 		target: "_blank"
-	}), /* @__PURE__ */ react.default.createElement(DataExportArea, null), /* @__PURE__ */ react.default.createElement(__blueprintjs_core.Text, null, t("Version", { version: version$2 })), /* @__PURE__ */ react.default.createElement(__blueprintjs_core.Text, null, t("Data Version", { version })));
+	}), /* @__PURE__ */ react.default.createElement(GameQuestProvider, null, /* @__PURE__ */ react.default.createElement(DataExportArea, null)), /* @__PURE__ */ react.default.createElement(__blueprintjs_core.Text, null, t("Version", { version: version$2 })), /* @__PURE__ */ react.default.createElement(__blueprintjs_core.Text, null, t("Data Version", { version })));
 };
 const Settings = () => /* @__PURE__ */ react.default.createElement(react.StrictMode, null, /* @__PURE__ */ react.default.createElement(StoreProvider, null, /* @__PURE__ */ react.default.createElement(SettingsMain, null)));
 
