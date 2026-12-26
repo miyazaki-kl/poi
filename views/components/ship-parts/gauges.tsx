@@ -175,21 +175,24 @@ const getCondBand = (cond: number): CondBand => {
   return 'exhausted'
 }
 
-// [light background, light text, dark background, dark text]; dark is the design's
+// [light background, light text, dark background, dark text]; dark is the design's.
+// The two fatigue bands are solid fills so that orange and red read apart.
 const COND_COLORS: Record<CondBand, [string, string, string, string]> = {
-  sparkle: ['rgb(251 208 101 / 0.3)', Colors.GOLD2, 'rgb(251 208 101 / 0.18)', Colors.GOLD5],
+  sparkle: ['rgb(251 208 101 / 0.45)', Colors.GOLD1, 'rgb(251 208 101 / 0.28)', Colors.GOLD5],
   normal: [Colors.LIGHT_GRAY3, 'inherit', Colors.DARK_GRAY3, Colors.LIGHT_GRAY5],
   low: [Colors.LIGHT_GRAY3, Colors.GRAY1, Colors.DARK_GRAY3, Colors.GRAY4],
-  tired: ['rgb(236 154 60 / 0.2)', Colors.ORANGE2, 'rgb(236 154 60 / 0.18)', Colors.GOLD4],
-  exhausted: ['rgb(231 106 110 / 0.2)', Colors.RED2, 'rgb(231 106 110 / 0.18)', Colors.RED5],
+  tired: [Colors.ORANGE4, Colors.BLACK, Colors.ORANGE4, Colors.BLACK],
+  exhausted: [Colors.RED3, Colors.WHITE, Colors.RED3, Colors.WHITE],
 }
 
-// Morale as a tinted pill: gold when sparkled, orange / red when tired. Keeps the
-// `poi-ship-cond-*` classes themes and plugins select on, minus their marker square.
+// Morale as a tinted pill: gold with sparkles when sparkled, orange / red when tired.
+// Keeps the `poi-ship-cond-*` classes themes and plugins select on, minus their marker
+// square.
 const CondPillBase = styled.span<{ $band: CondBand; $compact?: boolean }>`
   && {
     display: inline-block;
-    min-width: ${({ $compact }) => ($compact ? 30 : 36)}px;
+    min-width: ${({ $compact }) => ($compact ? 44 : 54)}px;
+    white-space: nowrap;
     margin-right: 0;
     padding: ${({ $compact }) => ($compact ? 2 : 3)}px 0;
     border-radius: ${({ $compact }) => ($compact ? 5 : 6)}px;
@@ -212,6 +215,17 @@ const CondPillBase = styled.span<{ $band: CondBand; $compact?: boolean }>`
       `
     }}
   }
+
+  ${({ $band }) =>
+    $band === 'sparkle' &&
+    css`
+      /* drawn as ::before, so the pill's text stays the bare number */
+      &&::before {
+        content: '✨';
+        margin-right: 2px;
+        font-weight: normal;
+      }
+    `}
 
   &&::after {
     display: none;

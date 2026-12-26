@@ -234,6 +234,8 @@ export const HealthySparkled = {
     expect(within(row).getByText('85')).toBeVisible()
     expect(within(row).getByText(i18next.t('main:Lv', { level: 99 }))).toBeVisible()
     expect(row.querySelector('.ship-cond.poi-ship-cond-53')).toBeInstanceOf(HTMLElement)
+    const pill = row.querySelector('.ship-cond.poi-ship-cond-53')
+    expect(pill && getComputedStyle(pill, '::before').content).toBe('"✨"')
     expect(row.querySelector('.ship-exp')?.textContent).toBe(
       i18next.t('main:NextExp', { nextExp: 29011 }),
     )

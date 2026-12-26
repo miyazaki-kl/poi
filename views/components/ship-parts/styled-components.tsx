@@ -138,7 +138,7 @@ export const ShipItem = styled.div.withConfig({
     return css`
       grid-template-columns:
         ${avatarWidth} ${nameWidth} ${hpWidth}
-        18px 42px ${fbWidth} 192px ${wideSupply ? 'minmax(0, 1fr)' : ''};
+        18px 54px ${fbWidth} 192px ${wideSupply ? 'minmax(0, 1fr)' : ''};
       grid-template-rows: 16px 10px 16px 16px;
       column-gap: 6px;
     `
