@@ -109,7 +109,7 @@ poi-main {
 }
 
 #electron-app-title-bar * {
-  font-family: "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", "Microsoft Yahei UI Light", "Microsoft YaHei Light", "Microsoft YaHei", Arial, sans-serif;
+  font-family: "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", "Yu Gothic UI", Meiryo, "Hiragino Sans", Arial, sans-serif;
 }
 
 #electron-app-title-bar .button-component {
