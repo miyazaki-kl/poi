@@ -76,7 +76,7 @@ export const ExpeditionColumn = styled.div`
   }
 `
 
-/* the quest log takes the bottom quarter under the list of sparkled ships */
+/* the logs take the bottom quarter under the list of sparkled ships */
 export const KiraColumn = styled(FleetColumn)`
   > :first-child {
     flex: 3 1 0;

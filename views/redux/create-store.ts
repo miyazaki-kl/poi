@@ -24,6 +24,7 @@ import { questGoalsFcdMiddleware } from './middlewares/quest-goals-fcd'
 import { questLogMiddleware } from './middlewares/quest-log'
 import { questsCrossSliceMiddleware } from './middlewares/quests-cross-slice'
 import { resourceHistoryMiddleware } from './middlewares/resource-history'
+import { resourceLogMiddleware } from './middlewares/resource-log'
 import { resourcesCrossSliceMiddleware } from './middlewares/resources-cross-slice'
 import { selectorCachesMiddleware } from './middlewares/selector-caches'
 import { shipsCrossSliceMiddleware } from './middlewares/ships-cross-slice'
@@ -108,6 +109,7 @@ export const store: Store<RootState> = createStore(
   composeEnhancers(
     applyMiddleware(
       thunk,
+      resourceLogMiddleware,
       resourcesCrossSliceMiddleware,
       equipsCrossSliceMiddleware,
       shipsCrossSliceMiddleware,

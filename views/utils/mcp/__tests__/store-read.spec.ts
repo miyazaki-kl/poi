@@ -35,6 +35,7 @@ const emptyInfo: InfoState = {
   useitems: {},
   expeditionLog: [],
   questLog: [],
+  resourceLog: { entries: [] },
   anchorageRepair: { since: 0 },
 }
 

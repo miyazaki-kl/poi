@@ -14,6 +14,7 @@ import type { PresetsState } from './presets'
 import type { QuestLogState } from './quest-log'
 import type { QuestsState } from './quests'
 import type { RepairsState } from './repairs'
+import type { ResourceLogState } from './resource-log'
 import type { ResourcesState } from './resources'
 import type { ServerState } from './server'
 import type { ShipsState } from './ships'
@@ -33,6 +34,7 @@ import { reducer as presets } from './presets'
 import { reducer as questLog } from './quest-log'
 import { reducer as quests } from './quests'
 import { reducer as repairs } from './repairs'
+import { reducer as resourceLog } from './resource-log'
 import { reducer as resources } from './resources'
 import { reducer as server } from './server'
 import { reducer as ships } from './ships'
@@ -54,6 +56,7 @@ export interface InfoState {
   useitems: UseItemsState
   expeditionLog: ExpeditionLogState
   questLog: QuestLogState
+  resourceLog: ResourceLogState
   anchorageRepair: AnchorageRepairState
 }
 
@@ -84,6 +87,7 @@ export const reducer = reduceReducers(
     useitems,
     expeditionLog,
     questLog,
+    resourceLog,
     anchorageRepair,
   }),
 )
