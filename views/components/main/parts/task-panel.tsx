@@ -126,13 +126,21 @@ function getIntentByPercent(percent: number): Intent {
   return Intent.SUCCESS
 }
 
-function getToolTip(record: QuestRecord): string[] {
-  return values(record)
-    .filter((g): g is SubgoalRecord => g != null && typeof g === 'object')
-    .map(
-      (g) =>
-        `${i18next.t(`data:${escapeI18nKey(g.description ?? '')}`)} - ${g.count} / ${g.required}`,
-    )
+// `goal` adds the expedition names: their subgoals are described by a number or just 遠征
+function getToolTip(record: QuestRecord, goal?: object): string[] {
+  const subgoals = new Map(
+    Object.entries(goal ?? {}).filter(
+      (e): e is [string, QuestGoalSubgoal] => typeof e[1] === 'object' && e[1] !== null,
+    ),
+  )
+  return Object.entries(record)
+    .filter((e): e is [string, SubgoalRecord] => e[1] != null && typeof e[1] === 'object')
+    .map(([key, g]) => {
+      const description = i18next.t(`data:${escapeI18nKey(g.description ?? '')}`)
+      const missions = subgoals.get(key)?.mission ?? []
+      const names = missions.filter((name) => !description.includes(name)).join(' / ')
+      return `${[description, names].filter(Boolean).join(' ')} - ${g.count} / ${g.required}`
+    })
 }
 
 const CardWrapper = styled(CardWrapperL)`
@@ -391,9 +399,8 @@ const TaskRow = ({ idx, quest, colwidth }: { idx: number; quest: Quest; colwidth
     [quest.api_no],
   )
   const qualifyingFleets = useSelector(qualifyingFleetsSelector)
-  const hasGoal = useSelector(
-    (state: RootState) => !!state.info?.quests?.questGoals?.[quest.api_no],
-  )
+  const goal = useSelector((state: RootState) => state.info?.quests?.questGoals?.[quest.api_no])
+  const hasGoal = !!goal
   const detailModal = usePanelModalState()
 
   const wikiIdPrefix = wikiId ? `${wikiId} - ` : ''
@@ -408,7 +415,7 @@ const TaskRow = ({ idx, quest, colwidth }: { idx: number; quest: Quest; colwidth
   const [count, required] = sumSubgoals(record)
   const progressIntent = record ? getIntentByPercent(count / required) : getIntentByProgress(quest)
   const progressLabel = record ? `${count} / ${required}` : progressLabelText(quest)
-  const progressOverlay = record ? getToolTip(record) : []
+  const progressOverlay = record ? getToolTip(record, goal) : []
   /*
     renders a line like "Fleets meeting composition requirements /1 /2 /4"
     after the subgoal counters, using the in-game fleet number marks, or a

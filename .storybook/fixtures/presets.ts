@@ -351,6 +351,7 @@ const baseState: Partial<RootState> = {
     ships,
     useitems: {},
     expeditionLog: [],
+    anchorageRepair: { since: 0 },
   },
   sortie: {
     combinedFlag: 0,

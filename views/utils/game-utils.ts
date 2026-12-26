@@ -139,6 +139,14 @@ const speedInterpretation: Record<number, string> = {
   20: 'Fastest',
 }
 
+/** Slow and fast have to be told apart at a glance, keyed by `api_soku` */
+const speedColors: Record<number, string> = {
+  5: '#ffa726',
+  10: '#4fc3f7',
+  15: '#81c784',
+  20: '#ce93d8',
+}
+
 const speedStyles: Record<number, React.CSSProperties> = {
   [15]: { color: '#1E88E5' },
   [20]: { color: '#64B5F6' },
@@ -441,6 +449,8 @@ export function selectShipAvatarColor(
 }
 
 export const getSpeedLabel = (speed: number): string => speedInterpretation[speed] || 'Unknown'
+
+export const getSpeedColor = (speed: number): string | undefined => speedColors[speed]
 
 export const getSpeedStyle = (speed: number): React.CSSProperties => speedStyles[speed] || {}
 

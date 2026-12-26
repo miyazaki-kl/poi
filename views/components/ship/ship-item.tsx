@@ -1,10 +1,11 @@
 import type { RootState } from 'views/redux/reducer-factory'
 
-import { Intent, Tag } from '@blueprintjs/core'
+import { Colors, Intent, Tag } from '@blueprintjs/core'
 import React, { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { styled } from 'styled-components'
+import { MaterialIcon } from 'views/components/etc/icon'
 import { CondPill, HpBar, HpText, SupplyBar } from 'views/components/ship-parts/gauges'
 import { useShipContextMenu } from 'views/components/ship-parts/ship-context-menu'
 import { StatusLabel } from 'views/components/ship-parts/statuslabel'
@@ -26,7 +27,7 @@ import {
   StatusLabelContainer,
   ShipStatusContainer,
 } from 'views/components/ship-parts/styled-components'
-import { getSpeedLabel, getStatusStyle } from 'views/utils/game-utils'
+import { getSpeedColor, getSpeedLabel, getStatusStyle } from 'views/utils/game-utils'
 
 import { shipRowDataSelectorFactory } from '../ship-parts/selector-factories'
 import { AACIIndicator } from './aaci-indicator'
@@ -66,12 +67,76 @@ const shipTypeCodes: Record<number, string> = {
   22: 'AO',
 }
 
-/** Slow and fast have to be told apart at a glance, keyed by `api_soku` */
-const speedColors: Record<number, string> = {
-  5: '#ffa726',
-  10: '#4fc3f7',
-  15: '#81c784',
-  20: '#ce93d8',
+/* a wide row shows the cond as a column of its own: a small caption over the coloured number */
+const CondColumn = styled.div`
+  grid-column: 5 / 6;
+  grid-row: 2 / 5;
+  place-self: center end;
+  z-index: 101;
+  margin-right: 10px;
+  text-align: right;
+
+  .cond-caption {
+    font-size: 11px;
+    opacity: 0.8;
+  }
+
+  /* doubled class: outranks the pill's own rules */
+  .ship-cond.ship-cond {
+    min-width: 0;
+    padding: 0;
+    background: none;
+    font-size: 17px;
+  }
+
+  .ship-cond.ship-cond::before {
+    content: none;
+  }
+
+  .ship-cond.ship-cond.poi-ship-cond-53::before,
+  .ship-cond.ship-cond.poi-ship-cond-50::before {
+    content: '✧';
+    margin-right: 3px;
+  }
+
+  /* the fatigue bands were solid fills with their own text colour */
+  .ship-cond.ship-cond.poi-ship-cond-20 {
+    color: ${Colors.ORANGE4};
+  }
+
+  .ship-cond.ship-cond.poi-ship-cond-0 {
+    color: ${Colors.RED4};
+  }
+`
+
+/* HP sits right on its bar, the damage state at the far end of the line */
+const HpLine = styled.span`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  .hp-max {
+    color: inherit;
+    font-size: 13px;
+    opacity: 0.55;
+  }
+
+  .hp-damage {
+    font-size: 12px;
+    color: ${Colors.ORANGE4};
+  }
+
+  .hp-damage.heavy {
+    color: ${Colors.RED4};
+  }
+`
+
+/** The in-game damage state for an HP percentage, empty when the ship is unhurt enough */
+const damageState = (percent: number) => {
+  if (percent <= 25) return '大破'
+  if (percent <= 50) return '中破'
+  if (percent <= 75) return '小破'
+  return ''
 }
 
 interface ShipRowProps {
@@ -122,11 +187,14 @@ export const ShipRow = memo(
         </ShipLabel>
       </>
     )
+    // the wide fleet rows are laid out as cards
+    const card = wideSupply && enableAvatar
+    const damage = damageState(hpPercentage)
     const shipIndicatorsContent = (
       <>
         <ShipLabel className="ship-speed">
           {shipTypeCodes[apiStype] && `${shipTypeCodes[apiStype]} / `}
-          <SpeedName style={{ color: speedColors[apiSoku] }}>
+          <SpeedName style={{ color: getSpeedColor(apiSoku) }}>
             {t(`main:${getSpeedLabel(apiSoku)}`)}
           </SpeedName>
         </ShipLabel>
@@ -200,19 +268,46 @@ export const ShipRow = memo(
           </>
         )}
 
-        <ShipHP className="ship-hp" style={labelStatusStyle}>
-          <HpText now={apiNowhp} max={apiMaxhp} />
+        <ShipHP
+          className="ship-hp"
+          style={
+            card ? { ...labelStatusStyle, alignSelf: 'end', margin: '0 0 9px' } : labelStatusStyle
+          }
+        >
+          {card ? (
+            <HpLine className="hp-line">
+              <span>
+                <HpText now={apiNowhp} max={apiMaxhp} />
+              </span>
+              {damage && (
+                <span className={`hp-damage${damage === '大破' ? ' heavy' : ''}`}>{damage}</span>
+              )}
+            </HpLine>
+          ) : (
+            <HpText now={apiNowhp} max={apiMaxhp} />
+          )}
         </ShipHP>
 
         <StatusLabelContainer className="status-label">
           <StatusLabel label={labelStatus} tooltip={false} />
         </StatusLabelContainer>
 
-        <ShipStatusContainer className="status-cond" style={labelStatusStyle}>
-          <CondPill cond={apiCond} />
-        </ShipStatusContainer>
+        {card ? (
+          <CondColumn className="status-cond" style={labelStatusStyle}>
+            <div className="cond-caption">COND</div>
+            <CondPill cond={apiCond} />
+          </CondColumn>
+        ) : (
+          <ShipStatusContainer className="status-cond" style={labelStatusStyle}>
+            <CondPill cond={apiCond} />
+          </ShipStatusContainer>
+        )}
 
-        <ShipHPProgress className="hp-progress" style={labelStatusStyle}>
+        <ShipHPProgress
+          className="hp-progress"
+          // the bar stops short of the cond column
+          style={card ? { ...labelStatusStyle, gridColumn: '3 / 5' } : labelStatusStyle}
+        >
           <HpBar percent={hpPercentage} />
         </ShipHPProgress>
 
@@ -229,9 +324,11 @@ export const ShipRow = memo(
 
         <ShipFB className="ship-fb" style={labelStatusStyle}>
           <span className="ship-fb-item">
+            {wideSupply && <MaterialIcon materialId={1} className="material-icon" />}
             <SupplyBar percent={fuelPercentage} horizontal={wideSupply} />
           </span>
           <span className="ship-fb-item">
+            {wideSupply && <MaterialIcon materialId={2} className="material-icon" />}
             <SupplyBar percent={ammoPercentage} horizontal={wideSupply} />
           </span>
         </ShipFB>

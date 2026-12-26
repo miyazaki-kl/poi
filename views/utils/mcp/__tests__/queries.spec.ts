@@ -61,6 +61,7 @@ const emptyInfo: InfoState = {
   server: { ip: null, id: null, name: null },
   useitems: {},
   expeditionLog: [],
+  anchorageRepair: { since: 0 },
 }
 
 // Real port, ndock and kdock captures run through the info reducer.

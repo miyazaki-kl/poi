@@ -17,6 +17,7 @@ import { createInitIPCAction } from './actions/ipc'
 import { dispatchBattleResult } from './battle'
 import { saveQuestTracking, schedualDailyRefresh } from './info/quests'
 import { dockingCompleteObserver } from './info/repairs'
+import { anchorageRepairMiddleware } from './middlewares/anchorage-repair'
 import { equipsCrossSliceMiddleware } from './middlewares/equips-cross-slice'
 import { expeditionLogMiddleware } from './middlewares/expedition-log'
 import { questGoalsFcdMiddleware } from './middlewares/quest-goals-fcd'
@@ -114,6 +115,7 @@ export const store: Store<RootState> = createStore(
       selectorCachesMiddleware,
       resourceHistoryMiddleware,
       expeditionLogMiddleware,
+      anchorageRepairMiddleware,
     ),
   ),
 )
