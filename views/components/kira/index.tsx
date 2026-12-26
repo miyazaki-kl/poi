@@ -16,6 +16,7 @@ import {
   TileLevel,
   TileName,
 } from 'views/components/etc/global-search/styles'
+import { PanelTitle } from 'views/components/etc/panel-title'
 import { CondPill } from 'views/components/ship-parts/gauges'
 import { config } from 'views/env'
 import { selectShipAvatarColor } from 'views/utils/game-utils'
@@ -107,6 +108,7 @@ export const KiraList = () => {
 
   return (
     <Panel className="kira-list">
+      <PanelTitle>{t('main:KiraListTitle')}</PanelTitle>
       <FilterRow>
         {KIRA_TYPE_GROUPS.map(({ key }) => (
           <TabButton
