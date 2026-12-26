@@ -33,6 +33,7 @@ const TARGET_LIST = [
   'views',
   'node_modules',
   'i18n',
+  'bundled-plugins',
 ]
 
 const gitArchiveAndClone = async (tarPath: string, tgtDir: string) => {
