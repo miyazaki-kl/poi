@@ -67,20 +67,12 @@ describe('settings config events', () => {
       expect(emit).toBeTypeOf('function')
       expect(subscribeConfigSetMock).toHaveBeenCalledTimes(1)
 
-      emit?.('poi.layout.mode', 'vertical')
-      expect(dispatchEventMock).toHaveBeenLastCalledWith(
-        expect.objectContaining({ type: 'layout.change', detail: { layout: 'vertical' } }),
-      )
-      expect(toggleModalMock).not.toHaveBeenCalled()
-      vi.advanceTimersByTime(1500)
-      expect(toggleModalMock).toHaveBeenCalledTimes(1)
-
       emit?.('poi.tabarea.double', true)
       expect(dispatchEventMock).toHaveBeenLastCalledWith(
         expect.objectContaining({ type: 'doubleTabbed.change', detail: { doubleTabbed: true } }),
       )
       vi.advanceTimersByTime(1500)
-      expect(toggleModalMock).toHaveBeenCalledTimes(2)
+      expect(toggleModalMock).toHaveBeenCalledTimes(1)
 
       emit?.('poi.transition.enable', false)
       expect(dispatchEventMock).toHaveBeenLastCalledWith(
@@ -97,32 +89,6 @@ describe('settings config events', () => {
       expect(ipcSendMock).not.toHaveBeenCalled()
     } finally {
       vi.useRealTimers()
-      vi.unstubAllGlobals()
-    }
-  })
-
-  it('leaves updater channel changes to the main process', async () => {
-    vi.resetModules()
-    vi.stubGlobal('window', {
-      dispatchEvent: dispatchEventMock,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })
-    vi.stubGlobal('Event', StoryEvent)
-    vi.stubGlobal('CustomEvent', StoryCustomEvent)
-    try {
-      const service = await import('../settings-config-events')
-      service.resetSettingsConfigEventsForTests()
-      ipcSendMock.mockClear()
-      service.startSettingsConfigEvents()
-      const emit = configListeners.get('config.set')
-
-      emit?.('poi.update.beta', true)
-      expect(ipcSendMock).not.toHaveBeenCalled()
-      // Non-updater side effects still run.
-      emit?.('poi.shortcut.bosskey', 'CmdOrCtrl+K')
-      expect(ipcSendMock).toHaveBeenCalledWith('refresh-shortcut')
-    } finally {
       vi.unstubAllGlobals()
     }
   })

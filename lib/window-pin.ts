@@ -15,12 +15,11 @@ export interface PinConfig {
 
 export interface WindowPinConfig {
   get(path: 'poi.plugin.pin'): Record<string, PinConfig> | undefined
-  get(path: 'poi.webview.windowUseFixedResolution'): boolean | undefined
   on(event: 'config.set' | 'config.delete', listener: (path: string) => void): void
   off(event: 'config.set' | 'config.delete', listener: (path: string) => void): void
 }
 
-// Host-created portal and game windows are identified by the frame name they
+// Host-created portal windows are identified by the frame name they
 // are opened with (`plugin[<id>]`), not by their URL. A plugin can open its own
 // independent `windowURL` whose query string happens to contain another
 // plugin's id; that window must not be pinned or unparented by proxy.
@@ -93,17 +92,10 @@ const pinWindow = (win: BrowserWindow, mainWindow: BrowserWindow): void => {
   win.setClosable(false)
 }
 
-const unpinWindow = (win: BrowserWindow, pluginId: string, source: WindowPinConfig): void => {
+const unpinWindow = (win: BrowserWindow): void => {
   win.setParentWindow(null)
   win.setMovable(true)
   win.setMinimizable(true)
-  if (pluginId === 'kangame') {
-    const windowUseFixedResolution = source.get('poi.webview.windowUseFixedResolution')
-    win.setResizable(!windowUseFixedResolution)
-    win.setMaximizable(!windowUseFixedResolution)
-    win.setClosable(false)
-    return
-  }
   win.setResizable(true)
   win.setMaximizable(true)
   win.setClosable(true)
@@ -125,7 +117,7 @@ export const syncPinnedWindows = (
     if (pinConfig[pluginId] && !win.getParentWindow()) {
       pinWindow(win, mainWindow)
     } else if (!pinConfig[pluginId] && win.getParentWindow()?.id === mainWindow.id) {
-      unpinWindow(win, pluginId, source)
+      unpinWindow(win)
     }
   }
 }

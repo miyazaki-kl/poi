@@ -12,7 +12,6 @@ import type * as mcpServiceType from './lib/mcp-service'
 import type shortcutType from './lib/shortcut'
 import type * as touchbarType from './lib/touchbar'
 import type * as trayType from './lib/tray'
-import type * as updaterIpcType from './lib/updater-ipc'
 import type windowManagerType from './lib/window'
 import type * as windowPinType from './lib/window-pin'
 
@@ -84,11 +83,6 @@ function initializePrimaryInstance() {
   require('./lib/screenshot')
   require('./lib/clipboard')
   require('./lib/native-theme-helper')
-
-  // Registers the updater IPC bridge only; electron-updater/electron-log stay
-  // unloaded until the first download actually starts.
-  const { registerUpdaterIPC }: typeof updaterIpcType = require('./lib/updater-ipc')
-  registerUpdaterIPC()
 
   // Register the poi-cache:// scheme before app `ready` (required for privileged schemes).
   const {

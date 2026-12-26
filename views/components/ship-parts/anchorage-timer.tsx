@@ -2,7 +2,7 @@ import type { RootState } from 'views/redux/reducer-factory'
 
 import { Intent } from '@blueprintjs/core'
 import path from 'path'
-import React from 'react'
+import React, { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { CountdownNotifierLabel } from 'views/components/main/parts/countdown-timer'
@@ -24,6 +24,8 @@ export const AnchorageTimer = () => {
   const since = useSelector((state: RootState) => state.info?.anchorageRepair?.since ?? 0)
   const repairing = useSelector((state: RootState) => canAnchorageRepair(state, 0))
   const canNotify = useSelector((state: RootState) => state.misc?.canNotify)
+  // the ticker keeps one callback per key, and this timer is drawn in more than one place
+  const timerId = useId()
   if (!since || !repairing) return null
   const completeTime = since + ANCHORAGE_REPAIR_INTERVAL
 
@@ -31,7 +33,7 @@ export const AnchorageTimer = () => {
     <span className="anchorage-repair">
       {t('main:AnchorageRepair')}{' '}
       <CountdownNotifierLabel
-        timerKey="anchorage-repair"
+        timerKey={`anchorage-repair-${timerId}`}
         completeTime={completeTime}
         getLabelStyle={getTagIntent}
         getNotifyOptions={() =>

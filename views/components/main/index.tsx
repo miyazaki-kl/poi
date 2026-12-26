@@ -17,14 +17,10 @@ import { createLayoutUpdateAction } from 'views/redux/actions/layout'
 import { restoreMovedPanels, withoutMovedPanels } from './panels-under-game'
 import { AdmiralPanel } from './parts/admiral-panel'
 import { ConstructionPanel } from './parts/construction-panel'
-import { ExpeditionPanel } from './parts/expedition-panel'
-import { RepairPanel } from './parts/repair-panel'
 import { ResourcePanel } from './parts/resource-panel'
 
 import 'react-grid-layout/css/styles.css'
 import 'react-resizable/css/styles.css'
-
-import { TaskPanel } from './parts/task-panel'
 
 const MainPanelContent = styled.div`
   position: relative;
@@ -110,31 +106,21 @@ const MainView = () => {
   const savedLayouts = useSelector((state: RootState) =>
     layoutConfigFix(state.config?.poi?.mainpanel?.layout ?? defaultLayout),
   )
-  // the isolated game window has no room under the game for these panels
-  const panelsMoved = useSelector(
-    (state: RootState) =>
-      !!state.config?.poi?.layout?.fleetbelow && !state.config?.poi?.layout?.isolate,
-  )
-  const layouts = useMemo(
-    () => (panelsMoved ? withoutMovedPanels(savedLayouts) : savedLayouts),
-    [panelsMoved, savedLayouts],
-  )
+  const layouts = useMemo(() => withoutMovedPanels(savedLayouts), [savedLayouts])
   const editable = useSelector((state: RootState) => state.config?.poi?.layout?.editable ?? false)
   const mainpanewidth = useSelector((state: RootState) => state.layout?.mainpane?.width ?? 450)
 
   const onLayoutChange = useCallback(
     (_layout: Layout, drawnLayouts: Layouts) => {
       // the gaps left behind pull panels up, which is not worth saving unless the user edits
-      if (panelsMoved && !editable) return
+      if (!editable) return
       const currentLayouts = config.get('poi.mainpanel.layout')
-      const newLayouts = panelsMoved
-        ? restoreMovedPanels(drawnLayouts, currentLayouts)
-        : drawnLayouts
+      const newLayouts = restoreMovedPanels(drawnLayouts, currentLayouts)
       if (!isLayoutsEqual(newLayouts, currentLayouts)) {
         config.set('poi.mainpanel.layout', newLayouts)
       }
     },
-    [panelsMoved, editable],
+    [editable],
   )
 
   const handleResize = useMemo(
@@ -180,24 +166,9 @@ const MainView = () => {
           <div className="resource-panel" key="resource-panel">
             <ResourcePanel editable={editable} />
           </div>
-          {!panelsMoved && (
-            <div className="repair-panel panel-col" key="repair-panel">
-              <RepairPanel editable={editable} />
-            </div>
-          )}
           <div className="construction-panel panel-col" key="construction-panel">
             <ConstructionPanel editable={editable} />
           </div>
-          {!panelsMoved && (
-            <div className="expedition-panel" key="expedition-panel">
-              <ExpeditionPanel editable={editable} />
-            </div>
-          )}
-          {!panelsMoved && (
-            <div className="task-panel" key="task-panel">
-              <TaskPanel editable={editable} />
-            </div>
-          )}
         </ResponsiveReactGridLayout>
       </MainPanelContent>
     </ResizeSensor>

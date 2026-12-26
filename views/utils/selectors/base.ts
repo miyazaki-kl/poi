@@ -307,17 +307,14 @@ export const extensionSelectorFactory =
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
     (get(state.ext, [key, '_']) as Record<string, unknown> | undefined) ?? {}
 
-export const configLayoutSelector = createSelector(configSelector, (config) =>
-  get(config, 'poi.layout.mode', 'horizontal'),
-)
+// the layout is fixed in this fork; the selectors stay for plugins
+export const configLayoutSelector = createSelector(configSelector, () => 'horizontal')
 export const configDoubleTabbedSelector = createSelector(configSelector, (config) =>
   get(config, 'poi.tabarea.double', false),
 )
 export const configZoomLevelSelector = createSelector(configSelector, (config) =>
   get(config, 'poi.appearance.zoom', 1),
 )
-export const configReverseLayoutSelector = createSelector(configSelector, (config) =>
-  get(config, 'poi.layout.reverse', false),
-)
+export const configReverseLayoutSelector = createSelector(configSelector, () => false)
 
 export const condTickSelector = (state: RootState) => state.timers.cond.tick

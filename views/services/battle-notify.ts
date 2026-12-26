@@ -14,11 +14,7 @@ const needNotification = (battling: boolean) => {
   const noticeOnlyBackground = config.get('poi.notify.battleEnd.onlyBackground')
   const noticeOnlyMuted = config.get('poi.notify.battleEnd.onlyMuted')
   const poiMuted = config.get('poi.content.muted')
-  const poiFocused =
-    remote.getCurrentWindow().isFocused() ||
-    remote.BrowserWindow.getAllWindows().some(
-      (win) => win.webContents.getURL().endsWith('?kangame') && win.isFocused(),
-    )
+  const poiFocused = remote.getCurrentWindow().isFocused()
   if (!battling) {
     return false
   }

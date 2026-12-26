@@ -12,7 +12,6 @@ import { copyText } from 'views/services/clipboard'
 import { isInGame } from 'views/utils/game-utils'
 
 const gameAPIBroadcaster: GameAPIBroadcaster = remote.require('./lib/game-api-broadcaster')
-import './services/update'
 import './services/layout'
 import './services/arm64-translation-warning'
 import './services/modernization-delta'
@@ -30,7 +29,6 @@ import type { GameAPIBroadcaster } from 'lib/game-api-broadcaster'
 import { isEqual } from 'lodash'
 import { createServerReadyAction } from 'views/redux/actions'
 
-import { startDownloadProgressService } from './services/download-progress'
 // Plugin discovery is a startup concern: Settings → Plugins mounts lazily, so
 // the manager has to be initialized during startup. Its `dom-ready` hook must
 // be registered before that event fires; discovery stays ahead of the
@@ -195,7 +193,6 @@ remote.getCurrentWindow().on('show', handleWindowShow)
 // Settings now mounts on first visit; these used to run as side effects of
 // loading that page, so start them with the rest of the renderer services.
 startSettingsConfigEvents()
-startDownloadProgressService()
 startPluginAutoUpdateService()
 
 let cleanedUp = false

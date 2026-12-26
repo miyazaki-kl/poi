@@ -11,6 +11,7 @@ import React, { PureComponent } from 'react'
 import { subscribeConfigSet } from 'views/env-parts/config-events'
 import i18next from 'views/env-parts/i18next'
 import { getStore } from 'views/redux/create-store'
+import { CUSTOM_VERSION } from 'views/utils/custom-version'
 import { reduxSet } from 'views/utils/tools'
 import 'electron-react-titlebar/assets/style.css'
 
@@ -38,7 +39,6 @@ const resetViews = () => {
   if (availHeight < 900) {
     webViewConfig.width = 800
   }
-  config.set('poi.layout.mode', 'horizontal')
   config.set('poi.webview', webViewConfig)
   config.set('poi.appearance.zoom', 1)
   window.setImmediate(() => {
@@ -234,12 +234,6 @@ if (process.platform !== 'darwin') {
           type: 'checkbox',
           checked: config.get('poi.content.resizable', true),
           click: (item) => {
-            if (
-              config.get('poi.webview.useFixedResolution', true) &&
-              config.get('poi.layout.overlay', false)
-            ) {
-              return
-            }
             const mainWindow = remote.getGlobal('mainWindow')
             mainWindow.setResizable(item.checked ?? false)
             mainWindow.setMaximizable(item.checked ?? false)
@@ -459,14 +453,18 @@ export class TitleBarWrapper extends PureComponent<Record<string, never>, TitleB
 
   render() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return React.createElement(TitleBar as React.ComponentType<any>, {
-      menu: this.state.menu,
-      icon: path.join(
-        window.ROOT,
-        'assets',
-        'icons',
-        this.state.isDarkTheme ? 'poi_monochrome_dark.svg' : 'poi_monochrome.svg',
-      ),
-    })
+    return React.createElement(
+      TitleBar as React.ComponentType<any>,
+      {
+        menu: this.state.menu,
+        icon: path.join(
+          window.ROOT,
+          'assets',
+          'icons',
+          this.state.isDarkTheme ? 'poi_monochrome_dark.svg' : 'poi_monochrome.svg',
+        ),
+      },
+      React.createElement('span', { className: 'custom-version' }, `custom/${CUSTOM_VERSION}`),
+    )
   }
 }

@@ -7,8 +7,6 @@ export const DISPLAY_TAB_ID = 1
 export const DISPLAY_TAB_TITLE = 'Display'
 
 export const DISPLAY_ENTRY = {
-  gamePosition: 'display.game-position',
-  windowMode: 'display.window-mode',
   theme: 'display.theme',
   background: 'display.background',
   customBackground: 'display.custom-background',
@@ -32,23 +30,7 @@ export const CONTROL_BAR_ANCHOR = 'settings-control-bar'
 const supportsVibrancy = (platform: NodeJS.Platform = process.platform): boolean =>
   platform === 'darwin' || platform === 'win32'
 
-type GamePosition = 'left' | 'leftWithFleet' | 'top' | 'bottom' | 'right'
-type WindowMode = 'docked' | 'separate' | 'overlay'
 type TabLayout = 'single' | 'side-by-side' | 'stacked'
-
-export const GAME_POSITION_OPTIONS: Record<GamePosition, string> = {
-  left: 'Game on the left',
-  leftWithFleet: 'Game on the left, first fleet below',
-  top: 'Game on top',
-  bottom: 'Game at the bottom',
-  right: 'Game on the right',
-}
-
-export const WINDOW_MODE_OPTIONS: Record<WindowMode, string> = {
-  docked: 'Docked',
-  separate: 'Separate window',
-  overlay: 'Overlay panel',
-}
 
 export const TAB_LAYOUT_OPTIONS: Record<TabLayout, string> = {
   single: 'Single',
@@ -90,13 +72,7 @@ const toOptionRecord = (
 ): Record<string, string> =>
   Object.fromEntries(options.map((opt) => [String(opt.value), opt.label]))
 
-const isResolutionFixed = (c: Config): boolean => {
-  const isolate = Boolean(c.poi?.layout?.isolate)
-  const value = isolate
-    ? c.poi?.webview?.windowUseFixedResolution
-    : c.poi?.webview?.useFixedResolution
-  return value ?? true
-}
+const isResolutionFixed = (c: Config): boolean => c.poi?.webview?.useFixedResolution ?? true
 
 export const createDisplaySchema = (
   platform: NodeJS.Platform = process.platform,
@@ -109,23 +85,6 @@ export const createDisplaySchema = (
     id: DISPLAY_TAB_ID,
     title: DISPLAY_TAB_TITLE,
     sections: [
-      {
-        id: 'display.layout',
-        title: 'Layout',
-        entries: [
-          {
-            id: DISPLAY_ENTRY.gamePosition,
-            label: 'Game position',
-            options: GAME_POSITION_OPTIONS,
-          } satisfies SettingsEntry,
-          {
-            id: DISPLAY_ENTRY.windowMode,
-            label: 'Window mode',
-            description: 'Game page will be refreshed when switching to or from a separate window',
-            options: WINDOW_MODE_OPTIONS,
-          } satisfies SettingsEntry,
-        ],
-      },
       {
         id: 'display.appearance',
         title: 'Appearance',

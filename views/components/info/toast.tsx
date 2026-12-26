@@ -45,12 +45,10 @@ const ToasterPositioned = styled(OverlayToaster)<{ inbound: boolean }>`
 
 type LayoutState = {
   layout: { webview: { width: number } }
-  config: { poi: { layout: { isolate: boolean } } }
 }
 
 export const PoiToast = () => {
   const webviewWidth = useSelector((state: LayoutState) => state.layout.webview.width)
-  const isolateGameWindow = useSelector((state: LayoutState) => state.config.poi.layout.isolate)
 
   const toasterRef = useRef<OverlayToaster | null>(null)
 
@@ -86,7 +84,7 @@ export const PoiToast = () => {
       autoFocus={true}
       position={Position.BOTTOM_RIGHT}
       ref={toasterRef}
-      inbound={isolateGameWindow || webviewWidth >= 400}
+      inbound={webviewWidth >= 400}
       usePortal={false}
     />
   )

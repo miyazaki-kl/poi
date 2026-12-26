@@ -75,12 +75,10 @@ const KanGame = styled(CustomTag)`
   }
 
   /* Pin the game to the top and leave the rest of the column to the fleet panel */
-  &.fleet-below {
-    align-self: stretch;
+  align-self: stretch;
 
-    .webview-wrapper {
-      flex: 0 0 auto;
-    }
+  .webview-wrapper {
+    flex: 0 0 auto;
   }
 `
 
@@ -103,23 +101,15 @@ interface AreaSize {
   percent: number
 }
 
-interface KanGameWrapperOwnProps {
-  windowMode?: boolean
-}
-
 interface KanGameWrapperStateProps {
   configWebviewWidth: number
   actualWindowWidth: number
   zoomLevel: number
-  isHorizontal: boolean
   muted: boolean
   useFixedResolution: boolean
   horizontalRatio: number
-  verticalRatio: number
   editable: boolean
   windowSize: { width: number; height: number }
-  overlayPanel: boolean
-  fleetBelow: boolean
   homepage: string
 }
 
@@ -127,9 +117,7 @@ interface KanGameWrapperDispatchProps {
   dispatch: Dispatch<AnyAction>
 }
 
-type KanGameWrapperProps = KanGameWrapperOwnProps &
-  KanGameWrapperStateProps &
-  KanGameWrapperDispatchProps
+type KanGameWrapperProps = KanGameWrapperStateProps & KanGameWrapperDispatchProps
 
 interface KanGameWrapperState {
   url: string
@@ -169,12 +157,8 @@ class KanGameWrapperInner extends Component<KanGameWrapperProps, KanGameWrapperS
     }
   }
 
-  setRatio = ({ width, height }: SizeState) => {
-    if (this.props.isHorizontal) {
-      config.set('poi.webview.ratio.horizontal', width.percent ?? 0)
-    } else {
-      config.set('poi.webview.ratio.vertical', height.percent ?? 0)
-    }
+  setRatio = ({ width }: SizeState) => {
+    config.set('poi.webview.ratio.horizontal', width.percent ?? 0)
   }
 
   handleResize = (entries: ResizeObserverEntry[]) => {
@@ -251,25 +235,14 @@ class KanGameWrapperInner extends Component<KanGameWrapperProps, KanGameWrapperS
 
   setProperWindowSize = (webviewWidth: number, webviewHeight: number) => {
     const current = remote.getCurrentWindow()
-    if (!config.get('poi.layout.overlay', false) && !config.get('poi.layout.isolate', false)) {
-      current.setMinimumSize(getRealSize(webviewWidth), getRealSize(webviewHeight + getYOffset()))
-      if (current.isMaximized() || current.isFullScreen()) {
-        return
-      }
-      const layout = config.get('poi.layout.mode', 'horizontal')
-      const realWidth = getRealSize(webviewWidth)
-      const realHeight = getRealSize(webviewHeight + getYOffset())
-      if (layout === 'vertical' && realWidth > getRealSize(window.innerWidth)) {
-        const [_, height] = current.getContentSize()
-        current.setContentSize(realWidth, height)
-      }
-
-      if (layout !== 'vertical' && realHeight > getRealSize(getStore('layout.window.height'))) {
-        const [width, _] = current.getContentSize()
-        current.setContentSize(width, realHeight)
-      }
-    } else {
-      current.setMinimumSize(1, 1)
+    current.setMinimumSize(getRealSize(webviewWidth), getRealSize(webviewHeight + getYOffset()))
+    if (current.isMaximized() || current.isFullScreen()) {
+      return
+    }
+    const realHeight = getRealSize(webviewHeight + getYOffset())
+    if (realHeight > getRealSize(getStore('layout.window.height'))) {
+      const [width, _] = current.getContentSize()
+      current.setContentSize(width, realHeight)
     }
   }
 
@@ -319,12 +292,10 @@ class KanGameWrapperInner extends Component<KanGameWrapperProps, KanGameWrapperS
 
   componentDidUpdate = (_prevProps: KanGameWrapperProps, prevState: KanGameWrapperState) => {
     if (prevState.key === this.state.key) {
-      if (!this.props.windowMode) {
-        this.resizableArea?.setSize({
-          width: this.resizableAreaWidth,
-          height: this.resizableAreaHeight,
-        })
-      }
+      this.resizableArea?.setSize({
+        width: this.resizableAreaWidth,
+        height: this.resizableAreaHeight,
+      })
     }
   }
 
@@ -333,16 +304,11 @@ class KanGameWrapperInner extends Component<KanGameWrapperProps, KanGameWrapperS
       configWebviewWidth,
       actualWindowWidth,
       zoomLevel,
-      isHorizontal,
       muted,
       useFixedResolution,
       horizontalRatio,
-      verticalRatio,
       editable,
       windowSize,
-      overlayPanel,
-      fleetBelow,
-      windowMode,
     } = this.props
     const getZoomedSize = (value: number) => Math.round(value / zoomLevel)
     const webviewZoomFactor = Math.round((actualWindowWidth * zoomLevel) / 0.012) / 100000
@@ -374,10 +340,79 @@ class KanGameWrapperInner extends Component<KanGameWrapperProps, KanGameWrapperS
       />
     )
 
-    if (windowMode) {
-      return (
+    const { width: windowWidth, height: windowHeight } = windowSize
+    let webviewWidth = getZoomedSize(configWebviewWidth)
+    let webviewHeight = getZoomedSize(configWebviewWidth * 0.6)
+    if (!useFixedResolution) {
+      webviewWidth = Math.floor((windowWidth * horizontalRatio) / 100)
+      webviewHeight = Math.floor(webviewWidth * 0.6)
+    }
+
+    const defaultWidth: AreaSize = useFixedResolution
+      ? {
+          px: getZoomedSize(1200),
+          percent: 0,
+        }
+      : {
+          px: 0,
+          percent: ((windowHeight - poiControlHeight) * 500) / (windowWidth * 3),
+        }
+    const defaultHeight: AreaSize = useFixedResolution
+      ? {
+          px: getZoomedSize(720) + poiControlHeight,
+          percent: 0,
+        }
+      : {
+          px: windowHeight,
+          percent: 0,
+        }
+    this.resizableAreaWidth = useFixedResolution
+      ? {
+          px: webviewWidth,
+          percent: 0,
+        }
+      : {
+          px: 0,
+          percent: horizontalRatio,
+        }
+    this.resizableAreaHeight = useFixedResolution
+      ? {
+          px: webviewHeight + poiControlHeight,
+          percent: 0,
+        }
+      : {
+          px: 0,
+          percent: 100,
+        }
+    const disableWidth = !editable || useFixedResolution
+
+    return (
+      <ResizableArea
+        className={classnames('webview-resizable-area', {
+          'width-resize': !disableWidth,
+        })}
+        minimumWidth={{ px: 0, percent: 0 }}
+        defaultWidth={defaultWidth}
+        initWidth={this.resizableAreaWidth}
+        minimumHeight={{ px: 0, percent: 100 }}
+        defaultHeight={defaultHeight}
+        initHeight={this.resizableAreaHeight}
+        parentContainer={this.getPoiMain()}
+        disable={{
+          width: disableWidth,
+          height: true,
+        }}
+        onResized={this.setRatio}
+        ref={this.setResizableAreaRef}
+      >
         <KanGame tag="kan-game">
-          <div id="webview-wrapper" className="webview-wrapper">
+          <div
+            id="webview-wrapper"
+            className="webview-wrapper"
+            style={{
+              width: webviewWidth,
+            }}
+          >
             {webview}
             <PoiToast />
           </div>
@@ -386,145 +421,10 @@ class KanGameWrapperInner extends Component<KanGameWrapperProps, KanGameWrapperS
             <PoiAlert />
             <PoiMapReminder />
           </PoiInfo>
+          <FleetUnderGame />
         </KanGame>
-      )
-    } else {
-      const { width: windowWidth, height: windowHeight } = windowSize
-      let webviewWidth = getZoomedSize(configWebviewWidth)
-      let webviewHeight = getZoomedSize(configWebviewWidth * 0.6)
-      if (!useFixedResolution && !overlayPanel) {
-        if (isHorizontal) {
-          webviewWidth = Math.floor((windowWidth * horizontalRatio) / 100)
-          webviewHeight = Math.floor(webviewWidth * 0.6)
-        } else {
-          webviewHeight = Math.floor((windowHeight * verticalRatio) / 100)
-          webviewWidth = Math.floor(webviewHeight / 0.6)
-        }
-      }
-
-      const defaultWidth: AreaSize = useFixedResolution
-        ? {
-            px: getZoomedSize(1200),
-            percent: 0,
-          }
-        : overlayPanel
-          ? {
-              px: 0,
-              percent: 100,
-            }
-          : isHorizontal
-            ? {
-                px: 0,
-                percent: ((windowHeight - poiControlHeight) * 500) / (windowWidth * 3),
-              }
-            : {
-                px: windowWidth,
-                percent: 0,
-              }
-      const defaultHeight: AreaSize = useFixedResolution
-        ? {
-            px: getZoomedSize(720) + poiControlHeight,
-            percent: 0,
-          }
-        : overlayPanel
-          ? {
-              px: 0,
-              percent: 100,
-            }
-          : isHorizontal
-            ? {
-                px: windowHeight,
-                percent: 0,
-              }
-            : {
-                px: poiControlHeight,
-                percent: (windowWidth * 60) / windowHeight,
-              }
-      this.resizableAreaWidth = useFixedResolution
-        ? {
-            px: webviewWidth,
-            percent: 0,
-          }
-        : overlayPanel
-          ? {
-              px: 0,
-              percent: 100,
-            }
-          : isHorizontal
-            ? {
-                px: 0,
-                percent: horizontalRatio,
-              }
-            : {
-                px: 0,
-                percent: 100,
-              }
-      this.resizableAreaHeight = useFixedResolution
-        ? {
-            px: webviewHeight + poiControlHeight,
-            percent: 0,
-          }
-        : overlayPanel
-          ? {
-              px: 0,
-              percent: 100,
-            }
-          : isHorizontal
-            ? {
-                px: 0,
-                percent: 100,
-              }
-            : {
-                px: poiControlHeight,
-                percent: verticalRatio,
-              }
-      const showFleetBelow = fleetBelow && isHorizontal && !overlayPanel
-      const disableWidth = !editable || useFixedResolution || overlayPanel || !isHorizontal
-      const disableHeight = !editable || useFixedResolution || overlayPanel || isHorizontal
-
-      return (
-        <ResizableArea
-          className={classnames('webview-resizable-area', {
-            'width-resize': !disableWidth,
-            'height-resize': !disableHeight,
-          })}
-          minimumWidth={!isHorizontal ? { px: 0, percent: 100 } : { px: 0, percent: 0 }}
-          defaultWidth={defaultWidth}
-          initWidth={this.resizableAreaWidth}
-          minimumHeight={
-            isHorizontal ? { px: 0, percent: 100 } : { px: poiControlHeight, percent: 0 }
-          }
-          defaultHeight={defaultHeight}
-          initHeight={this.resizableAreaHeight}
-          parentContainer={this.getPoiMain()}
-          disable={{
-            width: disableWidth,
-            height: disableHeight,
-          }}
-          onResized={this.setRatio}
-          ref={this.setResizableAreaRef}
-        >
-          <KanGame tag="kan-game" className={classnames({ 'fleet-below': showFleetBelow })}>
-            <div
-              id="webview-wrapper"
-              className="webview-wrapper"
-              style={{
-                width: overlayPanel ? '100%' : webviewWidth,
-              }}
-            >
-              {webview}
-              <PoiToast />
-            </div>
-            <PoiInfo tag="poi-info">
-              <PoiControl />
-              <PoiAlert />
-              <PoiMapReminder />
-            </PoiInfo>
-            {showFleetBelow && <FleetUnderGame />}
-          </KanGame>
-        </ResizableArea>
-      )
-    }
+      </ResizableArea>
+    )
   }
 }
 
@@ -532,14 +432,10 @@ export const KanGameWrapper = connect((state: RootState) => ({
   configWebviewWidth: get(state, 'config.poi.webview.width', 1200),
   actualWindowWidth: get(state, 'layout.webview.width', 1200),
   zoomLevel: get(state, 'config.poi.appearance.zoom', 1),
-  isHorizontal: get(state, 'config.poi.layout.mode', 'horizontal') === 'horizontal',
   muted: get(state, 'config.poi.content.muted', false),
   useFixedResolution: get(state, 'config.poi.webview.useFixedResolution', true),
   horizontalRatio: get(state, 'config.poi.webview.ratio.horizontal', 60),
-  verticalRatio: get(state, 'config.poi.webview.ratio.vertical', 50),
   editable: get(state, 'config.poi.layout.editable', false),
   windowSize: get(state, 'layout.window', { width: window.innerWidth, height: window.innerHeight }),
-  overlayPanel: get(state, 'config.poi.layout.overlay', false),
-  fleetBelow: get(state, 'config.poi.layout.fleetbelow', false),
   homepage: get(state, 'config.poi.misc.homepage', 'https://play.games.dmm.com/game/kancolle'),
 }))(KanGameWrapperInner)

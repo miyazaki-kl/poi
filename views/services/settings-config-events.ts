@@ -33,16 +33,6 @@ export function startSettingsConfigEvents(): void {
 
   unsubscribeConfigSet = subscribeConfigSet((path, value) => {
     switch (path) {
-      case 'poi.layout.mode':
-        window.dispatchEvent(
-          new CustomEvent('layout.change', {
-            bubbles: true,
-            cancelable: true,
-            detail: { layout: value },
-          }),
-        )
-        toggleLayoutWarning()
-        break
       case 'poi.tabarea.double':
         window.dispatchEvent(
           new CustomEvent('doubleTabbed.change', {

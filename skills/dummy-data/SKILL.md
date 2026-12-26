@@ -25,7 +25,7 @@ description: Launch poi filled with dummy game data, without logging in to the g
 - **Leave poi running** after showing the screen. The user closes it when done.
 - poi is single-instance: close a running one before launching again.
 - It uses the real profile (`%APPDATA%\poi`). The script resizes the window and turns on
-  `poi.layout.fleetbelow` and `poi.webview.useFixedResolution`.
+  `poi.webview.useFixedResolution`.
 - Do not run it while the user is logged in to the game. It replaces what poi shows.
 - The data does not reach the game view, and ship art stays blank (no game server).
 - After a restart the data may be gone; run the script again.

@@ -7,7 +7,6 @@ import { getZoomedSize } from 'views/services/utils'
 import {
   createLayoutUpdateAction,
   createLayoutWebviewUseFixedResolutionAction,
-  createLayoutWebviewWindowUseFixedResolutionAction,
   createLayoutWebviewUpdateWebviewRefAction,
   createLayoutWebviewSizeAction,
 } from '../actions/layout'
@@ -18,10 +17,7 @@ export interface PaneSize {
 }
 
 export interface WebviewState extends PaneSize {
-  windowWidth: number
-  windowHeight: number
   useFixedResolution: boolean
-  windowUseFixedResolution: boolean
   ref: ExtendedWebviewTag | null
   refts: number
 }
@@ -43,10 +39,7 @@ const initState: LayoutState = {
   webview: {
     width: getZoomedSize(config.get('poi.webview.width', 1200)),
     height: getZoomedSize(config.get('poi.webview.width', 1200)! * 0.6),
-    windowWidth: getZoomedSize(config.get('poi.webview.windowWidth', 1200)),
-    windowHeight: getZoomedSize(config.get('poi.webview.windowWidth', 1200)! * 0.6),
     useFixedResolution: config.get('poi.webview.useFixedResolution', true)!,
-    windowUseFixedResolution: config.get('poi.webview.windowUseFixedResolution', true)!,
     ref: null,
     refts: 0,
   },
@@ -107,15 +100,6 @@ const layoutSlice = createSlice({
           webview: {
             ...state.webview,
             useFixedResolution: payload,
-          },
-        }
-      })
-      .addCase(createLayoutWebviewWindowUseFixedResolutionAction, (state, { payload }) => {
-        return {
-          ...state,
-          webview: {
-            ...state.webview,
-            windowUseFixedResolution: payload,
           },
         }
       })

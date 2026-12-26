@@ -51,26 +51,18 @@ function getMinArea(displays: Display[]) {
 interface WebviewState {
   width?: number
   height?: number
-  windowWidth?: number
-  windowHeight?: number
   useFixedResolution?: boolean
-  windowUseFixedResolution?: boolean
 }
 
 type ConfigState = { config: Record<string, unknown>; layout: { webview: WebviewState } }
 
 export const ResolutionConfig = () => {
   const webview = useSelector((state: ConfigState) => state.layout.webview)
-  const isolateGameWindow = Boolean(
-    useSelector((state: ConfigState) => get(state.config, 'poi.layout.isolate', false)),
-  )
   const zoomLevel = Number(
     useSelector((state: ConfigState) => get(state.config, 'poi.appearance.zoom', 1)),
   )
 
-  const [width, setWidth] = useState(() =>
-    Math.round(((isolateGameWindow ? webview.windowWidth : webview.width) ?? 0) * zoomLevel),
-  )
+  const [width, setWidth] = useState(() => Math.round((webview.width ?? 0) * zoomLevel))
   const [screenSize, setScreenSize] = useState(() =>
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
     getMinArea(ipcRenderer.sendSync('displays::get-all') as Display[]),
@@ -100,28 +92,16 @@ export const ResolutionConfig = () => {
 
   const handleSetWebviewWidth = useCallback(
     (value: number) => {
-      const useFixed = isolateGameWindow
-        ? webview.windowUseFixedResolution
-        : webview.useFixedResolution
       const w = Math.round(value)
-      if (isNaN(w) || w < MIN_WEBVIEW_WIDTH || !useFixed) return
+      if (isNaN(w) || w < MIN_WEBVIEW_WIDTH || !webview.useFixedResolution) return
       if (w > screenSize.screenWidth || w * 0.6 > screenSize.screenHeight) {
-        const fallback = Number(
-          config.get(
-            isolateGameWindow ? 'poi.webview.windowWidth' : 'poi.webview.width',
-            defaultWidthRef.current,
-          ),
-        )
+        const fallback = Number(config.get('poi.webview.width', defaultWidthRef.current))
         setWidth(fallback)
         return
       }
-      if (isolateGameWindow) {
-        config.set('poi.webview.windowWidth', w)
-      } else {
-        config.set('poi.webview.width', w)
-      }
+      config.set('poi.webview.width', w)
     },
-    [isolateGameWindow, screenSize, webview],
+    [screenSize, webview],
   )
 
   const handleSetWebviewWidthWithDebounce = useCallback(
@@ -143,19 +123,11 @@ export const ResolutionConfig = () => {
   )
 
   const handleSetFixedResolution = () => {
-    if (isolateGameWindow) {
-      config.set('poi.webview.windowUseFixedResolution', !webview.windowUseFixedResolution)
-    } else {
-      config.set('poi.webview.useFixedResolution', !webview.useFixedResolution)
-    }
+    config.set('poi.webview.useFixedResolution', !webview.useFixedResolution)
   }
 
-  const height = Math.round(
-    ((isolateGameWindow ? webview.windowHeight : webview.height) ?? 0) * zoomLevel,
-  )
-  const useFixedResolution = isolateGameWindow
-    ? webview.windowUseFixedResolution
-    : webview.useFixedResolution
+  const height = Math.round((webview.height ?? 0) * zoomLevel)
+  const useFixedResolution = webview.useFixedResolution
   const labelText = `${Math.round((width / 1200) * 100)}%`
 
   return (

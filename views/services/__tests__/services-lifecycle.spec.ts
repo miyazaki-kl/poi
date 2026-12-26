@@ -33,7 +33,6 @@ const loadServices = async () => {
   )
   const dispatch = vi.fn()
 
-  const startDownloadProgressService = vi.fn()
   const startPluginAutoUpdateService = vi.fn()
   const startSettingsConfigEvents = vi.fn()
 
@@ -60,9 +59,6 @@ const loadServices = async () => {
   }))
   vi.doMock('views/services/alert', () => ({ log: vi.fn(), error: vi.fn() }))
   vi.doMock('views/services/clipboard', () => ({ copyText: vi.fn() }))
-  vi.doMock('views/services/download-progress', () => ({
-    startDownloadProgressService,
-  }))
   vi.doMock('views/services/plugin-auto-update', () => ({
     startPluginAutoUpdateService,
   }))
@@ -106,7 +102,6 @@ const loadServices = async () => {
     broadcaster,
     dispatch,
     mainWindow,
-    startDownloadProgressService,
     startPluginAutoUpdateService,
     startSettingsConfigEvents,
     store,
@@ -134,7 +129,6 @@ describe('renderer services lifecycle', () => {
       'views/redux/actions',
       'views/services/alert',
       'views/services/clipboard',
-      'views/services/download-progress',
       'views/services/plugin-auto-update',
       'views/services/settings-config-events',
       'views/services/utils',
@@ -164,7 +158,6 @@ describe('renderer services lifecycle', () => {
       broadcaster,
       dispatch,
       mainWindow,
-      startDownloadProgressService,
       startPluginAutoUpdateService,
       startSettingsConfigEvents,
       store,
@@ -176,7 +169,6 @@ describe('renderer services lifecycle', () => {
 
     // Startup services still subscribe synchronously.
     expect(startSettingsConfigEvents).toHaveBeenCalledTimes(1)
-    expect(startDownloadProgressService).toHaveBeenCalledTimes(1)
     expect(startPluginAutoUpdateService).toHaveBeenCalledTimes(1)
 
     expect(broadcaster.listenerCount('kancolle.server.change')).toBe(1)

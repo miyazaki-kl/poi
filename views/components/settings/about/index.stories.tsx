@@ -5,13 +5,11 @@ import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { styled } from 'styled-components'
 import i18next from 'views/env-parts/i18next'
 
-import { emitUpdaterEvent } from '../../../../.storybook/shims/electron-remote'
 import { storyUpdateResponse } from '../../../../.storybook/shims/update-network'
 import creditsManifest from './__tests__/__fixtures__/credits-manifest.sample.json'
 import { AppMetrics } from './app-metrics'
 import { About } from './index'
 import { Update } from './update'
-import { DownloadProgress } from './update/download-progress'
 
 const Frame = styled.div`
   width: 820px;
@@ -80,32 +78,6 @@ export const VersionCreditsUpdatesAndMetrics = {
     await waitFor(() => expect(canvasElement.querySelectorAll('.contributor-item')).toHaveLength(4))
     expect(canvas.getByTitle('fixture-alpha')).toBeVisible()
 
-    emitUpdaterEvent('download-progress', {
-      bytesPerSecond: 2048,
-      percent: 42,
-      total: 10 * 1048576,
-      transferred: 4 * 1048576,
-    })
-    await waitFor(() =>
-      expect(canvasElement.querySelector('.update-progress')).toBeInstanceOf(HTMLElement),
-    )
-    const progress = canvasElement.querySelector('.update-progress')
-    expect(progress?.textContent).toContain('2 KB/s, 4 / 10 MB')
-    expect(canvas.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '42')
-
-    emitUpdaterEvent('update-downloaded', {
-      bytesPerSecond: 0,
-      percent: 100,
-      total: 10 * 1048576,
-      transferred: 10 * 1048576,
-      downloaded: true,
-    })
-    await waitFor(() =>
-      expect(canvasElement.querySelector('.update-progress')?.textContent).toContain(
-        i18next.t('setting:Quit app and install updates'),
-      ),
-    )
-
     await userEvent.click(canvas.getByRole('button', { name: i18next.t('setting:Monitor off') }))
     await waitFor(() => expect(canvasElement.querySelectorAll('.metric-row')).toHaveLength(2))
     expect(canvasElement.querySelector('.metric-row')?.textContent).toContain('poi')
@@ -130,65 +102,6 @@ export const VersionCreditsUpdatesAndMetrics = {
  */
 export const FullAboutPage = {
   ...VersionCreditsUpdatesAndMetrics,
-} satisfies Story
-
-export const DownloadProgressActive = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement)
-
-    emitUpdaterEvent('download-progress', {
-      bytesPerSecond: 1536,
-      percent: 45,
-      total: 20 * 1048576,
-      transferred: 9 * 1048576,
-    })
-
-    await waitFor(() =>
-      expect(canvas.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '45'),
-    )
-    expect(canvas.getByText('2 KB/s, 9 / 20 MB')).toBeVisible()
-    expect(canvas.queryByText(i18next.t('setting:Quit app and install updates'))).toBeNull()
-  },
-  render: () => (
-    <Frame>
-      <DownloadProgress />
-    </Frame>
-  ),
-} satisfies Story
-
-export const DownloadProgressReadyToInstall = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement)
-
-    emitUpdaterEvent('download-progress', {
-      bytesPerSecond: 0,
-      percent: 100,
-      total: 20 * 1048576,
-      transferred: 20 * 1048576,
-    })
-    await waitFor(() =>
-      expect(canvas.getByText(i18next.t('setting:Deploying, please wait'))).toBeVisible(),
-    )
-
-    emitUpdaterEvent('update-downloaded', {
-      bytesPerSecond: 0,
-      percent: 100,
-      total: 20 * 1048576,
-      transferred: 20 * 1048576,
-      downloaded: true,
-    })
-    await waitFor(() =>
-      expect(canvas.getByText(i18next.t('setting:Quit app and install updates'))).toBeVisible(),
-    )
-    const progress = canvas.getByRole('progressbar')
-    expect(progress).toHaveAttribute('aria-valuenow', '100')
-    expect(progress.className).toContain('bp6-intent-success')
-  },
-  render: () => (
-    <Frame>
-      <DownloadProgress />
-    </Frame>
-  ),
 } satisfies Story
 
 export const AppMetricsTable = {

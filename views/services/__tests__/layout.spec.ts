@@ -17,7 +17,6 @@ const loadLayoutService = async () => {
     setContentSize: vi.fn(),
     setMinimumSize: vi.fn(),
     setResizable: vi.fn(),
-    setAspectRatio: vi.fn(),
     isResizable: vi.fn(() => true),
     isMaximizable: vi.fn(() => true),
     isFullScreenable: vi.fn(() => true),
@@ -32,17 +31,7 @@ const loadLayoutService = async () => {
       switch (path) {
         case 'poi.webview.width':
           return 1200
-        case 'poi.webview.windowWidth':
-          return 1200
-        case 'poi.layout.mode':
-          return 'horizontal'
-        case 'poi.layout.reverse':
-          return false
-        case 'poi.layout.overlay':
-          return false
         case 'poi.webview.useFixedResolution':
-          return true
-        case 'poi.content.resizable':
           return true
         default:
           return fallback
@@ -88,7 +77,6 @@ const loadLayoutService = async () => {
     })),
   }))
   vi.doMock('../utils', () => ({
-    getPoiInfoHeight: () => 0,
     getYOffset: () => 0,
     getRealSize: (size: number) => size,
     MIN_WEBVIEW_WIDTH: 800,
@@ -140,7 +128,7 @@ describe('layout service lifecycle', () => {
 
     // adjustSize() ran during module evaluation, not from a deferred callback.
     expect(dispatch).toHaveBeenCalledTimes(1)
-    expect(vi.getTimerCount()).toBe(1)
+    expect(vi.getTimerCount()).toBe(0)
 
     const gameStartListener = addEventListener.mock.calls.find(
       ([type]) => type === 'game.start',

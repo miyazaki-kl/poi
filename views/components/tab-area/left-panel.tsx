@@ -201,12 +201,6 @@ export const LeftPanel = ({
   const overviewLabel = t('main:Overview')
   const settingsLabel = t('setting:Settings')
   const trainingLabel = t('main:TrainingPlan')
-  // with the first fleet under the game, the fleets here share the room with the kira list
-  // and the expedition log
-  const fleetBelow = useSelector(
-    (state: RootState) => state.config?.poi?.layout?.fleetbelow ?? false,
-  )
-
   // Overview (with the fleet below it) first. The single layout follows them with the plugin tab and its drawer
   // chevron, and settings as an icon at the trailing end; the double layout gives plugins their
   // own panel, which leaves room for settings to keep its label.
@@ -319,21 +313,17 @@ export const LeftPanel = ({
                 <MAIN_VIEW.reactClass />
               </OverviewSection>
               <FleetSection>
-                <FleetColumn $split={fleetBelow}>
+                <FleetColumn $split>
                   <div id={SHIP_VIEW.name} className="ship-view">
                     <SHIP_VIEW.reactClass />
                   </div>
-                  {fleetBelow && (
-                    <div>
-                      <ExpeditionLog />
-                    </div>
-                  )}
+                  <div>
+                    <ExpeditionLog />
+                  </div>
                 </FleetColumn>
-                {fleetBelow && (
-                  <FleetColumn>
-                    <KiraList />
-                  </FleetColumn>
-                )}
+                <FleetColumn>
+                  <KiraList />
+                </FleetColumn>
               </FleetSection>
             </MainViewTabpane>
             <PoiAppTabpane

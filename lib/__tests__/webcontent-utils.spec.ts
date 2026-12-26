@@ -44,29 +44,8 @@ vi.mock('../config', () => ({
 import { handleWebviewPreloadHack, stopNavigateAndHandleNewWindow } from '../webcontent-utils'
 
 describe('stopNavigateAndHandleNewWindow', () => {
-  it('opens the kangame portal with background throttling disabled', () => {
-    stopNavigateAndHandleNewWindow(mocks.contents.id)
-    const handler = mocks.setWindowOpenHandler.mock.lastCall?.[0]
-    if (!handler) {
-      throw new Error('window open handler was not registered')
-    }
-
-    const decision = handler({
-      url: 'about:blank',
-      frameName: 'plugin[kangame]',
-      features: '',
-      disposition: 'new-window',
-      referrer: { policy: 'default', url: '' },
-    })
-
-    expect(decision.action).toBe('allow')
-    const webPreferences = decision.overrideBrowserWindowOptions?.webPreferences
-    expect(webPreferences?.backgroundThrottling).toBe(false)
-    expect(Object.keys(webPreferences ?? {}).filter((key) => key !== key.trim())).toEqual([])
-  })
-
   // Electron 45+ drops the opener link when the child's sandbox state differs from its opener's
-  it.each(['plugin[gpuinfo]', 'plugin[kangame]', 'plugin[some-plugin]'])(
+  it.each(['plugin[gpuinfo]', 'plugin[some-plugin]'])(
     'keeps %s in the unsandboxed opener process',
     (frameName) => {
       stopNavigateAndHandleNewWindow(mocks.contents.id)

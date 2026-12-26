@@ -11,7 +11,8 @@
 ## 画面の確認
 
 - ダミーデータで確認する(`skills/dummy-data/SKILL.md`)。
-- ユーザーは基本的にフル画面(最大化、3840×2160)で見ている。画面の確認と調整はこの状態が基準。`load.mjs` はウィンドウを 1920×1040 にするので、読み込んだ後に最大化し直す。
+- ユーザーは 4K(3840×2160)、表示倍率 150%、最大化で見ている。画面の確認と調整はこの条件だけでよく、ほかの大きさでは確認しない。
+- この条件にできない画面では、CDPの `Emulation.setDeviceMetricsOverride`(幅 2560、高さ 1392、`deviceScaleFactor` 1.5)で再現してスクショを撮る。撮れる画像は 3840×2088。上書きはCDPの接続を閉じると消えるので、同じ接続の中で撮る。
 - このチェックアウトの開発版poiは、確認なしで閉じて起動し直してよい(ここではゲームにログインしない)。
 
 ## worktree(`.claude/worktrees/`)で作業するとき
@@ -28,3 +29,8 @@
 
 - `npm run build -- -c.npmRebuild=false`(macOS専用の部品のコンパイルを省く。Visual Studioがなくても通る)。
 - Releaseのタグには `/` を入れる(例: `custom/12.0.1`)。`/` がないと、GitHubの自動ビルドが動く。
+- Releaseを出すときは、`views/utils/custom-version.ts` の番号をタグに合わせて上げる(画面に出る版)。
+
+## テスト
+
+- MCPは今は使っていないので、`npm test` はMCPのテストを走らせない。MCPを使う・触るときは `npm run test:mcp`。

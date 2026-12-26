@@ -109,7 +109,20 @@ poi-main {
 }
 
 #electron-app-title-bar * {
-  font-family: "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", "Yu Gothic UI", Meiryo, "Hiragino Sans", Arial, sans-serif;
+  font-family:
+    'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    'Yu Gothic UI', Meiryo, 'Hiragino Sans', Arial, sans-serif;
+}
+
+#electron-app-title-bar .custom-version {
+  align-self: center;
+  margin-left: 12px;
+  color: #fff;
+  opacity: 0.8;
+}
+
+body:not(.bp6-dark) #electron-app-title-bar .custom-version {
+  color: #24292e;
 }
 
 #electron-app-title-bar .button-component {
@@ -127,7 +140,12 @@ poi-main {
 }
 
 body:not(.bp6-dark) #electron-app-title-bar .window-controls button:not(:hover),
-body:not(.bp6-dark) #electron-app-title-bar #app-menu-bar .toolbar-dropdown:not(.open) > .toolbar-button > button:not(:hover) {
+body:not(.bp6-dark)
+  #electron-app-title-bar
+  #app-menu-bar
+  .toolbar-dropdown:not(.open)
+  > .toolbar-button
+  > button:not(:hover) {
   color: #24292e;
 }
 

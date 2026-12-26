@@ -48,6 +48,8 @@ export default defineConfig({
             // Other checkouts of this repo. Keep it relative to the root, so that
             // tests still run from inside such a worktree.
             '.claude/worktrees/**',
+            // MCP is not in use in this fork; `npm run test:mcp` runs its tests
+            ...(process.env.POI_TEST_MCP ? [] : ['**/mcp-*.spec.ts', 'views/utils/mcp/**']),
           ],
         },
       },

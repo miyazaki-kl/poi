@@ -30,7 +30,7 @@ Object.defineProperty(window, 'language', {
 })
 Object.defineProperty(window, 'layout', {
   get: () => {
-    return config.get('poi.layout.mode', 'horizontal')
+    return 'horizontal'
   },
 })
 Object.defineProperty(window, 'doubleTabbed', {

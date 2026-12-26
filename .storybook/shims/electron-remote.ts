@@ -1,7 +1,4 @@
 import { config } from './config-instance'
-import { emitUpdaterEvent } from './renderer-events'
-
-export { emitUpdaterEvent }
 
 type Listener = (...args: unknown[]) => void
 
