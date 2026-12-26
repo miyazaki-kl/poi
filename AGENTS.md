@@ -4,6 +4,12 @@ This document contains poi-specific context and constraints that cannot be infer
 reliably from general coding-agent instructions. Prefer repository evidence over
 this document if they diverge, and update this file when a convention changes.
 
+## Fork rules
+
+This is a personal fork. Read [FORK_RULES.md](FORK_RULES.md) before starting work; it takes precedence over this document.
+
+@FORK_RULES.md
+
 ## Skills
 
 Deep, area-specific knowledge lives in `skills/<name>/SKILL.md` at the repo root, rather than in
