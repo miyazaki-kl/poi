@@ -19,6 +19,7 @@ import { icon as settingsIcon, name as settingsName, SETTINGS_TAB_KEY } from '..
 import * as SHIP_VIEW from '../ship'
 import { ExpeditionLog } from '../ship/expedition-log'
 import { ExpeditionOdds } from '../ship/expedition-odds'
+import { QuestLog } from '../ship/quest-log'
 import * as TRAINING_VIEW from '../training'
 import { arrangeTabs } from './nav-tabs'
 import { PluginDrawer } from './plugin-drawer'
@@ -28,6 +29,7 @@ import {
   ExpeditionColumn,
   FleetColumn,
   FleetSection,
+  KiraColumn,
   MainViewTabpane,
   NAV_DENSITIES,
   OverviewSection,
@@ -324,9 +326,10 @@ export const LeftPanel = ({
                     <ExpeditionLog />
                   </ExpeditionColumn>
                 </FleetColumn>
-                <FleetColumn>
+                <KiraColumn $split>
                   <KiraList />
-                </FleetColumn>
+                  <QuestLog />
+                </KiraColumn>
               </FleetSection>
             </MainViewTabpane>
             <PoiAppTabpane

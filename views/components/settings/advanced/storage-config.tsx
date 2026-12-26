@@ -1,6 +1,7 @@
 import { Button, Classes, Intent } from '@blueprintjs/core'
 import * as remote from '@electron/remote'
-import { remove } from 'fs-extra'
+import { shell } from 'electron'
+import { ensureDir, remove } from 'fs-extra'
 import { join } from 'path'
 import React, { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +10,7 @@ import { IntegerConfig } from 'views/components/settings/components/integer'
 import { Section } from 'views/components/settings/components/section'
 import { SettingRow } from 'views/components/settings/components/setting-row'
 import { toggleModal } from 'views/env-parts/modal'
+import { getLogDirectory } from 'views/utils/log-file'
 
 import { settingEntryAnchor } from '../schema-types'
 import { ADVANCED_ENTRY } from './schema'
@@ -67,6 +69,11 @@ export const StorageConfig = () => {
       })
   }
 
+  const logDirectory = getLogDirectory() ?? ''
+
+  const openLogDirectory = () =>
+    void ensureDir(logDirectory).then(() => shell.openPath(logDirectory))
+
   const revokeCerts = () => {
     config.set('poi.misc.trustedCerts', [])
     config.set('poi.misc.untrustedCerts', [])
@@ -113,6 +120,16 @@ export const StorageConfig = () => {
           configName="poi.misc.cache.path"
           defaultValue={defaultCachePath}
         />
+      </SettingRow>
+
+      <SettingRow
+        id={settingEntryAnchor(ADVANCED_ENTRY.logFiles)}
+        label={t('Log files')}
+        description={logDirectory}
+      >
+        <Button variant="minimal" intent={Intent.PRIMARY} onClick={openLogDirectory}>
+          {t('Open folder')}
+        </Button>
       </SettingRow>
 
       <SettingRow

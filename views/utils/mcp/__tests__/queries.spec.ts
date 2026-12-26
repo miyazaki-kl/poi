@@ -61,6 +61,7 @@ const emptyInfo: InfoState = {
   server: { ip: null, id: null, name: null },
   useitems: {},
   expeditionLog: [],
+  questLog: [],
   anchorageRepair: { since: 0 },
 }
 
