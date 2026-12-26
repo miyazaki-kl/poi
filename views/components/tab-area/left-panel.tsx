@@ -18,12 +18,14 @@ import * as MAIN_VIEW from '../main'
 import { icon as settingsIcon, name as settingsName, SETTINGS_TAB_KEY } from '../settings/metadata'
 import * as SHIP_VIEW from '../ship'
 import { ExpeditionLog } from '../ship/expedition-log'
+import { ExpeditionOdds } from '../ship/expedition-odds'
 import * as TRAINING_VIEW from '../training'
 import { arrangeTabs } from './nav-tabs'
 import { PluginDrawer } from './plugin-drawer'
 import { PluginWindowWrap } from './plugin-window-wrapper'
 import { PluginWrap } from './plugin-wrapper'
 import {
+  ExpeditionColumn,
   FleetColumn,
   FleetSection,
   MainViewTabpane,
@@ -317,9 +319,10 @@ export const LeftPanel = ({
                   <div id={SHIP_VIEW.name} className="ship-view">
                     <SHIP_VIEW.reactClass />
                   </div>
-                  <div>
+                  <ExpeditionColumn>
+                    <ExpeditionOdds />
                     <ExpeditionLog />
-                  </div>
+                  </ExpeditionColumn>
                 </FleetColumn>
                 <FleetColumn>
                   <KiraList />
