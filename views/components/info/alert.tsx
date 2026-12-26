@@ -7,6 +7,8 @@ import i18next from 'views/env-parts/i18next'
 import { EventEmitter } from 'views/utils/event-emitter'
 
 const HISTORY_SIZE = 7
+/** How long after the last message the bar and its history are emptied */
+const CLEAR_AFTER = 7 * 1000
 
 export interface Message {
   type: string
@@ -22,6 +24,16 @@ export interface Message {
 const initialMessage: Message = {
   type: 'default',
   content: i18next.t('Waiting for response'),
+  priority: 0,
+  options: {
+    dontReserve: true,
+  },
+  ts: 0,
+}
+
+const emptyMessage: Message = {
+  type: 'default',
+  content: '',
   priority: 0,
   options: {
     dontReserve: true,
@@ -156,6 +168,15 @@ export const PoiAlert: React.FC = () => {
       return prevList
     })
   }, [])
+
+  useEffect(() => {
+    if (list[0] === emptyMessage) return
+    const timer = window.setTimeout(() => {
+      setList([emptyMessage])
+      setShowHistory(false)
+    }, CLEAR_AFTER)
+    return () => window.clearTimeout(timer)
+  }, [list])
 
   const handleAlertMainResize = useMemo(
     () =>
