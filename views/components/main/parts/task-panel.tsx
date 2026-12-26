@@ -9,6 +9,7 @@ import { createSelector } from 'reselect'
 import { css, styled } from 'styled-components'
 import { FleetMark } from 'views/components/etc/fleet-mark'
 import { usePanelModalState } from 'views/components/etc/panel-modal'
+import { PanelTitle } from 'views/components/etc/panel-title'
 import ScrollShadow from 'views/components/etc/scroll-shadow'
 import { config } from 'views/env'
 import i18next from 'views/env-parts/i18next'
@@ -138,6 +139,11 @@ const CardWrapper = styled(CardWrapperL)`
   display: flex;
   flex-direction: column;
   overflow: hidden;
+`
+
+// the margin makes up for the one the list below pulls itself up by
+const TaskTitle = styled(PanelTitle)`
+  margin-bottom: 8px;
 `
 
 const ScollShadowWrapper = styled(ScrollShadow)`
@@ -479,6 +485,7 @@ export const TaskPanel = ({
   const activeCapacity = useSelector((state: RootState) => state.info?.quests?.activeCapacity ?? 0)
   const activeNum = useSelector((state: RootState) => state.info?.quests?.activeNum ?? 0)
   const [dimension, setDimension] = useState(1)
+  const { t } = useTranslation('main')
 
   const handleResize = useCallback((entries: ResizeObserverEntry[]) => {
     const newDimension = getPanelDimension(entries[0].contentRect.width)
@@ -489,6 +496,7 @@ export const TaskPanel = ({
   return (
     <ResizeSensor onResize={handleResize}>
       <CardWrapper className="task-card" elevation={editable ? 2 : 0} interactive={editable}>
+        {activeOnly && <TaskTitle>{t('main:ActiveQuestList')}</TaskTitle>}
         <ScollShadowWrapper>
           <TaskPanelContent
             activeQuests={activeQuests}
