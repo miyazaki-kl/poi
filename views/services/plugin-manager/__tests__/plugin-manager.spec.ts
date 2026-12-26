@@ -182,6 +182,7 @@ describe('PluginManager isolated lifecycle', () => {
     await createInstalledDirectory('poi-plugin-a')
     const shipped = path.join(mockTestRoot, 'bundled-plugins', 'poi-plugin-a')
     await fs.ensureDir(shipped)
+    await fs.writeFile(`${shipped}.patch`, '')
 
     const plugins = await new PluginManager().readPlugins()
 

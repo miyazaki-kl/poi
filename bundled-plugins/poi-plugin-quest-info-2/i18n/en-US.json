@@ -33,9 +33,8 @@
   "Requires": "Requires",
   "Unlocks": "Unlocks",
   "Import quest data": "Import quest data",
-  "Export quest data": "Export quest data",
+  "Export quest data": "Export quest data as CSV",
   "Import data success": "Import data success",
-  "Copied data to clipboard": "Copied data to clipboard",
   "Failed to export quest data! Please sync quest data first": "Failed to export quest data! Please sync quest data first",
   "Search in wikiwiki": "Search in 艦これ 攻略 Wiki",
   "Search in Kcwiki": "Search in Kcwiki",
@@ -58,5 +57,11 @@
   "Preset updated": "Preset updated",
   "Clear": "Clear",
   "Preset name": "Preset name:",
+  "Saved quest data": "Saved quest data",
+  "Failed to save quest data": "Failed to save quest data",
+  "State": "State",
+  "StateCompleted": "Completed",
+  "StateLocked": "Locked",
+  "StateUnlocked": "Unlocked",
   "": ""
 }

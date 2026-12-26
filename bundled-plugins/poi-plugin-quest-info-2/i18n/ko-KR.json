@@ -37,5 +37,13 @@
   "Preset updated": "프리셋이 업데이트되었습니다",
   "Clear": "초기화",
   "Preset name": "프리셋 이름:",
+  "Export quest data": "임무 목록을 CSV로 내보내기",
+  "Saved quest data": "임무 목록을 저장했습니다",
+  "Failed to save quest data": "임무 목록을 저장하지 못했습니다",
+  "Failed to export quest data! Please sync quest data first": "내보낼 수 없습니다. 먼저 임무 데이터를 동기화해 주세요",
+  "State": "상태",
+  "StateCompleted": "완료",
+  "StateLocked": "잠김",
+  "StateUnlocked": "해제",
   "": ""
 }

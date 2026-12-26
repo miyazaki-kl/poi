@@ -7,5 +7,5 @@ module.exports = {
   '*.{js,mjs,ts,mts}': lintScripts,
   '*.tsx': [...lintScripts, 'stylelint'],
   '*.css': ['stylelint'],
-  '*.md': ['oxfmt'],
+  '*.md': ['oxfmt --no-error-on-unmatched-pattern'],
 }
