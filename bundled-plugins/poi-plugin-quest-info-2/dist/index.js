@@ -91772,7 +91772,7 @@ const DataExportArea = () => {
 		}
 		try {
 			const csv = questsToCsv(quests, questStatusQuery, (key) => t(key));
-			if (await saveCsv(t("Export quest data"), "poi-quest-info", csv)) tips.success(t("Saved quest data"));
+			if (await saveCsv(t("Export quest data"), "poi-quest-info", csv)) toast(t("Saved quest data"));
 		} catch (error$47) {
 			console.error(error$47);
 			tips.error(t("Failed to save quest data"));

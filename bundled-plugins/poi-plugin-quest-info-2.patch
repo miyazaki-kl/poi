@@ -107,7 +107,7 @@ index 322ad1f..7e748c7 100644
  import { usePluginTranslation, useStateExporter } from './poi/hooks'
 -import { tips } from './poi/utils'
 -import { StoreProvider, useDataSource, useRemoveStorage } from './store'
-+import { saveCsv, tips } from './poi/utils'
++import { saveCsv, tips, toast } from './poi/utils'
 +import { questsToCsv } from './questCsv'
 +import {
 +  StoreProvider,
@@ -149,7 +149,7 @@ index 322ad1f..7e748c7 100644
 -      tips.success(t('Copied data to clipboard'))
 +      const csv = questsToCsv(quests, questStatusQuery, (key) => t(key))
 +      if (await saveCsv(t('Export quest data'), 'poi-quest-info', csv)) {
-+        tips.success(t('Saved quest data'))
++        toast(t('Saved quest data'))
 +      }
      } catch (error) {
        console.error(error)
