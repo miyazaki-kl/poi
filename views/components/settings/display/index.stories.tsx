@@ -62,9 +62,6 @@ const meta = {
           height: 720,
           useFixedResolution: true,
           width: 1200,
-          windowHeight: 720,
-          windowUseFixedResolution: true,
-          windowWidth: 1200,
         },
       },
     }),
@@ -138,9 +135,6 @@ export const CustomBackground = {
           height: 720,
           useFixedResolution: true,
           width: 1200,
-          windowHeight: 720,
-          windowUseFixedResolution: true,
-          windowWidth: 1200,
         },
       },
     }),
@@ -189,43 +183,8 @@ export const VibrantAndCustomBg = {
   ...CustomBackground,
 } satisfies Story
 
-export const VerticalReversedLayout = {
-  parameters: {
-    portState: createPresetPortState({
-      config: {
-        poi: {
-          layout: {
-            mode: 'vertical',
-            reverse: true,
-          },
-        },
-      },
-    }),
-  },
+export const TabAreaLayout = {
   play: async ({ canvasElement }) => {
-    const pressed = (key: string) => tile(canvasElement, key).getAttribute('aria-pressed')
-
-    expect(pressed('Game at the bottom')).toBe('true')
-    expect(pressed('Docked')).toBe('true')
-
-    await userEvent.click(tile(canvasElement, 'Game on the left'))
-    await waitFor(() => expect(getStore('config.poi.layout.mode')).toBe('horizontal'))
-    await waitFor(() => expect(getStore('config.poi.layout.reverse')).toBe(false))
-    expect(pressed('Game on the left')).toBe('true')
-
-    await userEvent.click(tile(canvasElement, 'Game on the right'))
-    await waitFor(() => expect(getStore('config.poi.layout.reverse')).toBe(true))
-    expect(pressed('Game on the right')).toBe('true')
-
-    // Overlay mode is not a game position, so no position tile stays pressed.
-    await userEvent.click(tile(canvasElement, 'Overlay panel'))
-    await waitFor(() => expect(getStore('config.poi.layout.overlay')).toBe(true))
-    expect(pressed('Game on the right')).toBe('false')
-    await userEvent.click(tile(canvasElement, 'Overlay panel'))
-    expect(getStore('config.poi.layout.overlay')).toBe(true)
-    await userEvent.click(tile(canvasElement, 'Docked'))
-    await waitFor(() => expect(getStore('config.poi.layout.overlay')).toBe(false))
-
     await userEvent.click(tile(canvasElement, 'Side by side'))
     await waitFor(() => expect(getStore('config.poi.tabarea.double')).toBe(true))
     await waitFor(() => expect(getStore('config.poi.tabarea.vertical')).toBe(false))
@@ -235,12 +194,6 @@ export const VerticalReversedLayout = {
 
     await userEvent.click(tile(canvasElement, 'Single'))
     await waitFor(() => expect(getStore('config.poi.tabarea.double')).toBe(false))
-
-    // Restore the advertised vertical, reversed layout for the final canvas.
-    await userEvent.click(tile(canvasElement, 'Game at the bottom'))
-    await waitFor(() => expect(getStore('config.poi.layout.mode')).toBe('vertical'))
-    await waitFor(() => expect(getStore('config.poi.layout.reverse')).toBe(true))
-    expect(pressed('Game at the bottom')).toBe('true')
   },
   render: () => (
     <Frame>
@@ -265,9 +218,6 @@ export const ResolutionCustomSize = {
           height: 600,
           useFixedResolution: true,
           width: 800,
-          windowHeight: 600,
-          windowUseFixedResolution: true,
-          windowWidth: 800,
         },
       },
     }),

@@ -9,6 +9,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { styled } from 'styled-components'
 import { ROOT } from 'views/env'
+import { CUSTOM_VERSION } from 'views/utils/custom-version'
 
 import { Section } from '../components/section'
 
@@ -138,6 +139,9 @@ export const VersionInfo = () => {
             <PoiName>{aprilFirst ? 'chiba' : 'poi'}</PoiName> {window.POI_VERSION}
           </Title>
           <VersionDetail>
+            <div>
+              <Entry>Custom</Entry> {CUSTOM_VERSION}
+            </div>
             <div>
               {isString(LATEST_COMMIT) ? (
                 <>

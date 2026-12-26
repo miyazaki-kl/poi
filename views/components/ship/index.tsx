@@ -166,10 +166,7 @@ const ShipView: FC = () => {
   const fleetCount = useSelector((state: RootState) => state.info?.fleets?.length ?? 4)
   const selectedFleetId = useSelector((state: RootState) => state.ui?.activeFleetId ?? 0)
   // the first fleet is already on screen under the game, so it is left out here
-  const fleetBelow = useSelector(
-    (state: RootState) => state.config?.poi?.layout?.fleetbelow ?? false,
-  )
-  const hideFirstFleet = fleetBelow && fleetCount > 1
+  const hideFirstFleet = fleetCount > 1
   const activeFleetId = hideFirstFleet && selectedFleetId === 0 ? 1 : selectedFleetId
   const airBaseCnt = useSelector((state: RootState) => state.info?.airbase?.length ?? 0)
   const enableAvatar = useSelector(
@@ -255,26 +252,29 @@ const ShipView: FC = () => {
         <ResizeSensor onResize={handleResize}>
           <ShipTabContent className="ship-tab-container ship-tab-content">
             <FleetStatHeightScope>
-              {times(4).map((i) => (
-                <ShipDeck
-                  className="ship-deck"
-                  onTransitionEnd={(e) => e.target === e.currentTarget && handleTransitionEnd(i)}
-                  key={i}
-                  transition={enableTransition && (activeFleetId === i || prevFleetId === i)}
-                  active={activeFleetId === i || prevFleetId === i}
-                  left={activeFleetId > i}
-                  right={activeFleetId < i}
-                >
-                  <FleetShipView
-                    fleetId={i}
-                    enableAvatar={enableAvatar}
-                    width={width}
-                    // the wide gauges need this much to keep the equipment icons in view
-                    wideSupply={width >= 600}
-                    iconSlots
-                  />
-                </ShipDeck>
-              ))}
+              {times(4).map((i) =>
+                // not mounted at all, so its timers do not run a second time out of sight
+                hideFirstFleet && i === 0 ? null : (
+                  <ShipDeck
+                    className="ship-deck"
+                    onTransitionEnd={(e) => e.target === e.currentTarget && handleTransitionEnd(i)}
+                    key={i}
+                    transition={enableTransition && (activeFleetId === i || prevFleetId === i)}
+                    active={activeFleetId === i || prevFleetId === i}
+                    left={activeFleetId > i}
+                    right={activeFleetId < i}
+                  >
+                    <FleetShipView
+                      fleetId={i}
+                      enableAvatar={enableAvatar}
+                      width={width}
+                      // the wide gauges need this much to keep the equipment icons in view
+                      wideSupply={width >= 600}
+                      iconSlots
+                    />
+                  </ShipDeck>
+                ),
+              )}
               <ShipDeck
                 className="ship-deck ship-lbac"
                 onTransitionEnd={(e) => e.target === e.currentTarget && handleTransitionEnd(4)}

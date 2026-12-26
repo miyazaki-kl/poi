@@ -2,9 +2,28 @@
   "name": "poi",
   "version": "12.0.1",
   "description": "poi the KanColle Browser Tool",
+  "keywords": [
+    "Browser",
+    "KanColle",
+    "Tool"
+  ],
+  "homepage": "https://github.com/poooi/poi",
+  "bugs": {
+    "url": "https://github.com/poooi/poi/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Magica",
+    "email": "readme.md@gmail.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/poooi/poi.git"
+  },
   "main": "index.js",
   "scripts": {
     "test": "vitest run --project unit",
+    "test:mcp": "cross-env POI_TEST_MCP=1 vitest run --project unit mcp",
     "test:storybook": "vitest run --project storybook",
     "test:smoke:dev": "cross-env POI_SMOKE_TARGET=dev vitest run --project smoke",
     "test:smoke:compiled": "cross-env POI_SMOKE_TARGET=compiled vitest run --project smoke",
@@ -33,33 +52,6 @@
     "prepare": "husky",
     "test:watch": "vitest --project unit"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/poooi/poi.git"
-  },
-  "keywords": [
-    "KanColle",
-    "Browser",
-    "Tool"
-  ],
-  "author": {
-    "name": "Magica",
-    "email": "readme.md@gmail.com"
-  },
-  "license": "MIT",
-  "engines": {
-    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
-  },
-  "overrides": {
-    "babel-plugin-styled-components": {
-      "@babel/core": "$@babel/core",
-      "@babel/plugin-syntax-jsx": "^8.0.1"
-    }
-  },
-  "bugs": {
-    "url": "https://github.com/poooi/poi/issues"
-  },
-  "homepage": "https://github.com/poooi/poi",
   "dependencies": {
     "@babel/core": "^8.1.8",
     "@babel/plugin-proposal-decorators": "^8.1.7",
@@ -98,9 +90,7 @@
     "dom-helpers": "^6.0.1",
     "electron-drag-click": "^1.0.6",
     "electron-extension-installer": "^2.0.3",
-    "electron-log": "^5.4.4",
     "electron-react-titlebar": "^2.0.0",
-    "electron-updater": "^6.8.11",
     "fast-memoize": "^2.5.2",
     "fbjs": "^3.0.5",
     "font-awesome": "^4.7.0",
@@ -156,6 +146,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "7zip-bin": "^5.2.0",
     "@storybook/addon-docs": "^11.0.7",
     "@storybook/addon-vitest": "^11.0.7",
     "@storybook/react-vite": "^11.0.7",
@@ -195,7 +186,6 @@
     "@vitest/browser": "^5.1.2",
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
-    "7zip-bin": "^5.2.0",
     "asar": "^3.2.0",
     "cross-env": "^10.1.0",
     "electron": "45.8.0",
@@ -227,6 +217,15 @@
     "vite": "^8.4.4",
     "vitest": "^5.1.2",
     "walk": "^2.3.15"
+  },
+  "overrides": {
+    "babel-plugin-styled-components": {
+      "@babel/core": "$@babel/core",
+      "@babel/plugin-syntax-jsx": "^8.0.1"
+    }
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "collective": {
     "type": "opencollective",

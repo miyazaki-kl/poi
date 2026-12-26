@@ -218,8 +218,6 @@ const formatDate = (date: Date): string => {
 const editableConfigList = [
   'poi.mainpanel.layout',
   'poi.webview.ratio.horizontal',
-  'poi.webview.ratio.vertical',
-  'poi.tabarea.overlaypanelwidth',
   'poi.tabarea.mainpanelwidth',
   'poi.tabarea.mainpanelheight',
 ]
@@ -712,9 +710,6 @@ export const PoiControl = () => {
     if (e.target === e.currentTarget) setTransition(false)
   }
 
-  // Declarative rather than showContextMenu(): the imperative menu renders into the calling
-  // realm's document.body, which is the main window even when the bar is portaled into the
-  // isolated game window. ContextMenu uses the BlueprintProvider's portal container instead.
   const chevronMenu = (
     <Menu>
       <MenuItem
@@ -725,9 +720,6 @@ export const PoiControl = () => {
             tabId: SETTINGS_TAB_DISPLAY,
             anchor: CONTROL_BAR_SETTINGS_ANCHOR,
           })
-          // Settings live in the main window. This code runs in the main window's realm even
-          // when the bar is portaled into the detached game window, so this raises the main
-          // window, which may sit behind the game.
           remote.getCurrentWindow().focus()
         }}
       />

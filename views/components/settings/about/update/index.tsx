@@ -5,7 +5,6 @@ import { SettingRow } from 'views/components/settings/components/setting-row'
 
 import { settingEntryAnchor } from '../../schema-types'
 import { ABOUT_ENTRY } from '../schema'
-import { DownloadProgress } from './download-progress'
 import { FCD } from './fcd'
 import { WctfDB } from './wctf-db'
 
@@ -13,7 +12,6 @@ export const Update = () => {
   const { t } = useTranslation('setting')
   return (
     <Section title={t('Update')}>
-      <DownloadProgress />
       <SettingRow id={settingEntryAnchor(ABOUT_ENTRY.fcd)} label={t('poi internal data')}>
         <FCD />
       </SettingRow>

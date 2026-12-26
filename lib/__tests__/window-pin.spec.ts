@@ -37,7 +37,6 @@ const mocks = vi.hoisted(() => {
   const states = new WeakMap<object, FakeWindowState>()
   const configListeners = new Map<string, Array<(path: string) => void>>()
   let pinConfig: Record<string, unknown> = {}
-  let fixedResolution = true
 
   class FakeWindow {
     state: FakeWindowState
@@ -137,9 +136,6 @@ const mocks = vi.hoisted(() => {
       if (path === 'poi.plugin.pin') {
         return pinConfig
       }
-      if (path === 'poi.webview.windowUseFixedResolution') {
-        return fixedResolution
-      }
       return undefined
     }),
     on: vi.fn((event: string, listener: (path: string) => void) => {
@@ -168,12 +164,6 @@ const mocks = vi.hoisted(() => {
     set pinConfig(value: Record<string, unknown>) {
       pinConfig = value
     },
-    get fixedResolution(): boolean {
-      return fixedResolution
-    },
-    set fixedResolution(value: boolean) {
-      fixedResolution = value
-    },
     emitConfig: (event: 'config.set' | 'config.delete', path: string): void => {
       for (const listener of [...(configListeners.get(event) ?? [])]) {
         listener(path)
@@ -183,7 +173,6 @@ const mocks = vi.hoisted(() => {
       windows.length = 0
       configListeners.clear()
       pinConfig = {}
-      fixedResolution = true
     },
   }
 })
@@ -232,10 +221,10 @@ describe('window pinning', () => {
   })
 
   it('identifies only host-created portal windows by their frame name', () => {
-    expect(getPluginIdFromFrameName('plugin[kangame]')).toBe('kangame')
+    expect(getPluginIdFromFrameName('plugin[poi-plugin-bar]')).toBe('poi-plugin-bar')
     expect(getPluginIdFromFrameName('plugin[poi-plugin-foo]')).toBe('poi-plugin-foo')
     expect(getPluginIdFromFrameName('plugin[gpuinfo]')).toBeUndefined()
-    expect(getPluginIdFromFrameName('some-window-url?kangame')).toBeUndefined()
+    expect(getPluginIdFromFrameName('some-window-url?poi-plugin-bar')).toBeUndefined()
   })
 
   it('treats the pin key, its ancestors and the config root as pin config paths', () => {
@@ -243,58 +232,8 @@ describe('window pinning', () => {
     expect(isPinConfigPath('poi')).toBe(true)
     expect(isPinConfigPath('poi.plugin')).toBe(true)
     expect(isPinConfigPath('poi.plugin.pin')).toBe(true)
-    expect(isPinConfigPath('poi.plugin.pin.kangame')).toBe(true)
+    expect(isPinConfigPath('poi.plugin.pin.poi-plugin-bar')).toBe(true)
     expect(isPinConfigPath('poi.plugin.background')).toBe(false)
-  })
-
-  it('pins and unpins a kangame window, restoring fixed-resolution controls', () => {
-    const mainWindow = createWindow()
-    const gameWindow = createWindow()
-    registerHostWindow(gameWindow, 'kangame')
-    mocks.pinConfig = {
-      kangame: { deltaX: 20, deltaY: 30, width: 640, height: 480 },
-    }
-
-    syncPinnedWindows(mainWindow)
-
-    expect(stateOf(gameWindow)).toMatchObject({
-      parent: mainWindow,
-      resizable: false,
-      movable: false,
-      minimizable: false,
-      maximizable: false,
-      closable: false,
-    })
-
-    mocks.pinConfig = {}
-    mocks.fixedResolution = true
-    syncPinnedWindows(mainWindow)
-
-    expect(stateOf(gameWindow)).toMatchObject({
-      parent: null,
-      resizable: false,
-      movable: true,
-      minimizable: true,
-      maximizable: false,
-      closable: false,
-    })
-  })
-
-  it('restores resizable controls for kangame when fixed resolution is off', () => {
-    const mainWindow = createWindow()
-    const gameWindow = createWindow()
-    registerHostWindow(gameWindow, 'kangame')
-    mocks.fixedResolution = false
-    stateOf(gameWindow).parent = mainWindow
-
-    syncPinnedWindows(mainWindow)
-
-    expect(stateOf(gameWindow)).toMatchObject({
-      parent: null,
-      resizable: true,
-      maximizable: true,
-      closable: false,
-    })
   })
 
   it('restores all controls for a normal plugin window when unpinned', () => {
@@ -368,12 +307,12 @@ describe('window pinning', () => {
 
   it('syncs single-key config changes and restores windows replaced at an ancestor', () => {
     const mainWindow = createWindow()
-    const gameWindow = createWindow()
+    const otherWindow = createWindow()
     const pluginWindow = createWindow()
-    registerHostWindow(gameWindow, 'kangame')
+    registerHostWindow(otherWindow, 'poi-plugin-bar')
     registerHostWindow(pluginWindow, 'poi-plugin-foo')
     mocks.pinConfig = {
-      kangame: { deltaX: 0, deltaY: 0, width: 640, height: 480 },
+      'poi-plugin-bar': { deltaX: 0, deltaY: 0, width: 640, height: 480 },
       'poi-plugin-foo': { deltaX: 0, deltaY: 0, width: 400, height: 300 },
     }
     initWindowPin(mainWindow)
@@ -382,15 +321,15 @@ describe('window pinning', () => {
     mocks.pinConfig = {
       'poi-plugin-foo': { deltaX: 0, deltaY: 0, width: 400, height: 300 },
     }
-    mocks.emitConfig('config.delete', 'poi.plugin.pin.kangame')
+    mocks.emitConfig('config.delete', 'poi.plugin.pin.poi-plugin-bar')
 
-    expect(stateOf(gameWindow).parent).toBeNull()
+    expect(stateOf(otherWindow).parent).toBeNull()
     expect(stateOf(pluginWindow).parent).toBe(mainWindow)
 
     mocks.pinConfig = {}
     mocks.emitConfig('config.set', 'poi.plugin.pin')
 
-    expect(stateOf(gameWindow).parent).toBeNull()
+    expect(stateOf(otherWindow).parent).toBeNull()
     expect(stateOf(pluginWindow).parent).toBeNull()
   })
 

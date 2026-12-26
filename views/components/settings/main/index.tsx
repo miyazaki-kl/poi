@@ -15,7 +15,7 @@ export const PoiConfig = () => {
   const refts = Number(useSelector((state: RootState) => get(state, 'layout.webview.refts', 0)))
   return (
     <SettingsPage>
-      <NavigatorBar key={`isolate-game-window: ${refts}`} />
+      <NavigatorBar key={`webview: ${refts}`} />
       <LanguageConfig />
       <KeyboardConfig />
       <ScreenshotConfig />

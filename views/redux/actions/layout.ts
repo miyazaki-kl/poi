@@ -12,10 +12,6 @@ export const createLayoutWebviewUseFixedResolutionAction = createAction<boolean>
   '@@LayoutUpdate/webview/useFixedResolution',
 )
 
-export const createLayoutWebviewWindowUseFixedResolutionAction = createAction<boolean>(
-  '@@LayoutUpdate/webview/windowUseFixedResolution',
-)
-
 export const createLayoutWebviewUpdateWebviewRefAction = createAction<{
   ref: ExtendedWebviewTag | null
   ts: number

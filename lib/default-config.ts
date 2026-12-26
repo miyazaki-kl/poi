@@ -100,35 +100,18 @@ interface PoiMcp {
   allow: PoiMcpAllow
 }
 
-interface PoiUpdate {
-  beta: boolean
-  enable: boolean
-  knownVersion?: string
-  lastversion?: string
-}
-
 interface WebviewRatio {
-  vertical: number
   horizontal: number
 }
 
 interface PoiWebview {
   useFixedResolution?: boolean
-  windowUseFixedResolution?: boolean
-  windowWidth?: number
   width?: number
   ratio?: WebviewRatio
 }
 
 interface PoiLayout {
-  overlay: boolean
-  mode: string
-  isolate: boolean
-  reverse: boolean
   editable: boolean
-  /** Show the first fleet under the game view (horizontal layout only) */
-  fleetbelow: boolean
-  overlaypanel?: { width?: number }
 }
 
 /**
@@ -157,7 +140,6 @@ interface PoiTabarea {
   double: boolean
   mainpanelwidth: MainPanelDimension
   mainpanelheight: MainPanelDimension
-  overlaypanelwidth?: MainPanelDimension
   /** Ids of the tabs between the overview and settings, in the order the user gave them */
   taborder?: string[]
   /** Ids of the tabs the user turned off; plugins stay reachable from the drawer */
@@ -250,11 +232,6 @@ interface PoiAutoSwitchPlugins {
   [pluginId: string]: boolean
 }
 
-interface PoiKangameWindow {
-  // Aspect-ratio locked window: no maximized / fullscreen state to store
-  bounds?: { x?: number; y?: number; width: number; height: number }
-}
-
 interface PoiKira {
   /** ship type groups shown in the sparkling ship list */
   types: string[]
@@ -275,7 +252,6 @@ interface Poi {
   appearance: PoiAppearance
   window: PoiWindow
   shortcut: PoiShortcut
-  update: PoiUpdate
   mcp: PoiMcp
   webview: PoiWebview
   training: PoiTraining
@@ -297,7 +273,6 @@ interface Poi {
   mainpanel: PoiMainPanel
   plugin: PoiPluginConfig
   network: PoiNetwork
-  kangameWindow?: PoiKangameWindow
   // No default value: enabled manually by developers (see lib/devtool.ts).
   devtool?: { enable: boolean }
 }
@@ -407,10 +382,6 @@ const defaultConfig: Config = {
       bosskey: '',
       search: 'CmdOrCtrl+F',
     },
-    update: {
-      beta: false,
-      enable: true,
-    },
     mcp: {
       enabled: false,
       port: 17251,
@@ -425,11 +396,8 @@ const defaultConfig: Config = {
     },
     webview: {
       useFixedResolution: true,
-      windowUseFixedResolution: true,
-      windowWidth: 1200,
       width: 1200,
       ratio: {
-        vertical: 50,
         horizontal: 60,
       },
     },
@@ -444,12 +412,7 @@ const defaultConfig: Config = {
       sort: 'lvAsc',
     },
     layout: {
-      overlay: false,
-      mode: 'horizontal',
-      isolate: false,
-      reverse: false,
       editable: false,
-      fleetbelow: false,
     },
     confirm: {
       quit: false,

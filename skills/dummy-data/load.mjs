@@ -106,7 +106,6 @@ for (const action of actions) {
 await run("void require('@electron/remote').getCurrentWindow().unmaximize()")
 await sleep(1000)
 await run("void require('@electron/remote').getCurrentWindow().setContentSize(1920, 1040)")
-await run("void window.config.set('poi.layout.fleetbelow', true)")
 await run("void window.config.set('poi.webview.useFixedResolution', true)")
 
 if (shotPath) {

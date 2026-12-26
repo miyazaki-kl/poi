@@ -240,14 +240,6 @@ export function stopNavigateAndHandleNewWindow(id: number) {
       if (pinConfig && parentWindow) {
         applyPinnedWindowOptions(options, parentWindow, pinConfig)
       }
-      if (frameName.startsWith('plugin[kangame]')) {
-        options.useContentSize = true
-        _.set(options, ['webPreferences', 'backgroundThrottling'], false)
-        _.set(options, ['webPreferences', 'nodeIntegration'], false)
-        _.set(options, ['webPreferences', 'nodeIntegrationInSubFrames'], true)
-        _.set(options, ['webPreferences', 'contextIsolation'], false)
-        _.set(options, ['webPreferences', 'zoomFactor'], config.get('poi.appearance.zoom'))
-      }
       return {
         action: 'allow',
         overrideBrowserWindowOptions: options,

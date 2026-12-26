@@ -110,7 +110,6 @@ export type { TabSwitchAction } from './ui'
 export {
   createLayoutUpdateAction,
   createLayoutWebviewUseFixedResolutionAction,
-  createLayoutWebviewWindowUseFixedResolutionAction,
   createLayoutWebviewUpdateWebviewRefAction,
   createLayoutWebviewSizeAction,
 } from './layout'
