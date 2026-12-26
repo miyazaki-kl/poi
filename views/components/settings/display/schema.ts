@@ -31,12 +31,13 @@ export const CONTROL_BAR_ANCHOR = 'settings-control-bar'
 const supportsVibrancy = (platform: NodeJS.Platform = process.platform): boolean =>
   platform === 'darwin' || platform === 'win32'
 
-type GamePosition = 'left' | 'top' | 'bottom' | 'right'
+type GamePosition = 'left' | 'leftWithFleet' | 'top' | 'bottom' | 'right'
 type WindowMode = 'docked' | 'separate' | 'overlay'
 type TabLayout = 'single' | 'side-by-side' | 'stacked'
 
 export const GAME_POSITION_OPTIONS: Record<GamePosition, string> = {
   left: 'Game on the left',
+  leftWithFleet: 'Game on the left, first fleet below',
   top: 'Game on top',
   bottom: 'Game at the bottom',
   right: 'Game on the right',

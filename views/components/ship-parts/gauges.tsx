@@ -121,22 +121,31 @@ export const HpBar = ({ percent, height = 6 }: { percent: number; height?: numbe
   )
 }
 
-// A thin vertical gauge for fuel or ammo.
-const SupplyTrack = styled.div`
+// A thin gauge for fuel or ammo, vertical unless `horizontal`.
+const SupplyTrack = styled.div<{ $horizontal?: boolean }>`
   ${track}
   display: flex;
   align-items: flex-end;
-  width: 6px;
-  height: 100%;
+  width: ${({ $horizontal }) => ($horizontal ? '100%' : '6px')};
+  height: ${({ $horizontal }) => ($horizontal ? '7px' : '100%')};
   border-radius: 3px;
 `
 
-export const SupplyBar = ({ percent }: { percent: number }) => {
+export const SupplyBar = ({ percent, horizontal }: { percent: number; horizontal?: boolean }) => {
   const value = clampPercent(percent)
   const style = getMaterialStyle(value)
   return (
-    <SupplyTrack className={classNames('supply-bar', `supply-bar-${style}`)}>
-      <Meter style={{ width: '100%', height: `${value}%`, backgroundColor: GAUGE_COLORS[style] }} />
+    <SupplyTrack
+      className={classNames('supply-bar', `supply-bar-${style}`)}
+      $horizontal={horizontal}
+    >
+      <Meter
+        style={{
+          width: horizontal ? `${value}%` : '100%',
+          height: horizontal ? '100%' : `${value}%`,
+          backgroundColor: GAUGE_COLORS[style],
+        }}
+      />
     </SupplyTrack>
   )
 }

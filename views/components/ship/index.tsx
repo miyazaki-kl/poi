@@ -97,14 +97,16 @@ const fleetShipViewDataSelectorFactory = memoizeId((fleetId: number) =>
   ),
 )
 
-const FleetShipView = ({
+export const FleetShipView = ({
   fleetId,
   enableAvatar,
   width,
+  wideSupply,
 }: {
   fleetId: number
   enableAvatar: boolean
   width: number
+  wideSupply?: boolean
 }) => {
   const selector = React.useMemo(() => fleetShipViewDataSelectorFactory(fleetId), [fleetId])
   const { shipsId, isSpAttack } = useSelector((state: RootState) => selector(state))
@@ -120,6 +122,7 @@ const FleetShipView = ({
             enableAvatar={enableAvatar}
             compact={width < 540}
             showSpAttackLabel={i === 0 && isSpAttack}
+            wideSupply={wideSupply}
           />
         ))}
       </ShipDetails>

@@ -105,6 +105,7 @@
   "RemodelLv": "改造等级：Lv. {{remodelLevel}}",
   "RemodelReady": "可以进行改造",
   "TotalExp": "总经验值：{{exp}}",
+  "RemodelIn": "距改造还差{{levels}}级",
   "NextExp": "距下一级：{{nextExp}}",
   "Total": "合计",
   "Combined Fleet (Fleet)": "联合舰队（单舰队）",

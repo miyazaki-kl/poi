@@ -27,9 +27,11 @@ export { slotitemsDataSelectorFactory }
 
 interface SlotitemsProps {
   shipId: number
+  /** Show the reinforcement-expansion slot alone */
+  exslotOnly?: boolean
 }
 
-export const Slotitems = memo(({ shipId }: SlotitemsProps) => {
+export const Slotitems = memo(({ shipId, exslotOnly }: SlotitemsProps) => {
   'use memo'
   const { t } = useTranslation('resources')
   const selector = useMemo(() => slotitemsDataSelectorFactory(shipId), [shipId])
@@ -41,6 +43,7 @@ export const Slotitems = memo(({ shipId }: SlotitemsProps) => {
     <SlotItems className="slotitems">
       {equipsData?.map((equipData, equipIdx) => {
         const isExslot = equipIdx === equipsData.length - 1
+        if (exslotOnly && !isExslot) return null
         if (isExslot && !equipData && !exslotUnlocked) {
           return <div key={equipIdx} />
         }

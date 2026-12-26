@@ -105,6 +105,7 @@
   "RemodelLv": "次の改造：Lv. {{remodelLevel}}",
   "RemodelReady": "改造可能",
   "TotalExp": "総経験値：{{exp}}",
+  "RemodelIn": "改造まであと{{levels}}Lv",
   "NextExp": "次のレベルまで：{{nextExp}}",
   "Total": "合計",
   "Combined Fleet (Fleet)": "連合艦隊（艦隊）",

@@ -100,6 +100,7 @@
   "RemodelLv": "다음 개장 레벨: Lv. {{remodelLevel}}",
   "RemodelReady": "개장 가능",
   "TotalExp": "총 경험치: {{exp}}",
+  "RemodelIn": "개장까지 {{levels}}Lv",
   "NextExp": "다음 레벨까지: {{nextExp}}",
   "Total": "합계",
   "Combined Fleet (Fleet)": "연합함대 (함대)",

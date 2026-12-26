@@ -131,6 +131,8 @@ interface PoiLayout {
   isolate: boolean
   reverse: boolean
   editable: boolean
+  /** Show the first fleet under the game view (horizontal layout only) */
+  fleetbelow: boolean
   overlaypanel?: { width?: number }
 }
 
@@ -425,6 +427,7 @@ const defaultConfig: Config = {
       isolate: false,
       reverse: false,
       editable: false,
+      fleetbelow: false,
     },
     confirm: {
       quit: false,
