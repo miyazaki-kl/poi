@@ -19,7 +19,7 @@ import { icon as settingsIcon, name as settingsName, SETTINGS_TAB_KEY } from '..
 import * as SHIP_VIEW from '../ship'
 import { ExpeditionLog } from '../ship/expedition-log'
 import { ExpeditionOdds } from '../ship/expedition-odds'
-import { QuestLog } from '../ship/quest-log'
+import { LogPanel } from '../ship/log-panel'
 import * as TRAINING_VIEW from '../training'
 import { arrangeTabs } from './nav-tabs'
 import { PluginDrawer } from './plugin-drawer'
@@ -328,7 +328,7 @@ export const LeftPanel = ({
                 </FleetColumn>
                 <KiraColumn $split>
                   <KiraList />
-                  <QuestLog />
+                  <LogPanel />
                 </KiraColumn>
               </FleetSection>
             </MainViewTabpane>

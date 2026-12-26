@@ -352,6 +352,7 @@ const baseState: Partial<RootState> = {
     useitems: {},
     expeditionLog: [],
     questLog: [],
+    resourceLog: { entries: [] },
     anchorageRepair: { since: 0 },
   },
   sortie: {

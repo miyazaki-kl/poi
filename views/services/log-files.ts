@@ -5,6 +5,7 @@ import { observe, observer } from 'redux-observers'
 import { store } from 'views/create-store'
 import i18next from 'views/env-parts/i18next'
 import { appendLogLine } from 'views/utils/log-file'
+import { describeResourceCause, resourceChanges } from 'views/utils/resource-log'
 
 const resultKeys = [
   'main:ExpeditionFailed',
@@ -34,6 +35,16 @@ observe(store, [
     (state: RootState) => state.info.questLog?.[0],
     (_dispatch, entry) => {
       if (entry) void appendLogLine('quest', `${formatTime(entry.time)} ${entry.title}`)
+    },
+  ),
+  observer(
+    (state: RootState) => state.info.resourceLog?.latest,
+    (_dispatch, entry) => {
+      if (!entry) return
+      const t = (key: string, options?: Record<string, unknown>) => i18next.t(key, options ?? {})
+      const changes = resourceChanges(entry, t).map(({ name, amount }) => `${name}${amount}`)
+      const line = [formatTime(entry.time), describeResourceCause(entry, t), ...changes].join(' ')
+      void appendLogLine('resource', line)
     },
   ),
 ])
