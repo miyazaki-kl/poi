@@ -251,6 +251,20 @@ interface PoiKangameWindow {
   bounds?: { x?: number; y?: number; width: number; height: number }
 }
 
+interface PoiKira {
+  /** ship type groups shown in the sparkling ship list */
+  types: string[]
+  excludeExpedition: boolean
+  lock: 'all' | 'locked' | 'unlocked'
+  marriage: 'all' | 'married' | 'unmarried'
+  sort: 'lvAsc' | 'lvDesc' | 'condDesc' | 'condAsc' | 'type'
+}
+
+interface PoiTraining {
+  /** roster ids of the ships the user plans to level */
+  ships: number[]
+}
+
 interface Poi {
   misc: PoiMisc
   content: PoiContent
@@ -260,6 +274,8 @@ interface Poi {
   update: PoiUpdate
   mcp: PoiMcp
   webview: PoiWebview
+  training: PoiTraining
+  kira: PoiKira
   layout: PoiLayout
   // No default value: a missing layout means the classic bar.
   control?: PoiControl
@@ -412,6 +428,16 @@ const defaultConfig: Config = {
         vertical: 50,
         horizontal: 60,
       },
+    },
+    training: {
+      ships: [],
+    },
+    kira: {
+      types: ['de', 'dd', 'cl', 'ss'],
+      excludeExpedition: true,
+      lock: 'all',
+      marriage: 'unmarried',
+      sort: 'lvAsc',
     },
     layout: {
       overlay: false,

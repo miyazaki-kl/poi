@@ -34,9 +34,18 @@ export const OverviewSection = styled.div`
 `
 
 export const FleetSection = styled.div`
+  display: flex;
   flex: 1 0 320px;
+  gap: 4px;
   min-height: 0;
   font-size: 15px;
+`
+
+/** An equal half of the fleet section, or all of it when alone */
+export const FleetColumn = styled.div`
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
 `
 
 export const PluginAppTabpane = styled(PoiAppTabpane)`

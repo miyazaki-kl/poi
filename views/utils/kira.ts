@@ -1,0 +1,84 @@
+/** A ship sparkles from this condition up. */
+export const KIRA_COND = 50
+
+/** The ship types behind each filter button, by `api_stype`. */
+export const KIRA_TYPE_GROUPS = [
+  { key: 'de', stypes: [1] },
+  { key: 'dd', stypes: [2] },
+  { key: 'cl', stypes: [3] },
+  { key: 'clt', stypes: [4, 21] },
+  { key: 'ca', stypes: [5, 6] },
+  { key: 'bb', stypes: [8, 9, 10, 12] },
+  { key: 'cv', stypes: [7, 11, 18] },
+  { key: 'ss', stypes: [13, 14] },
+  { key: 'other', stypes: [15, 16, 17, 19, 20, 22] },
+]
+
+export const KIRA_SORTS = ['lvAsc', 'lvDesc', 'condDesc', 'condAsc', 'type'] as const
+
+export type KiraSort = (typeof KIRA_SORTS)[number]
+
+export interface KiraFilter {
+  sort: KiraSort
+  types: string[]
+  excludeExpedition: boolean
+  lock: 'all' | 'locked' | 'unlocked'
+  marriage: 'all' | 'married' | 'unmarried'
+}
+
+export interface KiraShip {
+  api_id: number
+  api_lv?: number
+  api_cond?: number
+  api_locked?: number
+}
+
+export interface KiraEntry<T extends KiraShip> {
+  ship: T
+  stype: number
+}
+
+type Comparator = (a: KiraEntry<KiraShip>, b: KiraEntry<KiraShip>) => number
+
+const byLevel: Comparator = (a, b) => (a.ship.api_lv ?? 0) - (b.ship.api_lv ?? 0)
+const byCond: Comparator = (a, b) => (a.ship.api_cond ?? 0) - (b.ship.api_cond ?? 0)
+
+/** Ties fall back to the lower level, then to the older ship. */
+const COMPARATORS: Record<KiraSort, Comparator> = {
+  lvAsc: byLevel,
+  lvDesc: (a, b) => byLevel(b, a),
+  condDesc: (a, b) => byCond(b, a),
+  condAsc: byCond,
+  type: (a, b) => a.stype - b.stype,
+}
+
+/** The sparkling ships that pass the filter, in the chosen order. */
+export const filterKiraShips = <T extends KiraShip, E extends KiraEntry<T>>(
+  entries: E[],
+  filter: KiraFilter,
+  onExpedition: Set<number>,
+): E[] => {
+  const stypes = new Set(
+    KIRA_TYPE_GROUPS.filter(({ key }) => filter.types.includes(key)).flatMap(
+      (group) => group.stypes,
+    ),
+  )
+  return entries
+    .filter(({ ship, stype }) => {
+      const married = (ship.api_lv ?? 0) >= 100
+      const locked = ship.api_locked === 1
+      return (
+        (ship.api_cond ?? 0) >= KIRA_COND &&
+        stypes.has(stype) &&
+        !(filter.excludeExpedition && onExpedition.has(ship.api_id)) &&
+        (filter.lock === 'all' || locked === (filter.lock === 'locked')) &&
+        (filter.marriage === 'all' || married === (filter.marriage === 'married'))
+      )
+    })
+    .sort(
+      (a, b) =>
+        (COMPARATORS[filter.sort] ?? byLevel)(a, b) ||
+        byLevel(a, b) ||
+        a.ship.api_id - b.ship.api_id,
+    )
+}

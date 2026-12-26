@@ -1,23 +1,28 @@
 import type { Tabs } from '@blueprintjs/core'
+import type { RootState } from 'views/redux/reducer-factory'
 import type { Plugin } from 'views/services/plugin-manager'
 
 import { Position, Tab, Tooltip } from '@blueprintjs/core'
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import FontAwesome from 'react-fontawesome'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 import { useFitDensity, useTabIndicatorSync } from 'views/components/etc/use-tab-strip'
 import { getPluginDisplayIcon } from 'views/services/plugin-manager/display'
 
 import type { PluginWindowWrapHandle } from './plugin-window-wrapper'
 import type { TabContentsUnionHandle } from './tab-contents-union'
 
+import { KiraList } from '../kira'
 import * as MAIN_VIEW from '../main'
 import { icon as settingsIcon, name as settingsName, SETTINGS_TAB_KEY } from '../settings/metadata'
 import * as SHIP_VIEW from '../ship'
+import * as TRAINING_VIEW from '../training'
 import { PluginDrawer } from './plugin-drawer'
 import { PluginWindowWrap } from './plugin-window-wrapper'
 import { PluginWrap } from './plugin-wrapper'
 import {
+  FleetColumn,
   FleetSection,
   MainViewTabpane,
   NAV_DENSITIES,
@@ -167,6 +172,11 @@ export const LeftPanel = ({
 
   const overviewLabel = t('main:Overview')
   const settingsLabel = t('setting:Settings')
+  const trainingLabel = t('main:TrainingPlan')
+  // with the first fleet under the game, the fleets here share the room with the kira list
+  const showKiraList = useSelector(
+    (state: RootState) => state.config?.poi?.layout?.fleetbelow ?? false,
+  )
 
   // Overview (with the fleet below it) first. The single layout follows them with the plugin tab and its drawer
   // chevron, and settings as an icon at the trailing end; the double layout gives plugins their
@@ -188,6 +198,14 @@ export const LeftPanel = ({
           icon={<NavIcon icon={MAIN_VIEW.icon} label={overviewLabel} iconOnly={iconOnly} />}
         >
           <span className="poi-nav-label">{MAIN_VIEW.displayName}</span>
+        </Tab>
+        <Tab
+          key={TRAINING_VIEW.name}
+          id={TRAINING_VIEW.name}
+          aria-label={trainingLabel}
+          icon={<NavIcon icon={TRAINING_VIEW.icon} label={trainingLabel} iconOnly={iconOnly} />}
+        >
+          <span className="poi-nav-label">{TRAINING_VIEW.displayName}</span>
         </Tab>
         {!doubleTabbed && (
           <Tab
@@ -252,10 +270,24 @@ export const LeftPanel = ({
               <OverviewSection>
                 <MAIN_VIEW.reactClass />
               </OverviewSection>
-              <FleetSection id={SHIP_VIEW.name} className="ship-view">
-                <SHIP_VIEW.reactClass />
+              <FleetSection>
+                <FleetColumn id={SHIP_VIEW.name} className="ship-view">
+                  <SHIP_VIEW.reactClass />
+                </FleetColumn>
+                {showKiraList && (
+                  <FleetColumn>
+                    <KiraList />
+                  </FleetColumn>
+                )}
               </FleetSection>
             </MainViewTabpane>
+            <PoiAppTabpane
+              id={TRAINING_VIEW.name}
+              className="training-view poi-app-tabpane"
+              key={TRAINING_VIEW.name}
+            >
+              <TRAINING_VIEW.reactClass />
+            </PoiAppTabpane>
             {!doubleTabbed && pluginContents}
             <PoiAppTabpane
               id={settingsName}
