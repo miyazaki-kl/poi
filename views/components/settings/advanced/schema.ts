@@ -8,6 +8,7 @@ export const ADVANCED_ENTRY = {
   maxCacheSize: 'advanced.max-cache-size',
   thirdPartyCache: 'advanced.third-party-cache',
   clearStorage: 'advanced.clear-storage',
+  exportLists: 'advanced.export-lists',
   disableHwaccel: 'advanced.disable-hwaccel',
   safeMode: 'advanced.safe-mode',
   networkLog: 'advanced.network-log',
@@ -52,6 +53,18 @@ export const createAdvancedSchema = (
           label: 'Clear',
           description: 'If connection error occurs frequently, delete both of them',
           aliases: ['Delete cookies', 'Delete cache', 'Revoke trusted / ignored certificates'],
+        } satisfies SettingsEntry,
+      ],
+    },
+    {
+      id: 'advanced.export',
+      title: 'Export',
+      entries: [
+        {
+          id: ADVANCED_ENTRY.exportLists,
+          label: 'Export lists as CSV',
+          description: 'export-lists-description',
+          aliases: ['CSV', 'Ship list', 'Equipment list', 'Quest list', 'Item list'],
         } satisfies SettingsEntry,
       ],
     },

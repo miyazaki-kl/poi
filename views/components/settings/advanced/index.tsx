@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Section, SettingsPage } from '../components/section'
 import { SwitchRow } from '../components/setting-row'
 import { settingEntryAnchor } from '../schema-types'
+import { ExportConfig } from './export-config'
 import { McpConfig } from './mcp-config'
 import { ADVANCED_ENTRY } from './schema'
 import { StorageConfig } from './storage-config'
@@ -70,6 +71,7 @@ export const WorkaroundConfig = () => {
 export const AdvancedSettings = () => (
   <SettingsPage>
     <StorageConfig />
+    <ExportConfig />
     <SystemConfig />
     <WorkaroundConfig />
     <McpConfig />

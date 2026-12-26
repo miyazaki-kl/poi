@@ -38,6 +38,7 @@ export type {
   SubgoalRecord,
   QuestRecord,
   ActiveQuest,
+  SeenQuest,
   QuestsState,
 } from './types'
 export { ARMENIA_TIMEZONE, getTanakalendarQuarterMonth } from './time'
@@ -46,6 +47,7 @@ export { loadBundledQuestGoals, mergeQuestGoals, resyncQuestRecords } from './go
 export { saveQuestTracking } from './persistence'
 
 const initState: QuestsState = {
+  questList: {},
   records: {}, // {<questId>: {<subgoalName>: {count:, required:, description: }}}
   activeQuests: {}, // {<questId>: {detail: <quest>, time: <unix ms>}}
   questGoals: {}, // {<questId>: {type:, <subgoalName>: {init:, required:, description: }}}
@@ -121,6 +123,7 @@ const questsSlice = createSlice({
         let records = state.records
         const questGoals = state.questGoals
         const now = Date.now()
+        const questList = (state.questList ??= {})
 
         ;(body.api_list || []).forEach((quest) => {
           if (!quest || typeof quest !== 'object') return
@@ -128,6 +131,8 @@ const questsSlice = createSlice({
           const api_state = Number(q.api_state)
           const api_no = q.api_no
           if (api_no == null) return
+
+          questList[api_no] = { detail: q, time: now }
 
           let record = records[api_no]
           if (!record && questGoals[api_no]) {
@@ -161,6 +166,9 @@ const questsSlice = createSlice({
         if (api_quest_id == null) return
 
         state.activeNum = Math.max(0, state.activeNum - 1)
+
+        const seen = state.questList?.[api_quest_id]
+        if (seen) seen.claimed = true
 
         if (api_quest_id in state.records) {
           const records = { ...state.records }
