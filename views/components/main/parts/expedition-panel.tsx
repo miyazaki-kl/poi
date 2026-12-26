@@ -123,7 +123,14 @@ const basicNotifyConfig = {
   icon: path.join(ROOT, 'assets', 'img', 'operation', 'expedition.png'),
 }
 
-export const ExpeditionPanel = ({ editable }: { editable?: boolean }) => {
+export const ExpeditionPanel = ({
+  editable,
+  alwaysVisible,
+}: {
+  editable?: boolean
+  /** Shown outside the overview tab, so the countdown keeps running on every tab */
+  alwaysVisible?: boolean
+}) => {
   const fleetsExpedition = useSelector((state: RootState) => fleetsExpeditionSelector(state))
   const fleetNames = useSelector((state: RootState) => fleetsNamesSelector(state))
   const $expeditions = useSelector((state: RootState) => state.const.$missions ?? emptyMissions)
@@ -178,7 +185,7 @@ export const ExpeditionPanel = ({ editable }: { editable?: boolean }) => {
                       }
                     : undefined
                 }
-                isActive={isActive}
+                isActive={alwaysVisible ? undefined : isActive}
               />
             </Tooltip>
           </ExpeditionItem>

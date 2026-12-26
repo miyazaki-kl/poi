@@ -4,6 +4,9 @@ import { ResizeSensor } from '@blueprintjs/core'
 import React, { useCallback, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { styled } from 'styled-components'
+import { ExpeditionPanel } from 'views/components/main/parts/expedition-panel'
+import { RepairPanel } from 'views/components/main/parts/repair-panel'
+import { Panel } from 'views/components/main/parts/styled-components'
 import { TaskPanel } from 'views/components/main/parts/task-panel'
 
 import { FleetShipView } from '.'
@@ -25,11 +28,25 @@ const Fleet = styled.div`
   overflow: hidden;
 `
 
-const Quests = styled.div`
+const Side = styled.div`
   display: flex;
   flex: 0 1 340px;
   flex-direction: column;
+  font-size: 12px;
+  gap: 2px;
   min-width: 180px;
+  overflow: auto;
+
+  .countdown-timer-label {
+    flex: none;
+  }
+`
+
+const Quests = styled.div`
+  display: flex;
+  flex: 1 0 90px;
+  flex-direction: column;
+  min-height: 0;
 
   /* the card takes the whole height and scrolls within it */
   > * {
@@ -38,7 +55,22 @@ const Quests = styled.div`
   }
 `
 
-/** The first fleet and the accepted quests, shown in the space under the game view. */
+const Expeditions = styled.div`
+  display: flex;
+  flex: 0 0 88px;
+  flex-direction: column;
+`
+
+const Repairs = styled.div`
+  flex: 0 0 120px;
+
+  /* one dock per row, however wide the card is */
+  ${Panel} {
+    grid-template-columns: 1fr;
+  }
+`
+
+/** The first fleet, accepted quests, expeditions and docks, shown under the game view. */
 export const FleetUnderGame = () => {
   const enableAvatar = useSelector(
     (state: RootState) => state.config?.poi?.appearance?.avatar ?? true,
@@ -55,9 +87,17 @@ export const FleetUnderGame = () => {
           <FleetShipView fleetId={0} enableAvatar={enableAvatar} width={width} wideSupply />
         </Fleet>
       </ResizeSensor>
-      <Quests>
-        <TaskPanel activeOnly />
-      </Quests>
+      <Side>
+        <Quests>
+          <TaskPanel activeOnly />
+        </Quests>
+        <Expeditions>
+          <ExpeditionPanel alwaysVisible />
+        </Expeditions>
+        <Repairs>
+          <RepairPanel alwaysVisible />
+        </Repairs>
+      </Side>
     </Container>
   )
 }

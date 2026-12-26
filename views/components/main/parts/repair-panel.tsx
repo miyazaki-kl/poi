@@ -107,7 +107,14 @@ const repairBasicNotifyConfig = {
   preemptTime: 60,
 }
 
-export const RepairPanel = ({ editable }: { editable?: boolean }) => {
+export const RepairPanel = ({
+  editable,
+  alwaysVisible,
+}: {
+  editable?: boolean
+  /** Shown outside the overview tab, so the countdown keeps running on every tab */
+  alwaysVisible?: boolean
+}) => {
   const { repairs, $ships, inRepairShips, canNotify, enableAvatar } = useSelector(
     (state: RootState) => repairPanelSelector(state),
   )
@@ -144,6 +151,7 @@ export const RepairPanel = ({ editable }: { editable?: boolean }) => {
               canNotify={canNotify}
               enableAvatar={enableAvatar}
               completeTime={completeTime}
+              alwaysVisible={alwaysVisible}
               hpPercentage={hpPercentage}
               basicNotifyConfig={repairBasicNotifyConfig}
             />
@@ -167,6 +175,7 @@ const RepairPanelRow = ({
   completeTime,
   hpPercentage,
   basicNotifyConfig,
+  alwaysVisible,
 }: {
   i: number
   dock: RepairDock
@@ -176,6 +185,7 @@ const RepairPanelRow = ({
   enableAvatar: boolean
   completeTime: number
   hpPercentage?: number
+  alwaysVisible?: boolean
   basicNotifyConfig: {
     type: string
     title: string
@@ -244,7 +254,7 @@ const RepairPanelRow = ({
                   }
                 : undefined
             }
-            isActive={isActive}
+            isActive={alwaysVisible ? undefined : isActive}
           />
         </Tooltip>
       </DockInnerWrapper>

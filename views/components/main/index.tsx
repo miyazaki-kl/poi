@@ -14,6 +14,7 @@ import { config } from 'views/env'
 import { remoteSnapshot } from 'views/env-parts/remote-snapshot'
 import { createLayoutUpdateAction } from 'views/redux/actions/layout'
 
+import { restoreMovedPanels, withoutMovedPanels } from './panels-under-game'
 import { AdmiralPanel } from './parts/admiral-panel'
 import { ConstructionPanel } from './parts/construction-panel'
 import { ExpeditionPanel } from './parts/expedition-panel'
@@ -104,69 +105,36 @@ function isLayoutsEqual(layouts1: Layouts, layouts2: Layouts): boolean {
     .reduce((a, b) => a && b, true)
 }
 
-/**
- * With the fleet under the game the accepted quests are shown beside it, so the overview
- * drops its quest panel and the expeditions move into that place. Only what is drawn
- * changes: the saved layout keeps both.
- */
-const withoutTaskPanel = (layouts: Layouts): Layouts =>
-  Object.fromEntries(
-    Object.entries(layouts).map(([breakpoint, panels]) => {
-      const task = panels?.find((panel) => panel.i === 'task-panel')
-      return [
-        breakpoint,
-        (panels ?? [])
-          .filter((panel) => panel.i !== 'task-panel')
-          .map((panel) =>
-            task && panel.i === 'expedition-panel'
-              ? { ...panel, x: task.x, y: task.y, w: task.w }
-              : panel,
-          ),
-      ]
-    }),
-  )
-
-/** The panels that `withoutTaskPanel` moves or drops, taken back from the saved layout. */
-const restoreMovedPanels = (drawn: Layouts, saved: Layouts): Layouts =>
-  Object.fromEntries(
-    Object.entries(drawn).map(([breakpoint, panels]) => [
-      breakpoint,
-      (saved[breakpoint] ?? []).map((savedPanel) =>
-        savedPanel.i === 'task-panel' || savedPanel.i === 'expedition-panel'
-          ? savedPanel
-          : (panels?.find((panel) => panel.i === savedPanel.i) ?? savedPanel),
-      ),
-    ]),
-  )
-
 const MainView = () => {
   const dispatch = useDispatch()
   const savedLayouts = useSelector((state: RootState) =>
     layoutConfigFix(state.config?.poi?.mainpanel?.layout ?? defaultLayout),
   )
-  // the isolated game window has no room under the game for the quests
-  const questsBesideFleet = useSelector(
+  // the isolated game window has no room under the game for these panels
+  const panelsMoved = useSelector(
     (state: RootState) =>
       !!state.config?.poi?.layout?.fleetbelow && !state.config?.poi?.layout?.isolate,
   )
   const layouts = useMemo(
-    () => (questsBesideFleet ? withoutTaskPanel(savedLayouts) : savedLayouts),
-    [questsBesideFleet, savedLayouts],
+    () => (panelsMoved ? withoutMovedPanels(savedLayouts) : savedLayouts),
+    [panelsMoved, savedLayouts],
   )
   const editable = useSelector((state: RootState) => state.config?.poi?.layout?.editable ?? false)
   const mainpanewidth = useSelector((state: RootState) => state.layout?.mainpane?.width ?? 450)
 
   const onLayoutChange = useCallback(
     (_layout: Layout, drawnLayouts: Layouts) => {
+      // the gaps left behind pull panels up, which is not worth saving unless the user edits
+      if (panelsMoved && !editable) return
       const currentLayouts = config.get('poi.mainpanel.layout')
-      const newLayouts = questsBesideFleet
+      const newLayouts = panelsMoved
         ? restoreMovedPanels(drawnLayouts, currentLayouts)
         : drawnLayouts
       if (!isLayoutsEqual(newLayouts, currentLayouts)) {
         config.set('poi.mainpanel.layout', newLayouts)
       }
     },
-    [questsBesideFleet],
+    [panelsMoved, editable],
   )
 
   const handleResize = useMemo(
@@ -212,16 +180,20 @@ const MainView = () => {
           <div className="resource-panel" key="resource-panel">
             <ResourcePanel editable={editable} />
           </div>
-          <div className="repair-panel panel-col" key="repair-panel">
-            <RepairPanel editable={editable} />
-          </div>
+          {!panelsMoved && (
+            <div className="repair-panel panel-col" key="repair-panel">
+              <RepairPanel editable={editable} />
+            </div>
+          )}
           <div className="construction-panel panel-col" key="construction-panel">
             <ConstructionPanel editable={editable} />
           </div>
-          <div className="expedition-panel" key="expedition-panel">
-            <ExpeditionPanel editable={editable} />
-          </div>
-          {!questsBesideFleet && (
+          {!panelsMoved && (
+            <div className="expedition-panel" key="expedition-panel">
+              <ExpeditionPanel editable={editable} />
+            </div>
+          )}
+          {!panelsMoved && (
             <div className="task-panel" key="task-panel">
               <TaskPanel editable={editable} />
             </div>
