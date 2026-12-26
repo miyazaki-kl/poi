@@ -167,7 +167,7 @@ wait (45 s) stays under the SDK client's 60 s request timeout.
 
 ## Testing with a real client
 
-- Unit tests: `npm test -- lib/__tests__/mcp views/utils/mcp views/services/__tests__/mcp-bridge.spec.ts`.
+- Unit tests: `npm run test:mcp` (`npm test` skips them in this fork).
   `lib/__tests__/mcp-server.spec.ts` drives the real server with the SDK's own
   `Client` and a fake host.
 - Live: launch a throwaway profile so the user's poi is untouched (see the `build-and-run`
