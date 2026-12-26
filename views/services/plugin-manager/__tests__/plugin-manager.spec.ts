@@ -17,9 +17,12 @@ const mockExtraPath = path.join(mockTestRoot, 'plugins-extra')
 const mockPluginNodeModules = path.join(mockPluginPath, 'node_modules')
 const mockPluginStore: { plugins: Plugin[] } = { plugins: [] }
 
+// ROOT points at the test directory, so that the plugins shipped with poi stay out
+fs.copySync(path.join(process.cwd(), 'assets', 'data'), path.join(mockTestRoot, 'assets', 'data'))
+
 vi.doMock('views/env', () => ({
   config: { get: vi.fn((_key: string, fallback?: unknown) => fallback), set: vi.fn() },
-  ROOT: process.cwd(),
+  ROOT: mockTestRoot,
   PLUGIN_PATH: mockPluginPath,
   PLUGIN_EXTRA_PATH: mockExtraPath,
 }))
@@ -175,6 +178,18 @@ afterAll(async () => {
 })
 
 describe('PluginManager isolated lifecycle', () => {
+  it('prefers a plugin shipped with poi over the installed copy', async () => {
+    await createInstalledDirectory('poi-plugin-a')
+    const shipped = path.join(mockTestRoot, 'bundled-plugins', 'poi-plugin-a')
+    await fs.ensureDir(shipped)
+
+    const plugins = await new PluginManager().readPlugins()
+
+    expect(plugins.map((plugin) => plugin.pluginPath.replace(/\\/g, '/'))).toEqual([
+      shipped.replace(/\\/g, '/'),
+    ])
+  })
+
   it('unloads an existing plugin before replacing its directory', async () => {
     const existing = makePlugin('poi-plugin-a')
     mockPluginStore.plugins = [existing]
