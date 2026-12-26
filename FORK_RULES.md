@@ -17,7 +17,6 @@
 ## worktree(`.claude/worktrees/`)で作業するとき
 
 - `node_modules` がないので、型チェックやテストの一部が、変更と関係なく失敗する。実行するときは `cmd /c mklink /J node_modules D:\dev\poi\node_modules` でリンクを張り、終わったら `cmd /c rmdir node_modules` で外す(`rm -rf` はリンク先まで消すおそれがある)。テストがキャッシュだけの `node_modules` を作っていたら、先に消す。
-- GitHubでPRをマージしても、手元の `D:\dev\poi` は更新されない。マージしたら、古いままであることを伝える。
 - マージ済みのブランチには続けてコミットしない。`git fetch` して `origin/master` から新しいブランチを切る。
 - コミット前チェック(`.husky/pre-commit`)は1行目の指定がなく、`Exec format error` で失敗することがある。`--no-verify` で飛ばさず、`sh` 経由で実行させる。
 
