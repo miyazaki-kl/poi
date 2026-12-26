@@ -30,6 +30,7 @@ import { getSpeedLabel, getStatusStyle } from 'views/utils/game-utils'
 import { shipRowDataSelectorFactory } from '../ship-parts/selector-factories'
 import { AACIIndicator } from './aaci-indicator'
 import { AAPBIndicator } from './aapb-indicator'
+import { EquipNames } from './equip-names'
 import { OASWIndicator } from './oasw-indicator'
 import { SHIP_CARD_POPOVER_PROPS, ShipInfoCard } from './ship-info-card'
 import { Slotitems } from './slotitems'
@@ -39,10 +40,12 @@ interface ShipRowProps {
   enableAvatar?: boolean
   compact?: boolean
   showSpAttackLabel?: boolean
+  /** Wide fuel and ammo gauges, and the levels left until the next remodel */
+  wideSupply?: boolean
 }
 
 export const ShipRow = memo(
-  ({ shipId, enableAvatar, compact, showSpAttackLabel }: ShipRowProps) => {
+  ({ shipId, enableAvatar, compact, showSpAttackLabel, wideSupply }: ShipRowProps) => {
     'use memo'
     const { t } = useTranslation(['main', 'resources'])
     const selector = React.useMemo(() => shipRowDataSelectorFactory(shipId), [shipId])
@@ -65,6 +68,7 @@ export const ShipRow = memo(
     const apiStype = $ship?.api_stype ?? 0
     const apiExp = ship?.api_exp ?? []
     const apiName = $ship?.api_name ?? '??'
+    const remodelLevel = $ship?.api_afterlv ?? 0
     const hpPercentage = (apiNowhp / apiMaxhp) * 100
     const fuelPercentage = (apiFuel / apiFuelMax) * 100
     const ammoPercentage = (apiBull / apiBullMax) * 100
@@ -83,6 +87,13 @@ export const ShipRow = memo(
         <AACIIndicator shipId={shipId} />
         <AAPBIndicator shipId={shipId} />
         <OASWIndicator shipId={shipId} />
+        {wideSupply && remodelLevel > 0 && (
+          <ShipLabel className="ship-remodel">
+            {remodelLevel > apiLv
+              ? t('main:RemodelIn', { levels: remodelLevel - apiLv })
+              : t('main:RemodelReady')}
+          </ShipLabel>
+        )}
         {showSpAttackLabel && (
           <ShipLabel className="ship-skill-indicator ship-sp-attack" isTag>
             <Tag minimal intent={Intent.DANGER}>
@@ -101,13 +112,14 @@ export const ShipRow = memo(
         data-ship-id={shipId}
         avatar={enableAvatar}
         shipName={!hideShipName}
+        wideSupply={wideSupply}
       >
         {enableAvatar && (
           <>
             <ShipAvatar
               mstId={shipMstId}
               isDamaged={hpPercentage <= 50}
-              height={58}
+              height={wideSupply ? 70 : 58}
               useDefaultBG={false}
               useFixedWidth={false}
             />
@@ -171,16 +183,20 @@ export const ShipRow = memo(
 
         <ShipFB className="ship-fb" style={labelStatusStyle}>
           <span className="ship-fb-item">
-            <SupplyBar percent={fuelPercentage} />
+            <SupplyBar percent={fuelPercentage} horizontal={wideSupply} />
           </span>
           <span className="ship-fb-item">
-            <SupplyBar percent={ammoPercentage} />
+            <SupplyBar percent={ammoPercentage} horizontal={wideSupply} />
           </span>
         </ShipFB>
 
-        <ShipSlot className="ship-slot" style={labelStatusStyle}>
-          <Slotitems shipId={shipId} />
-        </ShipSlot>
+        {wideSupply && !compact ? (
+          <EquipNames shipId={shipId} />
+        ) : (
+          <ShipSlot className="ship-slot" style={labelStatusStyle}>
+            <Slotitems shipId={shipId} />
+          </ShipSlot>
+        )}
       </ShipItem>
     )
   },

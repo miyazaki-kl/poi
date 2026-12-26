@@ -20,7 +20,9 @@ const readCacheState = `(() => {
 
 it('mounts settings on first visit from the tab key and programmatic entry', async () => {
   await withElectron(async (page) => {
-    await page.getByText('提督 [尚未登录]', { exact: true }).waitFor({ timeout: 30_000 })
+    await page
+      .getByText('提督 [ログインしていません]', { exact: true })
+      .waitFor({ timeout: 30_000 })
 
     const cdp = await page.context().newCDPSession(page)
     const evaluate = async (expression: string): Promise<unknown> => {
@@ -84,31 +86,4 @@ it('mounts settings on first visit from the tab key and programmatic entry', asy
       network: false,
     })
   })
-})
-
-it('loads the welcome settings only when the first-run dialog is shown', async () => {
-  await withElectron(
-    async (page) => {
-      await page.getByText('提督 [尚未登录]', { exact: true }).waitFor({ timeout: 30_000 })
-
-      const cdp = await page.context().newCDPSession(page)
-      const hasNetwork = async (): Promise<boolean> => {
-        const { result } = await cdp.send('Runtime.evaluate', {
-          expression: `Object.keys(require.cache).some((key) =>
-            key.split(String.fromCharCode(92)).join('/').includes('/views/components/settings/network/index.'),
-          )`,
-          returnByValue: true,
-        })
-        return Boolean(result.value)
-      }
-
-      // Ordinary startup has not pulled the welcome settings in.
-      expect(await hasNetwork()).toBe(false)
-
-      // The first-run dialog still appears and then uses them.
-      await page.locator('[role="dialog"]').waitFor({ timeout: 15_000 })
-      await expect.poll(hasNetwork).toBe(true)
-    },
-    { lastVersion: '0.0.0' },
-  )
 })

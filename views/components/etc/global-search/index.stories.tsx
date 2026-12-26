@@ -593,7 +593,7 @@ export const LanguageSwitchWhileOpen = {
     expect(canvas.getByRole('button', { name: before })).toBeVisible()
 
     try {
-      await i18next.changeLanguage(language === 'zh-CN' ? 'en-US' : 'zh-CN')
+      await i18next.changeLanguage(language === 'ja-JP' ? 'en-US' : 'ja-JP')
       expect(caption()).not.toBe(before)
       expect(await canvas.findByRole('button', { name: caption() })).toBeVisible()
       expect(canvas.queryByRole('button', { name: before })).toBeNull()

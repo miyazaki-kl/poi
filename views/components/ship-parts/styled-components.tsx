@@ -113,11 +113,12 @@ export const AirbaseArea = styled.div`
 `
 
 export const ShipItem = styled.div.withConfig({
-  shouldForwardProp: (prop) => !['avatar', 'shipName', 'isLBAC'].includes(prop),
+  shouldForwardProp: (prop) => !['avatar', 'shipName', 'isLBAC', 'wideSupply'].includes(prop),
 })<{
   avatar?: boolean
   shipName?: boolean
   isLBAC?: boolean
+  wideSupply?: boolean
 }>`
   align-items: center;
   display: grid;
@@ -128,14 +129,16 @@ export const ShipItem = styled.div.withConfig({
   padding-top: 7px;
   position: relative;
   white-space: nowrap;
-  ${({ avatar = true, shipName = true, isLBAC = false }) => {
+  ${({ avatar = true, shipName = true, isLBAC = false, wideSupply = false }) => {
     const avatarWidth = avatar ? '70px' : 0
     const nameWidth = shipName ? 'minmax(95px, 150px)' : '32px'
-    const fbWidth = isLBAC ? 0 : '16px'
+    // short horizontal supply gauges and a stopped HP bar leave room for the equipment names
+    const hpWidth = wideSupply ? 'minmax(60px, 140px)' : 'minmax(60px, 4fr)'
+    const fbWidth = isLBAC ? 0 : wideSupply ? '64px' : '16px'
     return css`
       grid-template-columns:
-        ${avatarWidth} ${nameWidth} minmax(60px, 4fr)
-        18px 42px ${fbWidth} 192px;
+        ${avatarWidth} ${nameWidth} ${hpWidth}
+        18px 42px ${fbWidth} 192px ${wideSupply ? 'minmax(0, 1fr)' : ''};
       grid-template-rows: 16px 10px 16px 16px;
       column-gap: 6px;
     `
@@ -144,6 +147,24 @@ export const ShipItem = styled.div.withConfig({
   .bp6-progress-bar {
     height: 7px;
   }
+
+  /* fuel and ammo as two stacked horizontal gauges, ending level with the HP bar */
+  ${({ wideSupply }) =>
+    wideSupply &&
+    css`
+      /* tall enough for five lines of equipment names */
+      grid-template-rows: 16px 10px 16px 28px;
+
+      .ship-fb {
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 6px;
+
+        > * {
+          height: auto;
+        }
+      }
+    `}
 `
 
 export const ShipAvatar = styled(Avatar)`

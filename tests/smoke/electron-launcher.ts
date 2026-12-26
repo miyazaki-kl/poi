@@ -77,7 +77,7 @@ export async function withElectron(
     analytics: false
     exceptionReporting: false
     homepage: "about:blank"
-    language: "zh-CN"
+    language: "ja-JP"
   webview:
     useFixedResolution: false
   update:

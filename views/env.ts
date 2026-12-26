@@ -15,19 +15,8 @@ import fs from 'fs-extra'
 import lodash from 'lodash'
 import { join } from 'path'
 
-import type * as sentryType from '../lib/sentry'
-
 import { setAllowedPath } from '../lib/module-path'
-import { config } from './env-parts/config'
-import {
-  APPDATA_PATH,
-  isMain,
-  LATEST_COMMIT,
-  MODULE_PATH,
-  PLUGIN_EXTRA_PATH,
-  PLUGIN_PATH,
-  ROOT,
-} from './env-parts/const'
+import { isMain, MODULE_PATH, PLUGIN_EXTRA_PATH, PLUGIN_PATH, ROOT } from './env-parts/const'
 import { remoteSnapshot } from './env-parts/remote-snapshot'
 
 // Add ROOT to `require` search path
@@ -80,15 +69,6 @@ Object.remoteClone = remoteSnapshot
 
 // Node modules
 require('./env-parts/config')
-
-if (process.env.NODE_ENV === 'production' && config.get?.('poi.misc.exceptionReporting')) {
-  // Keep the Sentry renderer SDK out of startups where reporting is disabled.
-  const { init }: typeof sentryType = require('../lib/sentry')
-  init({
-    build: LATEST_COMMIT,
-    paths: [ROOT, APPDATA_PATH],
-  })
-}
 
 // Fix Blueprint components mounted in a non-laid-out subtree (also covers plugins)
 require('./polyfills/blueprint-measurement')

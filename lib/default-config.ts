@@ -29,10 +29,6 @@ interface PoiMisc {
   bypassgooglerestriction: boolean
   homepage: string
   networklog: boolean
-  analytics: boolean
-  /** Locally generated GA4 client id. Identifies an install, not a person. */
-  analyticsClientId?: string
-  exceptionReporting: boolean
   async: boolean
   screenshot: Screenshot
   cache: Cache
@@ -131,6 +127,8 @@ interface PoiLayout {
   isolate: boolean
   reverse: boolean
   editable: boolean
+  /** Show the first fleet under the game view (horizontal layout only) */
+  fleetbelow: boolean
   overlaypanel?: { width?: number }
 }
 
@@ -350,8 +348,6 @@ const defaultConfig: Config = {
       bypassgooglerestriction: false,
       homepage: 'https://play.games.dmm.com/game/kancolle',
       networklog: true,
-      analytics: true,
-      exceptionReporting: true,
       async: true,
       screenshot: {
         format: 'png',
@@ -425,6 +421,7 @@ const defaultConfig: Config = {
       isolate: false,
       reverse: false,
       editable: false,
+      fleetbelow: false,
     },
     confirm: {
       quit: false,

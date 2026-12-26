@@ -31,7 +31,7 @@ module.exports = {
   // Region-qualified entries still match Electron's bare paks (`ja-JP` -> `ja.pak`).
   // Saves ~7.5MB per arch, and applies to the locales dir on win/linux too, not just
   // mac's .lproj bundles.
-  electronLanguages: ['en-US', 'zh-CN', 'zh-TW', 'ja-JP', 'ko-KR'],
+  electronLanguages: ['en-US', 'ja-JP'],
   // Dependency build cruft, none of it reachable at runtime: source maps are ~27% of
   // app.asar on their own. poi's own code ships compiled .js and has no maps, so these
   // only ever match inside node_modules. Sentry symbols are uploaded separately by

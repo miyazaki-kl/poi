@@ -91,6 +91,7 @@
   "RemodelLv": "Remodel: Lv. {{remodelLevel}}",
   "RemodelReady": "Remodel: Ready",
   "TotalExp": "Total: {{exp}}",
+  "RemodelIn": "{{levels}} Lv to remodel",
   "NextExp": "Next: {{nextExp}}",
   "To be refreshed": "To be refreshed",
   "Browse your quest list to let poi know your active quests": "Browse your quest list to let poi know your active quests",

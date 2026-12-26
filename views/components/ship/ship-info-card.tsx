@@ -207,7 +207,7 @@ export const ShipInfoCard = memo(({ shipId, showEquipment }: ShipInfoCardProps) 
             <span>{resolveTime(repairTime / 1000)}</span>
           </>
         )}
-        <span className="muted">{t('main:Morale')}</span>
+        <span className="muted">cond</span>
         <span>{ship.api_cond ?? 49}</span>
         <MaterialIcon materialId={1} className="material-icon" />
         <span>

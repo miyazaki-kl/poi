@@ -15,8 +15,6 @@ export const ADVANCED_ENTRY = {
   dmmCookie: 'advanced.dmm-cookie',
   bypassGoogle: 'advanced.bypass-google',
   disableNetworkAlert: 'advanced.disable-network-alert',
-  analytics: 'advanced.analytics',
-  exceptionReporting: 'advanced.exception-reporting',
   mcpEnabled: 'advanced.mcp-enabled',
   mcpPort: 'advanced.mcp-port',
   mcpToken: 'advanced.mcp-token',
@@ -101,20 +99,6 @@ export const createAdvancedSchema = (
         {
           id: ADVANCED_ENTRY.disableNetworkAlert,
           label: 'Prevent DMM Network Change Popup',
-        } satisfies SettingsEntry,
-      ],
-    },
-    {
-      id: 'advanced.privacy',
-      title: 'Privacy',
-      entries: [
-        {
-          id: ADVANCED_ENTRY.analytics,
-          label: 'Send data to Google Analytics',
-        } satisfies SettingsEntry,
-        {
-          id: ADVANCED_ENTRY.exceptionReporting,
-          label: 'Send program exceptions to poi team',
         } satisfies SettingsEntry,
       ],
     },

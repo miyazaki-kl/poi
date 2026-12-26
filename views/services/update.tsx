@@ -24,7 +24,7 @@ const defaultFetchOption = {
   headers: fetchHeaders,
 }
 
-const LANG = ['zh-CN', 'zh-TW', 'ja-JP', 'en-US']
+const LANG = ['ja-JP', 'en-US']
 
 const doUpdate = async () => {
   if (process.platform == 'win32') {

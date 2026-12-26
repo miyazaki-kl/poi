@@ -256,7 +256,7 @@ export const HealthySparkled = {
     expect(text).toContain(i18next.t('main:Lv', { level: 99 }))
     expect(text).toContain(i18next.t('main:TotalExp', { exp: 822489 }))
     expect(text).toContain(i18next.t('main:NextExp', { nextExp: 29011 }))
-    expect(text).toContain(i18next.t('main:Morale'))
+    expect(text).toContain('cond')
     expect(text).toContain('20 / 20')
     expect(text).toContain(i18next.t('main:AACIType', { count: 1 }))
     expect(text).toContain(i18next.t('main:OASW Eligible', { asw: 105 }))
@@ -511,13 +511,13 @@ export const LanguageSwitchWithTooltipOpen = {
     const label = () => i18next.t('data:Firepower')
 
     try {
-      // Chinese and Japanese share this label, so always start from English.
+      // Japanese labels differ from English, so always start from English.
       await i18next.changeLanguage('en-US')
       const before = label()
       const slot = row.querySelector('.ship-slot .slotitem-container')
       const tooltip = await hoverTooltip(slot, before)
 
-      await i18next.changeLanguage('zh-CN')
+      await i18next.changeLanguage('ja-JP')
       expect(label()).not.toBe(before)
       await waitFor(() => expect(tooltip.textContent).toContain(label()))
       expect(tooltip.textContent).not.toContain(before)

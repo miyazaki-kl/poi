@@ -4,7 +4,9 @@ import { withElectron } from './electron-launcher'
 
 it('boots poi and opens a plugin backed by the host Redux store', async () => {
   await withElectron(async (page, app) => {
-    await page.getByText('提督 [尚未登录]', { exact: true }).waitFor({ timeout: 30_000 })
+    await page
+      .getByText('提督 [ログインしていません]', { exact: true })
+      .waitFor({ timeout: 30_000 })
 
     // poi disables window.eval(), which Playwright's locator.evaluate() uses.
     const cdp = await page.context().newCDPSession(page)

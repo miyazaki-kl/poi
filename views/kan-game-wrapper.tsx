@@ -33,6 +33,7 @@ import { PoiAlert } from './components/info/alert'
 import { PoiControl } from './components/info/control'
 import { PoiMapReminder } from './components/info/map-reminder'
 import { PoiToast } from './components/info/toast'
+import { FleetUnderGame } from './components/ship/fleet-under-game'
 import { ipc } from './env'
 
 const config: ConfigInstance = remote.require('./lib/config')
@@ -73,6 +74,15 @@ const KanGame = styled(CustomTag)`
   .bp6-toast-container {
     overflow: hidden !important;
   }
+
+  /* Pin the game to the top and leave the rest of the column to the fleet panel */
+  &.fleet-below {
+    align-self: stretch;
+
+    .webview-wrapper {
+      flex: 0 0 auto;
+    }
+  }
 `
 
 const KanGameWebview = styled(ElectronWebView)`
@@ -110,6 +120,7 @@ interface KanGameWrapperStateProps {
   editable: boolean
   windowSize: { width: number; height: number }
   overlayPanel: boolean
+  fleetBelow: boolean
   bypassGoogleRestriction: boolean
   homepage: string
 }
@@ -332,6 +343,7 @@ class KanGameWrapperInner extends Component<KanGameWrapperProps, KanGameWrapperS
       editable,
       windowSize,
       overlayPanel,
+      fleetBelow,
       windowMode,
       bypassGoogleRestriction,
     } = this.props
@@ -469,6 +481,7 @@ class KanGameWrapperInner extends Component<KanGameWrapperProps, KanGameWrapperS
                 px: poiControlHeight,
                 percent: verticalRatio,
               }
+      const showFleetBelow = fleetBelow && isHorizontal && !overlayPanel
       const disableWidth = !editable || useFixedResolution || overlayPanel || !isHorizontal
       const disableHeight = !editable || useFixedResolution || overlayPanel || isHorizontal
 
@@ -494,7 +507,7 @@ class KanGameWrapperInner extends Component<KanGameWrapperProps, KanGameWrapperS
           onResized={this.setRatio}
           ref={this.setResizableAreaRef}
         >
-          <KanGame tag="kan-game">
+          <KanGame tag="kan-game" className={classnames({ 'fleet-below': showFleetBelow })}>
             <div
               id="webview-wrapper"
               className="webview-wrapper"
@@ -510,6 +523,7 @@ class KanGameWrapperInner extends Component<KanGameWrapperProps, KanGameWrapperS
               <PoiAlert />
               <PoiMapReminder />
             </PoiInfo>
+            {showFleetBelow && <FleetUnderGame />}
           </KanGame>
         </ResizableArea>
       )
@@ -529,6 +543,7 @@ export const KanGameWrapper = connect((state: RootState) => ({
   editable: get(state, 'config.poi.layout.editable', false),
   windowSize: get(state, 'layout.window', { width: window.innerWidth, height: window.innerHeight }),
   overlayPanel: get(state, 'config.poi.layout.overlay', false),
+  fleetBelow: get(state, 'config.poi.layout.fleetbelow', false),
   bypassGoogleRestriction: get(state, 'config.poi.misc.bypassgooglerestriction', false),
   homepage: get(state, 'config.poi.misc.homepage', 'https://play.games.dmm.com/game/kancolle'),
 }))(KanGameWrapperInner)

@@ -33,6 +33,11 @@ const SVG = {
       <path fill="currentColor" d="M2 13V5H1v9h13v-1h-3z" />
     </svg>
   ),
+  horizontalFleet: (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+      <path d="M1 2v12h14V2zm9 7H2V3h8zm0 4H2v-3h8z" fill="currentColor" />
+    </svg>
+  ),
   panel: (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
       <path fill="none" stroke="currentColor" d="M.5 1.5h15v13H.5zM9.5 2v12V2z" />
@@ -76,6 +81,7 @@ export const LayoutConfig = () => {
   const reversed = useConfig('poi.layout.reverse', false)
   const isolateGameWindow = useConfig('poi.layout.isolate', false)
   const overlayPanel = useConfig('poi.layout.overlay', false)
+  const fleetBelow = useConfig('poi.layout.fleetbelow', false)
 
   const createConfirmModal = (callback: () => void) => {
     const title = t('Apply changes')
@@ -85,18 +91,19 @@ export const LayoutConfig = () => {
     ])
   }
 
-  const setLayout = (newLayout: string, rev: boolean) => {
+  const setLayout = (newLayout: string, rev: boolean, withFleet = false) => {
     if (isolateGameWindow) setIsolateGameWindow(false)
     if (overlayPanel) setOverlayPanel(false)
     config.set('poi.layout.mode', newLayout)
     config.set('poi.layout.reverse', rev)
+    config.set('poi.layout.fleetbelow', withFleet)
   }
 
-  const handleSetLayout = (newLayout: string, rev: boolean) => {
+  const handleSetLayout = (newLayout: string, rev: boolean, withFleet = false) => {
     if (isolateGameWindow) {
-      createConfirmModal(() => setLayout(newLayout, rev))
+      createConfirmModal(() => setLayout(newLayout, rev, withFleet))
     } else {
-      setLayout(newLayout, rev)
+      setLayout(newLayout, rev, withFleet)
     }
   }
 
@@ -141,6 +148,7 @@ export const LayoutConfig = () => {
 
   const docked = !overlayPanel && !isolateGameWindow
   const position = (mode: string, rev: boolean) => docked && layout === mode && reversed === rev
+  const showsFleet = fleetBelow && layout === 'horizontal'
 
   return (
     <Section title={t('Layout')}>
@@ -155,8 +163,15 @@ export const LayoutConfig = () => {
               key: 'left',
               label: t(GAME_POSITION_OPTIONS.left),
               icon: <Icon>{SVG.horizontal}</Icon>,
-              active: position('horizontal', false),
+              active: position('horizontal', false) && !showsFleet,
               onClick: () => handleSetLayout('horizontal', false),
+            },
+            {
+              key: 'leftWithFleet',
+              label: t(GAME_POSITION_OPTIONS.leftWithFleet),
+              icon: <Icon>{SVG.horizontalFleet}</Icon>,
+              active: position('horizontal', false) && showsFleet,
+              onClick: () => handleSetLayout('horizontal', false, true),
             },
             {
               key: 'top',
@@ -176,7 +191,7 @@ export const LayoutConfig = () => {
               key: 'right',
               label: t(GAME_POSITION_OPTIONS.right),
               icon: <Icon $invertX>{SVG.horizontal}</Icon>,
-              active: position('horizontal', true),
+              active: position('horizontal', true) && !showsFleet,
               onClick: () => handleSetLayout('horizontal', true),
             },
           ]}
