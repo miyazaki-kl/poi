@@ -12,10 +12,8 @@ import { copyText } from 'views/services/clipboard'
 import { isInGame } from 'views/utils/game-utils'
 
 const gameAPIBroadcaster: GameAPIBroadcaster = remote.require('./lib/game-api-broadcaster')
-import './services/google-analytics'
 import './services/update'
 import './services/layout'
-import './services/welcome'
 import './services/arm64-translation-warning'
 import './services/modernization-delta'
 import './services/marriage-delta'

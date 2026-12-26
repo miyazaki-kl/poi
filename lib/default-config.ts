@@ -29,10 +29,6 @@ interface PoiMisc {
   bypassgooglerestriction: boolean
   homepage: string
   networklog: boolean
-  analytics: boolean
-  /** Locally generated GA4 client id. Identifies an install, not a person. */
-  analyticsClientId?: string
-  exceptionReporting: boolean
   async: boolean
   screenshot: Screenshot
   cache: Cache
@@ -352,8 +348,6 @@ const defaultConfig: Config = {
       bypassgooglerestriction: false,
       homepage: 'https://play.games.dmm.com/game/kancolle',
       networklog: true,
-      analytics: true,
-      exceptionReporting: true,
       async: true,
       screenshot: {
         format: 'png',

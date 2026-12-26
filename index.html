@@ -18,7 +18,6 @@
       This exists because:
       - Chromium's default console forwarding truncates uncaught errors
         to message + source line with no stack
-      -  and lib/sentry's init() runs too late in views/env to catch a crash in its own import chain.
 
       console.error here flows into stderr to help with troubleshooting.
 

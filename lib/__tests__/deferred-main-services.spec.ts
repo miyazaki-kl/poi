@@ -12,7 +12,6 @@ describe('deferred main services', () => {
         registerShortcuts: () => order.push('shortcuts'),
         createPlatformShortcuts: () => order.push('platform shortcuts'),
         initializeTouchbar: () => order.push('touchbar'),
-        initializeAnalytics: () => order.push('analytics'),
         initializeMcpServer: () => order.push('mcp'),
       },
       (callback) => {
@@ -25,7 +24,7 @@ describe('deferred main services', () => {
 
     scheduled?.()
 
-    expect(order).toEqual(['shortcuts', 'platform shortcuts', 'touchbar', 'analytics', 'mcp'])
+    expect(order).toEqual(['shortcuts', 'platform shortcuts', 'touchbar', 'mcp'])
   })
 
   it('keeps later services running when an optional service fails', () => {
@@ -40,7 +39,6 @@ describe('deferred main services', () => {
             throw new Error('shortcuts failed')
           },
           createPlatformShortcuts: () => order.push('platform shortcuts'),
-          initializeAnalytics: () => order.push('analytics'),
         },
         (callback) => {
           scheduled = callback
@@ -49,7 +47,7 @@ describe('deferred main services', () => {
 
       scheduled?.()
 
-      expect(order).toEqual(['platform shortcuts', 'analytics'])
+      expect(order).toEqual(['platform shortcuts'])
       expect(consoleError).toHaveBeenCalled()
     } finally {
       consoleError.mockRestore()

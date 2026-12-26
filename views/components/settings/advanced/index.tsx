@@ -71,33 +71,12 @@ export const WorkaroundConfig = () => {
   )
 }
 
-export const PrivacyConfig = () => {
-  const { t } = useTranslation('setting')
-  return (
-    <Section title={t('Privacy')}>
-      <SwitchRow
-        id={settingEntryAnchor(ADVANCED_ENTRY.analytics)}
-        label={t('Send data to Google Analytics')}
-        configName="poi.misc.analytics"
-        defaultValue
-      />
-      <SwitchRow
-        id={settingEntryAnchor(ADVANCED_ENTRY.exceptionReporting)}
-        label={t('Send program exceptions to poi team')}
-        configName="poi.misc.exceptionReporting"
-        defaultValue
-      />
-    </Section>
-  )
-}
-
 /** The Advanced tab: storage, system, workarounds, privacy and the MCP server. */
 export const AdvancedSettings = () => (
   <SettingsPage>
     <StorageConfig />
     <SystemConfig />
     <WorkaroundConfig />
-    <PrivacyConfig />
     <McpConfig />
   </SettingsPage>
 )

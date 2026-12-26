@@ -175,14 +175,12 @@ const utils = {
   warn: (value: unknown) => console.warn(value),
 }
 
-const analytics = new BrowserEmitter()
 const windowBounds = {
   getWindowBounds: () => currentWindow.getBounds(),
   saveWindowBounds: () => undefined,
 }
 
 const REMOTE_MODULE_REGISTRY: Record<string, unknown> = {
-  './lib/analytics': analytics,
   './lib/config': config,
   './lib/constant': { thanksTo: [] },
   './lib/game-api-broadcaster': gameAPIBroadcaster,

@@ -78,10 +78,8 @@ const loadServices = async () => {
   vi.doMock('views/services/plugin-manager', () => ({ default: {} }))
 
   for (const service of [
-    'google-analytics',
     'update',
     'layout',
-    'welcome',
     'arm64-translation-warning',
     'modernization-delta',
     'marriage-delta',
@@ -142,10 +140,8 @@ describe('renderer services lifecycle', () => {
       'views/services/utils',
       'views/utils/game-utils',
       'views/services/plugin-manager',
-      'views/services/google-analytics',
       'views/services/update',
       'views/services/layout',
-      'views/services/welcome',
       'views/services/arm64-translation-warning',
       'views/services/modernization-delta',
       'views/services/marriage-delta',

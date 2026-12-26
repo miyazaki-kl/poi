@@ -4,7 +4,6 @@ export interface DeferredMainServices {
   registerShortcuts: () => void
   createPlatformShortcuts?: () => void
   initializeTouchbar?: () => void
-  initializeAnalytics?: () => void
   initializeMcpServer?: () => void
 }
 
@@ -28,7 +27,6 @@ export const runDeferredMainServices = (services: DeferredMainServices) => {
   runMainService('shortcuts', services.registerShortcuts)
   runMainService('platform shortcuts', services.createPlatformShortcuts)
   runMainService('touchbar', services.initializeTouchbar)
-  runMainService('analytics', services.initializeAnalytics)
   runMainService('MCP server', services.initializeMcpServer)
 }
 

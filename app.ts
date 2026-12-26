@@ -6,11 +6,9 @@ import { app, BrowserWindow, ipcMain, nativeImage, shell } from 'electron'
 import fs from 'fs-extra'
 import path from 'path'
 
-import type * as analyticsType from './lib/analytics'
 import type configType from './lib/config'
 import type * as kcsResourceType from './lib/kcs-resource'
 import type * as mcpServiceType from './lib/mcp-service'
-import type * as sentryType from './lib/sentry'
 import type shortcutType from './lib/shortcut'
 import type * as touchbarType from './lib/touchbar'
 import type * as trayType from './lib/tray'
@@ -164,23 +162,6 @@ function initializePrimaryInstance() {
   } else {
     global.SERVER_HOSTNAME = 'api.poi.moe'
     process.env.NODE_ENV = 'production'
-    if (config.get('poi.misc.exceptionReporting')) {
-      const { init }: typeof sentryType = require('./lib/sentry')
-      init({
-        build: global.LATEST_COMMIT,
-        paths: [ROOT, APPDATA_PATH],
-      })
-    }
-  }
-
-  const initAnalytics = () => {
-    if (dbg.isEnabled()) {
-      return
-    }
-    // Not gated on poi.misc.analytics here: lib/analytics checks the config on every
-    // send, so toggling the setting off takes effect without a restart.
-    const analytics: typeof analyticsType = require('./lib/analytics')
-    analytics.init()
   }
 
   let mainWindow: BrowserWindow | null = null
@@ -394,7 +375,6 @@ function initializePrimaryInstance() {
               }
             }
           : undefined,
-      initializeAnalytics: initAnalytics,
       initializeMcpServer: () => {
         const { runMcpService }: typeof mcpServiceType = require('./lib/mcp-service')
         runMcpService(config, app.getVersion())
