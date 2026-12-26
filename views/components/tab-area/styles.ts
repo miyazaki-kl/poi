@@ -19,9 +19,24 @@ export const PoiAppTabpane = styled.div`
   padding: 1px ${PANE_INSET}px;
 `
 
-export const ShipViewTabpanel = styled(PoiAppTabpane)`
+/** Overview on top, fleet below; each scrolls on its own. */
+export const MainViewTabpane = styled(PoiAppTabpane)`
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+`
+
+/* takes its content's height, and gives way once the fleet is down to its minimum */
+export const OverviewSection = styled.div`
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+`
+
+export const FleetSection = styled.div`
+  flex: 1 0 320px;
+  min-height: 0;
   font-size: 15px;
-  margin-top: -2px;
 `
 
 export const PluginAppTabpane = styled(PoiAppTabpane)`

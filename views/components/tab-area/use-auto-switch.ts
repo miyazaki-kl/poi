@@ -35,7 +35,7 @@ export const useAutoSwitch = ({ plugins, selectTab }: UseAutoSwitchOptions) => {
           toSwitch = 'main-view'
         }
         if (['/kcsapi/api_get_member/preset_deck'].includes(detail.path)) {
-          toSwitch = 'ship-view'
+          toSwitch = 'main-view'
         }
       }
 

@@ -37,7 +37,7 @@ const defaultLayout = config.getDefault('poi.mainpanel.layout')
 const getPanelDimension = (width: number): number => {
   if (width > 700) return 4
   if (width > 525) return 3
-  if (width > 350) return 2
+  if (width > 240) return 2
   return 1
 }
 

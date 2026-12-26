@@ -26,8 +26,7 @@ const editablePortState = createPresetPortState({
   config: { poi: { layout: { editable: true } } },
 })
 
-// The six core Main panels. The compact fleet panel is assert-mounted too, but
-// it is a seventh grid item rather than one of the six core cards.
+// The six Main panels
 const CORE_PANEL_SELECTORS = [
   '.teitoku-panel',
   '.resource-panel',
@@ -51,7 +50,7 @@ type Story = StoryObj<typeof meta>
 
 const expectPanelsMounted = async (canvasElement: HTMLElement) => {
   await waitFor(() => {
-    expect(canvasElement.querySelectorAll('.react-grid-item')).toHaveLength(7)
+    expect(canvasElement.querySelectorAll('.react-grid-item')).toHaveLength(6)
   })
 
   for (const selector of CORE_PANEL_SELECTORS) {
@@ -60,10 +59,6 @@ const expectPanelsMounted = async (canvasElement: HTMLElement) => {
     if (!(panel instanceof HTMLElement)) continue
     expect(panel.querySelector('.bp6-card')).toBeInstanceOf(HTMLElement)
   }
-
-  const miniship = canvasElement.querySelector('.miniship')
-  expect(miniship).toBeInstanceOf(HTMLElement)
-  expect(miniship?.querySelector('.bp6-card')).toBeInstanceOf(HTMLElement)
 }
 
 const createMainViewStory = (
@@ -110,12 +105,6 @@ export const DefaultLayout = createMainViewStory(
     expect(typeof nickname).toBe('string')
     expect(await canvas.findByText(String(nickname))).toBeVisible()
     expect(canvasElement.querySelectorAll('.material-container')).toHaveLength(8)
-    expect(canvasElement.querySelectorAll('.ship-deck')).toHaveLength(5)
-    const miniship = canvasElement.querySelector('.miniship')
-    expect(miniship).toBeInstanceOf(HTMLElement)
-    if (miniship instanceof HTMLElement) {
-      expect(within(miniship).getByText(i18next.t('resources:秋月改'))).toBeVisible()
-    }
     expect((await canvas.findAllByText(i18next.t('resources:赤城改二'))).length).toBeGreaterThan(0)
     expect(canvasElement.querySelectorAll('.kdock-item-wrapper')).toHaveLength(4)
     expect(canvasElement.querySelectorAll('.expedition-item')).toHaveLength(3)
@@ -133,15 +122,15 @@ export const EditableGridMode = createMainViewStory(
     await expectPanelsMounted(canvasElement)
 
     const cards = canvasElement.querySelectorAll('.bp6-card')
-    expect(cards).toHaveLength(7)
-    expect(canvasElement.querySelectorAll('.bp6-card.bp6-interactive')).toHaveLength(7)
-    expect(canvasElement.querySelectorAll('.bp6-card.bp6-elevation-2')).toHaveLength(7)
+    expect(cards).toHaveLength(6)
+    expect(canvasElement.querySelectorAll('.bp6-card.bp6-interactive')).toHaveLength(6)
+    expect(canvasElement.querySelectorAll('.bp6-card.bp6-elevation-2')).toHaveLength(6)
 
     // Editable mode enables react-grid-layout resizing for every grid item.
     await waitFor(() => {
       expect(
         canvasElement.querySelectorAll('.react-resizable-handle').length,
-      ).toBeGreaterThanOrEqual(7)
+      ).toBeGreaterThanOrEqual(6)
     })
   },
 )
@@ -167,7 +156,6 @@ export const NotLoggedInLayout = createMainViewStory(
       expect(amount.textContent?.trim()).toBe('??')
     }
 
-    expect(canvasElement.querySelectorAll('.ship-deck')).toHaveLength(5)
     expect(canvasElement.querySelectorAll('.ndock-item')).toHaveLength(4)
     expect(canvasElement.querySelectorAll('.kdock-item-wrapper')).toHaveLength(4)
     expect(canvasElement.querySelectorAll('.expedition-item')).toHaveLength(3)

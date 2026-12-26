@@ -98,9 +98,9 @@ export const DoubleTabbedDefault = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
 
-    // Left side: the three main tabs. Right side: the active plugin.
+    // Left side: the two main tabs, the fleet sharing the overview's. Right side: the active plugin.
     expect(canvas.getByRole('tab', { name: i18next.t('main:Overview') })).toBeVisible()
-    expect(canvas.getByRole('tab', { name: i18next.t('main:Fleet') })).toBeVisible()
+    expect(canvas.queryByRole('tab', { name: i18next.t('main:Fleet') })).toBeNull()
     expect(canvas.getByRole('tab', { name: i18next.t('setting:Settings') })).toBeVisible()
     const pluginButton = canvas.getByRole('button', { name: 'Dashboard' })
     expect(pluginButton).toBeVisible()
@@ -108,11 +108,8 @@ export const DoubleTabbedDefault = {
     expect(getPositionerVisibility(getPane(canvasElement, '.main-view'))).toBe('visible')
 
     // Switching the left tab keeps the right plugin pane mounted and visible.
-    await userEvent.click(canvas.getByRole('tab', { name: i18next.t('main:Fleet') }))
-    await waitFor(() => expect(getStore('ui.activeMainTab')).toBe('ship-view'))
-    await waitFor(() =>
-      expect(getPositionerVisibility(getPane(canvasElement, '.ship-view'))).toBe('visible'),
-    )
+    await userEvent.click(canvas.getByRole('tab', { name: i18next.t('setting:Settings') }))
+    await waitFor(() => expect(getStore('ui.activeMainTab')).toBe('settings'))
     await waitFor(() =>
       expect(getPositionerVisibility(getPane(canvasElement, '.main-view'))).toBe('hidden'),
     )
@@ -135,7 +132,7 @@ export const DoubleTabbedDefault = {
     await userEvent.click(within(pluginMenu).getByRole('menuitem', { name: 'Quest Tracker' }))
     await waitFor(() => expect(getStore('ui.activePluginName')).toBe(questsPlugin.id))
     await waitFor(() => expect(canvas.getByText('Quest tracker content')).toBeVisible())
-    expect(getStore('ui.activeMainTab')).toBe('ship-view')
+    expect(getStore('ui.activeMainTab')).toBe('settings')
     // The outgoing plugin pane keeps its slide-out animation, then stays
     // mounted but content-visibility hidden.
     await waitFor(() =>
@@ -143,8 +140,8 @@ export const DoubleTabbedDefault = {
     )
     expect(getPositionerVisibility(getPane(canvasElement, '#quests'))).toBe('visible')
 
-    await userEvent.click(canvas.getByRole('tab', { name: i18next.t('setting:Settings') }))
-    await waitFor(() => expect(getStore('ui.activeMainTab')).toBe('settings'))
+    await userEvent.click(canvas.getByRole('tab', { name: i18next.t('main:Overview') }))
+    await waitFor(() => expect(getStore('ui.activeMainTab')).toBe('main-view'))
     expect(canvas.getByText('Quest tracker content')).toBeVisible()
   },
   render: () => (
@@ -167,11 +164,8 @@ export const LockedTabMode = {
     await waitFor(() => expect(getStore('config.poi.transition.enable')).toBe(false))
 
     // Tab switching still works while the layout is locked.
-    await userEvent.click(canvas.getByRole('tab', { name: i18next.t('main:Fleet') }))
-    await waitFor(() => expect(getStore('ui.activeMainTab')).toBe('ship-view'))
-    await waitFor(() =>
-      expect(getPositionerVisibility(getPane(canvasElement, '.ship-view'))).toBe('visible'),
-    )
+    await userEvent.click(canvas.getByRole('tab', { name: i18next.t('setting:Settings') }))
+    await waitFor(() => expect(getStore('ui.activeMainTab')).toBe('settings'))
     await waitFor(() =>
       expect(getPositionerVisibility(getPane(canvasElement, '.main-view'))).toBe('hidden'),
     )

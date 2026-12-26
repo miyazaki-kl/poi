@@ -68,7 +68,7 @@ describe('MCP renderer commands', () => {
     )
     expect(reply).toEqual({ id: 1, ok: true, result: { ok: true } })
     expect(mocks.dispatch).toHaveBeenCalledWith(
-      createTabSwitchAction({ tabInfo: { activeMainTab: 'ship-view', activeFleetId: 1 } }),
+      createTabSwitchAction({ tabInfo: { activeMainTab: 'main-view', activeFleetId: 1 } }),
     )
 
     const outOfRange = await handleMcpCommand(

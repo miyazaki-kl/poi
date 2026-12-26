@@ -39,7 +39,7 @@ const navigate = (args: Partial<McpNavigateArgs>, host: McpCommandHost) => {
       }
       host.dispatch(
         createTabSwitchAction({
-          tabInfo: { activeMainTab: 'ship-view', activeFleetId: fleet - 1 },
+          tabInfo: { activeMainTab: 'main-view', activeFleetId: fleet - 1 },
         }),
       )
       return OK

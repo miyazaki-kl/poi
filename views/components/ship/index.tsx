@@ -102,11 +102,13 @@ export const FleetShipView = ({
   enableAvatar,
   width,
   wideSupply,
+  iconSlots,
 }: {
   fleetId: number
   enableAvatar: boolean
   width: number
   wideSupply?: boolean
+  iconSlots?: boolean
 }) => {
   const selector = React.useMemo(() => fleetShipViewDataSelectorFactory(fleetId), [fleetId])
   const { shipsId, isSpAttack } = useSelector((state: RootState) => selector(state))
@@ -123,6 +125,7 @@ export const FleetShipView = ({
             compact={width < 540}
             showSpAttackLabel={i === 0 && isSpAttack}
             wideSupply={wideSupply}
+            iconSlots={iconSlots}
           />
         ))}
       </ShipDetails>
@@ -161,7 +164,13 @@ const ShipView: FC = () => {
     (state: RootState) => state.config?.poi?.transition?.enable ?? true,
   )
   const fleetCount = useSelector((state: RootState) => state.info?.fleets?.length ?? 4)
-  const activeFleetId = useSelector((state: RootState) => state.ui?.activeFleetId ?? 0)
+  const selectedFleetId = useSelector((state: RootState) => state.ui?.activeFleetId ?? 0)
+  // the first fleet is already on screen under the game, so it is left out here
+  const fleetBelow = useSelector(
+    (state: RootState) => state.config?.poi?.layout?.fleetbelow ?? false,
+  )
+  const hideFirstFleet = fleetBelow && fleetCount > 1
+  const activeFleetId = hideFirstFleet && selectedFleetId === 0 ? 1 : selectedFleetId
   const airBaseCnt = useSelector((state: RootState) => state.info?.airbase?.length ?? 0)
   const enableAvatar = useSelector(
     (state: RootState) => state.config?.poi?.appearance?.avatar ?? true,
@@ -223,15 +232,17 @@ const ShipView: FC = () => {
     <ShipWrapper className="ship-wrapper">
       <ShipCard onDoubleClick={changeMainView} className="ship-card">
         <FleetSwitchBar className="div-row fleet-name-button-container fleet-name-button">
-          {times(4).map((i) => (
-            <ShipViewSwitchButton
-              key={i}
-              fleetId={i}
-              disabled={i + 1 > fleetCount}
-              onClick={() => handleClick(i)}
-              activeFleetId={activeFleetId}
-            />
-          ))}
+          {times(4)
+            .filter((i) => i > 0 || !hideFirstFleet)
+            .map((i) => (
+              <ShipViewSwitchButton
+                key={i}
+                fleetId={i}
+                disabled={i + 1 > fleetCount}
+                onClick={() => handleClick(i)}
+                activeFleetId={activeFleetId}
+              />
+            ))}
           <LandbaseButton
             key={4}
             fleetId={4}
@@ -254,7 +265,14 @@ const ShipView: FC = () => {
                   left={activeFleetId > i}
                   right={activeFleetId < i}
                 >
-                  <FleetShipView fleetId={i} enableAvatar={enableAvatar} width={width} />
+                  <FleetShipView
+                    fleetId={i}
+                    enableAvatar={enableAvatar}
+                    width={width}
+                    // the wide gauges need this much to keep the equipment icons in view
+                    wideSupply={width >= 600}
+                    iconSlots
+                  />
                 </ShipDeck>
               ))}
               <ShipDeck

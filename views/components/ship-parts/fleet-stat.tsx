@@ -53,8 +53,7 @@ import {
   miscSelector,
 } from 'views/utils/selectors'
 
-const isActive = () =>
-  ['ship-view', 'main-view'].includes(String(getStore('ui.activeMainTab') ?? ''))
+const isActive = () => getStore('ui.activeMainTab') === 'main-view'
 
 const FleetStats = styled.div`
   white-space: nowrap;

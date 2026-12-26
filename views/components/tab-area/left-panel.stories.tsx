@@ -82,7 +82,7 @@ const LeftPanelHarness = ({ doubleTabbed = false }: HarnessProps) => {
 
   const onSelectTab = (key: string) => {
     if (!key) return
-    const isPlugin = !['main-view', 'ship-view', 'settings'].includes(key)
+    const isPlugin = !['main-view', 'settings'].includes(key)
     dispatch(
       createTabSwitchAction({
         tabInfo: isPlugin ? { activeMainTab: key, activePluginName: key } : { activeMainTab: key },
@@ -165,14 +165,9 @@ export const SingleTabbedMode = {
 
     expect(getPositionerVisibility(getPane(canvasElement, '.main-view'))).toBe('visible')
 
-    await userEvent.click(canvas.getByRole('tab', { name: i18next.t('main:Fleet') }))
-    await waitFor(() => expect(getStore('ui.activeMainTab')).toBe('ship-view'))
-    await waitFor(() =>
-      expect(getPositionerVisibility(getPane(canvasElement, '.ship-view'))).toBe('visible'),
-    )
-    await waitFor(() =>
-      expect(getPositionerVisibility(getPane(canvasElement, '.main-view'))).toBe('hidden'),
-    )
+    // the fleet shares the overview's pane instead of having a tab
+    expect(canvas.queryByRole('tab', { name: i18next.t('main:Fleet') })).toBeNull()
+    expect(getPane(canvasElement, '.ship-view').closest('.main-view')).not.toBeNull()
 
     // The plugin tab keeps the active plugin's name and pane mounted.
     await userEvent.click(canvas.getByRole('tab', { name: 'Dashboard' }))
