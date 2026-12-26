@@ -48,12 +48,11 @@ const verifyCACert = createCACertVerifier({
 
 // the user agent is static per session; reading it via @electron/remote is a
 // synchronous IPC round-trip, so do it once instead of on every render
-const getUserAgent = memoize((bypassGoogleRestriction: boolean) =>
+const getUserAgent = memoize(() =>
   remote
     .getCurrentWebContents()
     .userAgent.replace(/Electron[^ ]* /, '')
-    .replace(/poi[^ ]* /, '')
-    .replace(bypassGoogleRestriction ? /Chrome[^ ]* / : '', ''),
+    .replace(/poi[^ ]* /, ''),
 )
 
 const PoiInfo = styled(CustomTag)`
@@ -121,7 +120,6 @@ interface KanGameWrapperStateProps {
   windowSize: { width: number; height: number }
   overlayPanel: boolean
   fleetBelow: boolean
-  bypassGoogleRestriction: boolean
   homepage: string
 }
 
@@ -345,11 +343,10 @@ class KanGameWrapperInner extends Component<KanGameWrapperProps, KanGameWrapperS
       overlayPanel,
       fleetBelow,
       windowMode,
-      bypassGoogleRestriction,
     } = this.props
     const getZoomedSize = (value: number) => Math.round(value / zoomLevel)
     const webviewZoomFactor = Math.round((actualWindowWidth * zoomLevel) / 0.012) / 100000
-    const ua = getUserAgent(bypassGoogleRestriction)
+    const ua = getUserAgent()
     // `contextIsolation` makes the page's main world enforce standard web security, which
     // would block the `file://` cache-asset swap (resource-hack) and the cross-origin game
     // iframe traversal (capture). The pre-isolation node-integrated world ran relaxed, so
@@ -544,6 +541,5 @@ export const KanGameWrapper = connect((state: RootState) => ({
   windowSize: get(state, 'layout.window', { width: window.innerWidth, height: window.innerHeight }),
   overlayPanel: get(state, 'config.poi.layout.overlay', false),
   fleetBelow: get(state, 'config.poi.layout.fleetbelow', false),
-  bypassGoogleRestriction: get(state, 'config.poi.misc.bypassgooglerestriction', false),
   homepage: get(state, 'config.poi.misc.homepage', 'https://play.games.dmm.com/game/kancolle'),
 }))(KanGameWrapperInner)

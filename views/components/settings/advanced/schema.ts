@@ -13,7 +13,6 @@ export const ADVANCED_ENTRY = {
   networkLog: 'advanced.network-log',
   startupShortcut: 'advanced.startup-shortcut',
   dmmCookie: 'advanced.dmm-cookie',
-  bypassGoogle: 'advanced.bypass-google',
   disableNetworkAlert: 'advanced.disable-network-alert',
   mcpEnabled: 'advanced.mcp-enabled',
   mcpPort: 'advanced.mcp-port',
@@ -91,10 +90,6 @@ export const createAdvancedSchema = (
           id: ADVANCED_ENTRY.dmmCookie,
           label: 'Editing DMM Cookie Region Flag',
           description: 'workaround-description',
-        } satisfies SettingsEntry,
-        {
-          id: ADVANCED_ENTRY.bypassGoogle,
-          label: 'Bypass Google login restriction',
         } satisfies SettingsEntry,
         {
           id: ADVANCED_ENTRY.disableNetworkAlert,

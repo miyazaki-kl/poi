@@ -58,11 +58,6 @@ export const WorkaroundConfig = () => {
         configName="poi.misc.dmmcookie"
       />
       <SwitchRow
-        id={settingEntryAnchor(ADVANCED_ENTRY.bypassGoogle)}
-        label={t('Bypass Google login restriction')}
-        configName="poi.misc.bypassgooglerestriction"
-      />
-      <SwitchRow
         id={settingEntryAnchor(ADVANCED_ENTRY.disableNetworkAlert)}
         label={t('Prevent DMM Network Change Popup')}
         configName="poi.misc.disablenetworkalert"
