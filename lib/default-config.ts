@@ -158,6 +158,10 @@ interface PoiTabarea {
   mainpanelwidth: MainPanelDimension
   mainpanelheight: MainPanelDimension
   overlaypanelwidth?: MainPanelDimension
+  /** Ids of the tabs between the overview and settings, in the order the user gave them */
+  taborder?: string[]
+  /** Ids of the tabs the user turned off; plugins stay reachable from the drawer */
+  hiddentabs?: string[]
 }
 
 interface NotifyItem {

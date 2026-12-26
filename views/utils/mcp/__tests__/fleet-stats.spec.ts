@@ -38,6 +38,7 @@ const emptyInfo: InfoState = {
   presets: { api_max_num: 0, api_deck: {} },
   server: { ip: null, id: null, name: null },
   useitems: {},
+  expeditionLog: [],
 }
 
 const sortie: SortieState = {

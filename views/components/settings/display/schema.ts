@@ -15,6 +15,7 @@ export const DISPLAY_ENTRY = {
   customCss: 'display.custom-css',
   zoom: 'display.zoom',
   tabArea: 'display.tab-area',
+  tabs: 'display.tabs',
   smoothTransition: 'display.smooth-transition',
   fleetDetail: 'display.fleet-detail',
   avatar: 'display.avatar',
@@ -187,6 +188,17 @@ export const createDisplaySchema = (
             options: avatarBackgroundOptions,
             blockedBy: (c) =>
               (c.poi?.appearance?.avatar ?? true) ? undefined : DISPLAY_ENTRY.avatar,
+          } satisfies SettingsEntry,
+        ],
+      },
+      {
+        id: 'display.tabs',
+        title: 'Tabs',
+        entries: [
+          {
+            id: DISPLAY_ENTRY.tabs,
+            label: 'Tabs',
+            description: 'tabs-description',
           } satisfies SettingsEntry,
         ],
       },

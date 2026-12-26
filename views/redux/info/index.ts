@@ -6,6 +6,7 @@ import reduceReducers from 'reduce-reducers'
 
 import type { AirBase } from './airbase'
 import type { EquipsState } from './equips'
+import type { ExpeditionLogState } from './expedition-log'
 import type { FleetsState } from './fleets'
 import type { MapsState } from './maps'
 import type { PresetsState } from './presets'
@@ -22,6 +23,7 @@ import { reducer as airbase } from './airbase'
 import { reducer as basic } from './basic'
 import { reducer as constructions } from './constructions'
 import { reducer as equips } from './equips'
+import { reducer as expeditionLog } from './expedition-log'
 import { reducer as fleets } from './fleets'
 import { reducer as maps } from './maps'
 import { reducer as presets } from './presets'
@@ -46,6 +48,7 @@ export interface InfoState {
   presets: PresetsState
   server: ServerState
   useitems: UseItemsState
+  expeditionLog: ExpeditionLogState
 }
 
 export const reducer = reduceReducers(
@@ -73,5 +76,6 @@ export const reducer = reduceReducers(
     presets,
     server,
     useitems,
+    expeditionLog,
   }),
 )

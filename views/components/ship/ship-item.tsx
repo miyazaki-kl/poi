@@ -4,6 +4,7 @@ import { Intent, Tag } from '@blueprintjs/core'
 import React, { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
+import { styled } from 'styled-components'
 import { CondPill, HpBar, HpText, SupplyBar } from 'views/components/ship-parts/gauges'
 import { useShipContextMenu } from 'views/components/ship-parts/ship-context-menu'
 import { StatusLabel } from 'views/components/ship-parts/statuslabel'
@@ -34,6 +35,44 @@ import { EquipNames } from './equip-names'
 import { OASWIndicator } from './oasw-indicator'
 import { SHIP_CARD_POPOVER_PROPS, ShipInfoCard } from './ship-info-card'
 import { Slotitems } from './slotitems'
+
+const SpeedName = styled.span`
+  font-weight: bold;
+`
+
+/** The usual abbreviation of each ship type, keyed by `api_stype` */
+const shipTypeCodes: Record<number, string> = {
+  1: 'DE',
+  2: 'DD',
+  3: 'CL',
+  4: 'CLT',
+  5: 'CA',
+  6: 'CAV',
+  7: 'CVL',
+  8: 'FBB',
+  9: 'BB',
+  10: 'BBV',
+  11: 'CV',
+  12: 'BB',
+  13: 'SS',
+  14: 'SSV',
+  15: 'AP',
+  16: 'AV',
+  17: 'LHA',
+  18: 'CVB',
+  19: 'AR',
+  20: 'AS',
+  21: 'CT',
+  22: 'AO',
+}
+
+/** Slow and fast have to be told apart at a glance, keyed by `api_soku` */
+const speedColors: Record<number, string> = {
+  5: '#ffa726',
+  10: '#4fc3f7',
+  15: '#81c784',
+  20: '#ce93d8',
+}
 
 interface ShipRowProps {
   shipId: number
@@ -85,7 +124,12 @@ export const ShipRow = memo(
     )
     const shipIndicatorsContent = (
       <>
-        <ShipLabel className="ship-speed">{t(`main:${getSpeedLabel(apiSoku)}`)}</ShipLabel>
+        <ShipLabel className="ship-speed">
+          {shipTypeCodes[apiStype] && `${shipTypeCodes[apiStype]} / `}
+          <SpeedName style={{ color: speedColors[apiSoku] }}>
+            {t(`main:${getSpeedLabel(apiSoku)}`)}
+          </SpeedName>
+        </ShipLabel>
         <AACIIndicator shipId={shipId} />
         <AAPBIndicator shipId={shipId} />
         <OASWIndicator shipId={shipId} />

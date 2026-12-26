@@ -17,7 +17,9 @@ import { KiraList } from '../kira'
 import * as MAIN_VIEW from '../main'
 import { icon as settingsIcon, name as settingsName, SETTINGS_TAB_KEY } from '../settings/metadata'
 import * as SHIP_VIEW from '../ship'
+import { ExpeditionLog } from '../ship/expedition-log'
 import * as TRAINING_VIEW from '../training'
+import { arrangeTabs } from './nav-tabs'
 import { PluginDrawer } from './plugin-drawer'
 import { PluginWindowWrap } from './plugin-window-wrapper'
 import { PluginWrap } from './plugin-wrapper'
@@ -38,6 +40,11 @@ import {
 import { TabContentsUnion } from './tab-contents-union'
 import { isPluginTab } from './tab-keys'
 import { usePluginDrawer } from './use-plugin-drawer'
+
+/** Tabs between the overview and settings, which makes five with the overview */
+const DIRECT_TABS = 4
+
+const emptyList: string[] = []
 
 /** An icon that names its tab in a tooltip once the nav has dropped the visible label. */
 const NavIcon = ({
@@ -137,8 +144,29 @@ export const LeftPanel = ({
 
   const drawer = usePluginDrawer()
 
+  const tabOrder = useSelector(
+    (state: RootState) => state.config?.poi?.tabarea?.taborder ?? emptyList,
+  )
+  const hiddenTabs = useSelector(
+    (state: RootState) => state.config?.poi?.tabarea?.hiddentabs ?? emptyList,
+  )
+  // the double layout keeps plugins in their own panel
+  const shownTabs = arrangeTabs(
+    [TRAINING_VIEW.name, ...(doubleTabbed ? [] : tabbedPlugins.map((plugin) => plugin.id))],
+    tabOrder,
+  ).filter((id) => !hiddenTabs.includes(id))
+  const firstTabs = shownTabs.slice(0, DIRECT_TABS)
+  // the plugin in use takes the last tab when it is not among these; a hidden one only while open
+  const usedPluginId = hiddenTabs.includes(activePluginName) ? activeMainTab : activePluginName
+  const usedPlugin = tabbedPlugins.find((plugin) => plugin.id === usedPluginId)
+  const directTabs =
+    !doubleTabbed && usedPlugin && !firstTabs.includes(usedPlugin.id)
+      ? [...firstTabs.slice(0, DIRECT_TABS - 1), usedPlugin.id]
+      : firstTabs
+  const hasPluginTabs = tabbedPlugins.length > 0
+
   const navFrameRef = useRef<HTMLDivElement>(null)
-  const layoutKey = `${i18n.language}:${doubleTabbed}:${pluginTitle}`
+  const layoutKey = `${i18n.language}:${doubleTabbed}:${pluginTitle}:${directTabs.join()}`
   const density = useFitDensity(navFrameRef, '.bp6-tab-list', NAV_DENSITIES, layoutKey)
   useTabIndicatorSync(tabsRef, navFrameRef, layoutKey)
   const iconOnly = density === 'icon'
@@ -174,7 +202,8 @@ export const LeftPanel = ({
   const settingsLabel = t('setting:Settings')
   const trainingLabel = t('main:TrainingPlan')
   // with the first fleet under the game, the fleets here share the room with the kira list
-  const showKiraList = useSelector(
+  // and the expedition log
+  const fleetBelow = useSelector(
     (state: RootState) => state.config?.poi?.layout?.fleetbelow ?? false,
   )
 
@@ -186,7 +215,7 @@ export const LeftPanel = ({
       <NavTabs
         id="top-nav"
         large
-        selectedTabId={isPluginTab(activeMainTab) ? 'plugin' : activeMainTab}
+        selectedTabId={isPluginTab(activeMainTab) && !hasPluginTabs ? 'plugin' : activeMainTab}
         className="top-nav"
         onChange={handleSelectTab}
         ref={tabsRef}
@@ -199,15 +228,34 @@ export const LeftPanel = ({
         >
           <span className="poi-nav-label">{MAIN_VIEW.displayName}</span>
         </Tab>
-        <Tab
-          key={TRAINING_VIEW.name}
-          id={TRAINING_VIEW.name}
-          aria-label={trainingLabel}
-          icon={<NavIcon icon={TRAINING_VIEW.icon} label={trainingLabel} iconOnly={iconOnly} />}
-        >
-          <span className="poi-nav-label">{TRAINING_VIEW.displayName}</span>
-        </Tab>
-        {!doubleTabbed && (
+        {directTabs.map((id) => {
+          if (id === TRAINING_VIEW.name) {
+            return (
+              <Tab
+                key={id}
+                id={id}
+                aria-label={trainingLabel}
+                icon={
+                  <NavIcon icon={TRAINING_VIEW.icon} label={trainingLabel} iconOnly={iconOnly} />
+                }
+              >
+                <span className="poi-nav-label">{TRAINING_VIEW.displayName}</span>
+              </Tab>
+            )
+          }
+          const plugin = tabbedPlugins.find((p) => p.id === id)
+          return plugin ? (
+            <Tab
+              key={id}
+              id={id}
+              className="poi-nav-plugin"
+              icon={getPluginDisplayIcon(plugin) || defaultPluginIcon}
+            >
+              <span className="poi-nav-plugin-label">{plugin.name}</span>
+            </Tab>
+          ) : null
+        })}
+        {!doubleTabbed && !hasPluginTabs && (
           <Tab
             key="plugin"
             id="plugin"
@@ -271,10 +319,17 @@ export const LeftPanel = ({
                 <MAIN_VIEW.reactClass />
               </OverviewSection>
               <FleetSection>
-                <FleetColumn id={SHIP_VIEW.name} className="ship-view">
-                  <SHIP_VIEW.reactClass />
+                <FleetColumn $split={fleetBelow}>
+                  <div id={SHIP_VIEW.name} className="ship-view">
+                    <SHIP_VIEW.reactClass />
+                  </div>
+                  {fleetBelow && (
+                    <div>
+                      <ExpeditionLog />
+                    </div>
+                  )}
                 </FleetColumn>
-                {showKiraList && (
+                {fleetBelow && (
                   <FleetColumn>
                     <KiraList />
                   </FleetColumn>

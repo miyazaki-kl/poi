@@ -42,10 +42,20 @@ export const FleetSection = styled.div`
 `
 
 /** An equal half of the fleet section, or all of it when alone */
-export const FleetColumn = styled.div`
+export const FleetColumn = styled.div<{ $split?: boolean }>`
+  display: flex;
   flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
   min-height: 0;
+
+  /* the whole height when alone, top and bottom halves when split */
+  > * {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: ${({ $split }) => ($split ? 'hidden' : 'visible')};
+  }
 `
 
 export const PluginAppTabpane = styled(PoiAppTabpane)`

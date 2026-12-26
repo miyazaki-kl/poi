@@ -13,6 +13,7 @@ import { useSelector } from 'react-redux'
 import { createSelector } from 'reselect'
 import { styled } from 'styled-components'
 import { Avatar } from 'views/components/etc/avatar'
+import { PanelTitle } from 'views/components/etc/panel-title'
 import { getStore } from 'views/create-store'
 import { ROOT } from 'views/env'
 import { RepairDockState } from 'views/utils/game-utils'
@@ -47,6 +48,11 @@ const Watermark = styled(WatermarkL)`
   opacity: 0.15;
   z-index: -1;
   text-align: right;
+`
+
+const VacantNotice = styled.span`
+  color: #f1c40f;
+  margin-left: 8px;
 `
 
 const inRepairShipsDataSelector = createSelector(
@@ -119,8 +125,18 @@ export const RepairPanel = ({
     (state: RootState) => repairPanelSelector(state),
   )
   const ships = indexify(inRepairShips)
+  const { t } = useTranslation('main')
+  const vacant = range(0, 4).filter(
+    (i) => (repairs[i] as RepairDock | undefined)?.api_state === RepairDockState.Empty,
+  ).length
   return (
     <DockPanelCardWrapper elevation={editable ? 2 : 0} interactive={editable}>
+      {alwaysVisible && (
+        <PanelTitle>
+          {t('main:Docking')}
+          {vacant >= 2 && <VacantNotice>{t('main:DocksVacant')}</VacantNotice>}
+        </PanelTitle>
+      )}
       <Panel>
         {range(0, 4).map((i) => {
           const emptyRepair: RepairDock = {
