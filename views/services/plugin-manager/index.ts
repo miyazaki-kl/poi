@@ -114,7 +114,8 @@ class PluginManager extends EventEmitter {
   private async readShippedPlugins(): Promise<Plugin[]> {
     const paths = await Promise.all(
       PLUGIN_NAME_PATTERNS.map((pattern) =>
-        this.readFromWildcardPath(join(SHIPPED_PLUGIN_PATH, pattern), true),
+        // The trailing slash leaves out the .patch files beside the plugin directories
+        this.readFromWildcardPath(join(SHIPPED_PLUGIN_PATH, pattern, '/'), true),
       ),
     )
     return paths.flat()
