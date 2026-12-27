@@ -39,10 +39,12 @@ describe('resource history service', () => {
     second.recordResourceHistory('1', [90], noon(6))
 
     expect(readJsonSync(file('1'))).toEqual({
-      '2026-01-05': { first: [100], last: [100] },
-      '2026-01-06': { first: [90], last: [90] },
+      '2026-01-05': { first: [100], last: [100], at: noon(5) },
+      '2026-01-06': { first: [90], last: [90], at: noon(6) },
     })
-    expect(readJsonSync(file('2'))).toEqual({ '2026-01-05': { first: [7], last: [7] } })
+    expect(readJsonSync(file('2'))).toEqual({
+      '2026-01-05': { first: [7], last: [7], at: noon(5) },
+    })
   })
 
   it('leaves a file it cannot read as it is', async () => {

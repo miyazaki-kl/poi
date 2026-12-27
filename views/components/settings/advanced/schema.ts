@@ -16,6 +16,8 @@ export const ADVANCED_ENTRY = {
   startupShortcut: 'advanced.startup-shortcut',
   dmmCookie: 'advanced.dmm-cookie',
   disableNetworkAlert: 'advanced.disable-network-alert',
+  cloudSyncUrl: 'advanced.cloud-sync-url',
+  cloudSyncToken: 'advanced.cloud-sync-token',
   mcpEnabled: 'advanced.mcp-enabled',
   mcpPort: 'advanced.mcp-port',
   mcpToken: 'advanced.mcp-token',
@@ -71,6 +73,22 @@ export const createAdvancedSchema = (
           label: 'Export lists as CSV',
           description: 'export-lists-description',
           aliases: ['CSV', 'Ship list', 'Equipment list', 'Quest list', 'Item list'],
+        } satisfies SettingsEntry,
+      ],
+    },
+    {
+      id: 'advanced.cloud-sync',
+      title: 'Cloud sync',
+      entries: [
+        {
+          id: ADVANCED_ENTRY.cloudSyncUrl,
+          label: 'Worker URL',
+          aliases: ['Cloudflare'],
+        } satisfies SettingsEntry,
+        {
+          id: ADVANCED_ENTRY.cloudSyncToken,
+          label: 'Passphrase',
+          aliases: ['Cloudflare'],
         } satisfies SettingsEntry,
       ],
     },

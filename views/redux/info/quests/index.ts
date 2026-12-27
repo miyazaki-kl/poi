@@ -13,6 +13,7 @@ import {
   createAPIGetMemberQuestlistResponseAction,
   createAPIReqQuestClearitemgetResponseAction,
   createInfoQuestsApplyProgressAction,
+  createInfoQuestsCloudAppliedAction,
   createInfoQuestsDailyRefreshAction,
   createInfoQuestsGoalsUpdatedAction,
 } from '../../actions'
@@ -193,6 +194,15 @@ const questsSlice = createSlice({
           const created = newQuestRecord(id, state.questGoals)
           if (created) state.records[id] = created
         }
+      })
+      .addCase(createInfoQuestsCloudAppliedAction, (state, action) => {
+        const { records, activeQuests, savedAt } = action.payload
+        const now = Date.now()
+        state.records = resyncQuestRecords(
+          outdateRecords(state.questGoals, { ...records }, savedAt, now),
+          state.questGoals,
+        )
+        state.activeQuests = outdateActiveQuests(activeQuests, now, state.questGoals)
       })
       .addCase(createInfoQuestsApplyProgressAction, (state, action) => {
         const { event, options, delta } = action.payload
