@@ -15,6 +15,8 @@ export type ResourceLogSource =
 
 export interface ResourceLogEntry {
   time: number
+  /** For changes added up: when the first of them was seen */
+  since?: number
   source: ResourceLogSource
   /** The expedition, quest or ship, as the game names it, or the fleet number */
   detail?: string
@@ -24,3 +26,8 @@ export interface ResourceLogEntry {
 
 export const createInfoResourceLogAddAction =
   createAction<ResourceLogEntry>('@@info.resourceLog@Add')
+
+/** The log after joining in the entries of another PC */
+export const createInfoResourceLogMergedAction = createAction<ResourceLogEntry[]>(
+  '@@info.resourceLog@Merged',
+)

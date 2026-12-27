@@ -8,12 +8,16 @@ import { isEqual, pickBy } from 'lodash'
 import { join } from 'path'
 import { useSyncExternalStore } from 'react'
 import { APPDATA_PATH } from 'views/env'
+import { mergeLogs, parseLogs, type Logs } from 'views/utils/log-merge'
 import { mergeResourceHistory } from 'views/utils/resource-history'
 
 import type { ActiveQuest, QuestRecord } from '../redux/info/quests/types'
 import type { RootState } from '../redux/reducer-factory'
 
 import { createInfoQuestsCloudAppliedAction } from '../redux/actions'
+import { createInfoExpeditionLogMergedAction } from '../redux/actions/expedition-log'
+import { createInfoQuestLogMergedAction } from '../redux/actions/quest-log'
+import { createInfoResourceLogMergedAction } from '../redux/actions/resource-log'
 import {
   getResourceHistory,
   isHistory,
@@ -212,12 +216,47 @@ const syncResources = async (id: string) => {
   if (!isEqual(merged, theirs)) await putDoc(path, remote.rev, Date.now(), merged)
 }
 
+type LogWriter = (local: Logs, merged: Logs) => Promise<void>
+let writeLines: LogWriter | undefined
+
+/** The log files are written elsewhere, which registers itself here. */
+export const setCloudLogWriter = (writer: LogWriter) => {
+  writeLines = writer
+}
+
+const syncLogs = async (id: string) => {
+  const path = `${id}/logs`
+  const remote = await getDoc(path)
+  const theirs = parseLogs(remote.data)
+  // read after the wait: an entry may have been added meanwhile
+  const { info } = store!.getState()
+  if (info.basic.api_member_id != null && String(info.basic.api_member_id) !== id) return
+  const mine = {
+    quest: info.questLog ?? [],
+    resource: info.resourceLog?.entries ?? [],
+    expedition: info.expeditionLog ?? [],
+  }
+  const merged = mergeLogs(mine, theirs)
+  if (!isEqual(merged, mine)) {
+    // marks the new entries before the store's watcher sees them
+    const written = writeLines?.(mine, merged)
+    store!.dispatch(createInfoQuestLogMergedAction(merged.quest))
+    store!.dispatch(createInfoResourceLogMergedAction(merged.resource))
+    store!.dispatch(createInfoExpeditionLogMergedAction(merged.expedition))
+    await written
+  }
+  if (!isEqual(merged, theirs)) await putDoc(path, remote.rev, Date.now(), merged)
+}
+
+const SYNCS = { quests: syncQuests, resources: syncResources, logs: syncLogs }
+type SyncName = keyof typeof SYNCS
+
 // one request chain, so a sync never overtakes another
 let queue: Promise<void> = Promise.resolve()
 const timers = new Map<string, ReturnType<typeof setTimeout>>()
 
-const run = (name: 'quests' | 'resources') => {
-  const sync = name === 'quests' ? syncQuests : syncResources
+const run = (name: SyncName) => {
+  const sync = SYNCS[name]
   queue = queue.then(async () => {
     const id = memberId
     if (!id || !isCloudSyncConfigured()) return
@@ -234,7 +273,7 @@ const run = (name: 'quests' | 'resources') => {
   return queue
 }
 
-function schedule(name: 'quests' | 'resources', delay: number) {
+function schedule(name: SyncName, delay: number) {
   clearTimeout(timers.get(name))
   timers.set(
     name,
@@ -245,6 +284,7 @@ function schedule(name: 'quests' | 'resources', delay: number) {
 const syncAll = () => {
   void run('quests')
   void run('resources')
+  void run('logs')
 }
 
 subscribeResourceHistory(() => {
@@ -263,6 +303,10 @@ export const markCloudQuestsChanged = (id: string) => {
   load().quests[id] = { ...load().quests[id], dirtyAt: Date.now() }
   save()
   if (memberId) schedule('quests', QUEST_DELAY)
+}
+
+export const markCloudLogsChanged = () => {
+  if (memberId && isCloudSyncConfigured()) schedule('logs', RESOURCE_DELAY)
 }
 
 export const saveCloudSyncSettings = (url: string, token: string) => {

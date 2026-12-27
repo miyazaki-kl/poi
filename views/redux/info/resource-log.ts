@@ -2,7 +2,10 @@ import { createSlice } from '@reduxjs/toolkit'
 
 import type { ResourceLogEntry } from '../actions/resource-log'
 
-import { createInfoResourceLogAddAction } from '../actions/resource-log'
+import {
+  createInfoResourceLogAddAction,
+  createInfoResourceLogMergedAction,
+} from '../actions/resource-log'
 
 export interface ResourceLogState {
   /** newest first */
@@ -21,6 +24,10 @@ const resourceLogSlice = createSlice({
   initialState,
   reducers: {},
   extraReducers: (builder) => {
+    builder.addCase(createInfoResourceLogMergedAction, ({ latest }, { payload }) => ({
+      latest,
+      entries: payload,
+    }))
     builder.addCase(createInfoResourceLogAddAction, ({ entries }, { payload }) => {
       const [head, ...rest] = entries
       if (payload.source !== 'other' || head?.source !== 'other') {
@@ -29,7 +36,9 @@ const resourceLogSlice = createSlice({
       const delta = payload.delta.map((value, i) => value + (head.delta[i] ?? 0))
       return {
         latest: payload,
-        entries: delta.some((value) => value !== 0) ? [{ ...payload, delta }, ...rest] : rest,
+        entries: delta.some((value) => value !== 0)
+          ? [{ ...payload, delta, since: head.since ?? head.time }, ...rest]
+          : rest,
       }
     })
   },

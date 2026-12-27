@@ -13,3 +13,8 @@ export interface ExpeditionLogEntry {
 export const createInfoExpeditionLogAddAction = createAction<ExpeditionLogEntry>(
   '@@info.expeditionLog@Add',
 )
+
+/** The log after joining in the entries of another PC */
+export const createInfoExpeditionLogMergedAction = createAction<ExpeditionLogEntry[]>(
+  '@@info.expeditionLog@Merged',
+)

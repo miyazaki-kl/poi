@@ -29,7 +29,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
     if (!(await authorized(request, env.SYNC_TOKEN))) return reply(401, { error: 'unauthorized' })
 
-    const match = new URL(request.url).pathname.match(/^\/v1\/(\d+)\/(quests|resources)$/)
+    const match = new URL(request.url).pathname.match(/^\/v1\/(\d+)\/(quests|resources|logs)$/)
     if (!match) return reply(404, { error: 'not found' })
     const key = `${match[1]}/${match[2]}`
 

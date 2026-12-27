@@ -231,6 +231,17 @@ index 0000000..2a430a4
 +    expect(csv).toContain('1,A1,name,"a, ""b""",StateUnlocked\r\n')
 +  })
 +})
+diff --git a/src/patch.ts b/src/patch.ts
+--- a/src/patch.ts
++++ b/src/patch.ts
+@@ -43,6 +43,7 @@
+           ]
+             .filter(Boolean)
+             .join(' | '),
++          rewards: 'rewards' in typedData ? typedData.rewards : undefined,
+         },
+       ]
+     }),
 diff --git a/src/poi/hooks.ts b/src/poi/hooks.ts
 index 76624c7..8dedf92 100644
 --- a/src/poi/hooks.ts

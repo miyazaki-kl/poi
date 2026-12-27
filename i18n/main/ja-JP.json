@@ -307,5 +307,6 @@
   "KiraSort_lvDesc": "Lv高い順",
   "KiraSort_condDesc": "cond高い順",
   "KiraSort_condAsc": "cond低い順",
-  "KiraSort_type": "艦種順"
+  "KiraSort_type": "艦種順",
+  "QuestRewards": "報酬"
 }
