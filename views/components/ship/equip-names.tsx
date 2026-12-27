@@ -25,7 +25,7 @@ const Area = styled.div`
 `
 
 const List = styled.div`
-  flex: 0 1 230px;
+  flex: 0 1 290px;
   min-width: 0;
   font-size: 11px;
 `

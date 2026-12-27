@@ -1,6 +1,7 @@
 {
   "AnchorageRepair": "Anchorage Repair",
   "AnchorageRepairReady": "Return to port to heal",
+  "RegenCap": "Regen cap {{cap}}",
   "Overview": "Overview",
   "Empty": "Empty",
   "Locked": "Locked",

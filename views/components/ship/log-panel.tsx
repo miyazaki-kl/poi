@@ -66,33 +66,83 @@ const Change = styled.span<{ $value: number }>`
   }
 `
 
+const resultColors = ['#f39c12', '#00bc8c', '#f1c40f']
+const resultKeys = [
+  'main:ExpeditionFailed',
+  'main:ExpeditionSuccess',
+  'main:ExpeditionGreatSuccess',
+]
+
+const Text = styled.span<{ $color?: string }>`
+  color: ${({ $color }) => $color};
+`
+
 const formatTime = (time: number) => moment(time).format('MM/DD HH:mm')
 
-type LogTab = 'quest' | 'resource'
+const logTabs = {
+  quest: { label: 'main:QuestLog', copied: 'main:QuestLogCopied' },
+  resource: { label: 'main:ResourceLog', copied: 'main:ResourceLogCopied' },
+  expedition: { label: 'main:ExpeditionLog', copied: 'main:ExpeditionLogCopied' },
+} as const
 
-/** The claimed quests and the changes of materials, to read back or to copy out. */
+type LogTab = keyof typeof logTabs
+
+const isLogTab = (value: unknown): value is LogTab => typeof value === 'string' && value in logTabs
+
+/**
+ * The claimed quests, the changes of materials and the past expeditions, to read back or to copy
+ * out.
+ */
 export const LogPanel = () => {
   const { t } = useTranslation(['main', 'resources'])
-  const tab = useSelector(
-    (state: RootState): LogTab => state.config?.poi?.tabarea?.logtab ?? 'quest',
-  )
+  const tab = useSelector((state: RootState): LogTab => {
+    const value: unknown = state.config?.poi?.tabarea?.logtab
+    return isLogTab(value) ? value : 'quest'
+  })
   const questLog = useSelector((state: RootState) => state.info?.questLog)
   const resourceLog = useSelector((state: RootState) => state.info?.resourceLog?.entries)
+  const expeditionLog = useSelector((state: RootState) => state.info?.expeditionLog)
 
-  const rows =
-    tab === 'quest'
-      ? (questLog ?? []).map((entry) => ({
-          key: `${entry.time}-${entry.questId}`,
-          time: formatTime(entry.time),
-          text: entry.title,
-          changes: [],
-        }))
-      : (resourceLog ?? []).map((entry, i) => ({
-          key: `${entry.time}-${entry.source}-${i}`,
-          time: formatTime(entry.time),
-          text: describeResourceCause(entry, t),
-          changes: resourceChanges(entry, t),
-        }))
+  const listRows: Record<
+    LogTab,
+    () => {
+      key: string
+      time: string
+      text: string
+      color?: string
+      changes: ReturnType<typeof resourceChanges>
+    }[]
+  > = {
+    quest: () =>
+      (questLog ?? []).map((entry) => ({
+        key: `${entry.time}-${entry.questId}`,
+        time: formatTime(entry.time),
+        text: entry.title,
+        changes: [],
+      })),
+    resource: () =>
+      (resourceLog ?? []).map((entry, i) => ({
+        key: `${entry.time}-${entry.source}-${i}`,
+        time: formatTime(entry.time),
+        text: describeResourceCause(entry, t),
+        changes: resourceChanges(entry, t),
+      })),
+    expedition: () =>
+      (expeditionLog ?? []).map((entry) => ({
+        key: `${entry.time}-${entry.fleetId}`,
+        time: formatTime(entry.time),
+        text: t(resultKeys[entry.result] ?? resultKeys[0], {
+          fleet: t('main:FleetNumberName', {
+            fleetId: entry.fleetId,
+            name: entry.fleetName || '???',
+          }),
+          mission: t(`resources:${entry.missionName}`),
+        }),
+        color: resultColors[entry.result],
+        changes: [],
+      })),
+  }
+  const rows = listRows[tab]()
 
   const copy = () => {
     const latest = rows
@@ -102,13 +152,9 @@ export const LogPanel = () => {
           ' ',
         ),
       )
-    return navigator.clipboard.writeText(latest.join('\n')).then(() =>
-      success(
-        t(tab === 'quest' ? 'main:QuestLogCopied' : 'main:ResourceLogCopied', {
-          num: latest.length,
-        }),
-      ),
-    )
+    return navigator.clipboard
+      .writeText(latest.join('\n'))
+      .then(() => success(t(logTabs[tab].copied, { num: latest.length })))
   }
 
   return (
@@ -116,14 +162,12 @@ export const LogPanel = () => {
       <Header>
         <SegmentedControl
           size="small"
-          options={[
-            { label: t('main:QuestLog'), value: 'quest' },
-            { label: t('main:ResourceLog'), value: 'resource' },
-          ]}
+          options={Object.entries(logTabs).map(([value, { label }]) => ({
+            label: t(label),
+            value,
+          }))}
           value={tab}
-          onValueChange={(value) =>
-            config.set('poi.tabarea.logtab', value === 'resource' ? 'resource' : 'quest')
-          }
+          onValueChange={(value) => isLogTab(value) && config.set('poi.tabarea.logtab', value)}
         />
         <Button small icon="duplicate" disabled={!rows.length} onClick={copy}>
           {t('main:CopyLatest', { num: COPIED_ENTRIES })}
@@ -133,7 +177,7 @@ export const LogPanel = () => {
         {rows.map((row) => (
           <Row key={row.key}>
             <Time>{row.time}</Time>
-            {row.text}
+            <Text $color={row.color}>{row.text}</Text>
             {row.changes.length > 0 && (
               <Changes>
                 {row.changes.map((change) => (

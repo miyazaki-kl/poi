@@ -68,8 +68,8 @@ export const FleetColumn = styled.div<{ $split?: boolean }>`
 `
 
 /*
- * The odds take what they need, the log what is left. The odds continue the block of the fleet
- * above, so the gap and the inner corners between the two are taken away.
+ * The odds take the whole half. They continue the block of the fleet above, so the gap and the
+ * inner corners between the two are taken away.
  */
 export const ExpeditionColumn = styled.div`
   display: flex;
@@ -78,17 +78,12 @@ export const ExpeditionColumn = styled.div`
   margin-top: -4px;
   padding: 0 2px;
 
-  > :first-child {
+  > * {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
-    flex: 0 1 auto;
+    flex: 1 1 0;
     min-height: 0;
     overflow: auto;
-  }
-
-  > :last-child {
-    flex: 1 1 0;
-    min-height: 80px;
   }
 `
 

@@ -67,14 +67,14 @@ const shipTypeCodes: Record<number, string> = {
   22: 'AO',
 }
 
-/* a wide row shows the cond as a column of its own: a small caption over the coloured number */
+/* a wide row shows the cond over its fuel and ammo: a small caption over the coloured number */
 const CondColumn = styled.div`
-  grid-column: 5 / 6;
-  grid-row: 2 / 5;
-  place-self: center end;
+  grid-column: 6 / 7;
+  grid-row: 1 / 4;
+  place-self: start center;
   z-index: 101;
-  margin-right: 10px;
-  text-align: right;
+  line-height: 1.2;
+  text-align: center;
 
   .cond-caption {
     font-size: 11px;

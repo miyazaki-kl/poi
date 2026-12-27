@@ -13,7 +13,7 @@ import { openGlobalSearch } from 'views/components/etc/global-search/event'
 import { InfoTooltipEntry, InfoTooltipItem } from 'views/components/etc/styled-components'
 import { getStore } from 'views/create-store'
 import i18next from 'views/env-parts/i18next'
-import { getSlotitemCount } from 'views/utils/game-utils'
+import { getSlotitemCount, naturalRegenCap } from 'views/utils/game-utils'
 import { configSelector, basicSelector, equipsSelector, shipsSelector } from 'views/utils/selectors'
 
 import { CountdownNotifierLabel } from './countdown-timer'
@@ -171,6 +171,11 @@ const SearchButton = styled(Button)`
   margin-left: 0.5em;
 `
 
+const RegenCap = styled.span`
+  margin-right: 1em;
+  opacity: 0.6;
+`
+
 const SearchControl = () => {
   const { t } = useTranslation('main')
   return (
@@ -314,6 +319,7 @@ export const AdmiralPanel = ({ editable }: { editable?: boolean }) => {
         {level >= 0 ? (
           <span>
             {`Lv. ${level}　`}
+            <RegenCap>{t('main:RegenCap', { cap: naturalRegenCap(level) })}</RegenCap>
             <span className="nickname">{nickname}</span>
             <Tag minimal>{t(`resources:${rankName[rank]}`)}</Tag>
           </span>

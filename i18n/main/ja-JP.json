@@ -1,6 +1,7 @@
 {
   "AnchorageRepair": "泊地修理",
   "AnchorageRepairReady": "母港に戻ると回復します",
+  "RegenCap": "回復上限 {{cap}}",
   "Overview": "一覧",
   "Empty": "未使用",
   "Locked": "未開放",

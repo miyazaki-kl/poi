@@ -8,6 +8,7 @@ import { useSelector } from 'react-redux'
 import { css, styled } from 'styled-components'
 import { MaterialIcon } from 'views/components/etc/icon'
 import { useResourceHistory } from 'views/services/resource-history'
+import { naturalRegenCap } from 'views/utils/game-utils'
 import { dateKey, resourceBaseline } from 'views/utils/resource-history'
 
 import { CardWrapper as CardWrapperL } from './styled-components'
@@ -186,7 +187,7 @@ export const ResourcePanel = ({ editable }: { editable?: boolean }) => {
   }, [handleResize])
 
   const valid = !!admiralLv
-  const limit = 750 + admiralLv * 250
+  const limit = naturalRegenCap(admiralLv)
   return (
     <ResizeSensor onResize={handleResize}>
       <CardWrapper elevation={editable ? 2 : 0} interactive={editable}>
