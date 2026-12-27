@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit'
 
 import type { QuestLogEntry } from '../actions/quest-log'
 
-import { createInfoQuestLogAddAction } from '../actions/quest-log'
+import { createInfoQuestLogAddAction, createInfoQuestLogMergedAction } from '../actions/quest-log'
 
 export type QuestLogState = QuestLogEntry[]
 
@@ -14,6 +14,7 @@ const questLogSlice = createSlice({
   initialState: [] as QuestLogState,
   reducers: {},
   extraReducers: (builder) => {
+    builder.addCase(createInfoQuestLogMergedAction, (_state, { payload }) => payload)
     builder.addCase(createInfoQuestLogAddAction, (state, { payload }) =>
       [payload, ...state].slice(0, QUEST_LOG_LIMIT),
     )

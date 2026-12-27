@@ -116,7 +116,7 @@ describe('resource log', () => {
     store.dispatch(material([1006, 1000, 1000, 1000, 10, 10, 10, 10], 2000))
 
     expect(entriesOf(store)).toEqual([
-      { time: 2000, source: 'other', delta: [6, 0, 0, 0, 0, 0, 0, 0] },
+      { time: 2000, since: 1000, source: 'other', delta: [6, 0, 0, 0, 0, 0, 0, 0] },
     ])
     expect(store.getState().info.resourceLog.latest?.delta[0]).toBe(3)
   })

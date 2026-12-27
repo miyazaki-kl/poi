@@ -1,7 +1,11 @@
 import type { Middleware } from 'redux'
 
 import { isMain } from 'views/env'
-import { markCloudQuestsChanged, startCloudSync } from 'views/services/cloud-sync'
+import {
+  markCloudLogsChanged,
+  markCloudQuestsChanged,
+  startCloudSync,
+} from 'views/services/cloud-sync'
 
 import type { RootState } from '../reducer-factory'
 
@@ -11,6 +15,9 @@ import {
   createAPIReqQuestClearitemgetResponseAction,
   createInfoQuestsApplyProgressAction,
 } from '../actions'
+import { createInfoExpeditionLogAddAction } from '../actions/expedition-log'
+import { createInfoQuestLogAddAction } from '../actions/quest-log'
+import { createInfoResourceLogAddAction } from '../actions/resource-log'
 
 /** Fetches the shared data when the admiral logs in, and notes what play changes. */
 export const cloudSyncMiddleware: Middleware<unknown, RootState> =
@@ -32,6 +39,12 @@ export const cloudSyncMiddleware: Middleware<unknown, RootState> =
       const changed =
         info.quests.records !== before.records || info.quests.activeQuests !== before.activeQuests
       if (memberId != null && changed) markCloudQuestsChanged(String(memberId))
+    } else if (
+      createInfoQuestLogAddAction.match(action) ||
+      createInfoResourceLogAddAction.match(action) ||
+      createInfoExpeditionLogAddAction.match(action)
+    ) {
+      markCloudLogsChanged()
     }
     return result
   }

@@ -426,7 +426,7 @@
   "export-Completed": "達成",
   "export-Claimed": "受取済",
   "Cloud sync": "クラウド同期",
-  "cloud-sync-description": "任務のカウント、受注中の任務、資源の履歴を、ほかのPCと共有します。いつも使っているPCを先に設定してください。",
+  "cloud-sync-description": "任務のカウント、受注中の任務、資源の履歴、各種ログを、ほかのPCと共有します。いつも使っているPCを先に設定してください。",
   "Worker URL": "Worker の URL",
   "Passphrase": "トークン",
   "Save and sync": "保存して同期",

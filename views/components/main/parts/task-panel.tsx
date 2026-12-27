@@ -89,6 +89,7 @@ interface Quest {
   api_category?: number
   api_progress_flag?: number
   api_state?: number
+  api_get_material?: number[]
 }
 
 function getIntentByProgress(quest: Quest | undefined): Intent {
@@ -219,6 +220,12 @@ const QuestDescription = styled.div`
   max-width: 25em;
 `
 
+const QuestRewards = styled.div`
+  border-top: 1px solid rgb(128 128 128 / 0.4);
+  margin-top: 6px;
+  padding-top: 4px;
+`
+
 const QualifyingFleets = styled.div`
   align-items: center;
   display: flex;
@@ -315,7 +322,9 @@ const TaskRowBase = ({
 
 const questPluginExtensionSelector = extensionSelectorFactory('poi-plugin-quest-info') as (
   state: RootState,
-) => { quests?: Record<number, { condition?: string; wiki_id?: string }> } | undefined
+) =>
+  | { quests?: Record<number, { condition?: string; wiki_id?: string; rewards?: string }> }
+  | undefined
 
 /*
   selects a "1, 2, 4" style string listing 1-based qualifying fleet indices,
@@ -393,6 +402,10 @@ const TaskRow = ({ idx, quest, colwidth }: { idx: number; quest: Quest; colwidth
     (state: RootState) => questPluginExtensionSelector(state)?.quests?.[quest.api_no]?.wiki_id,
   )
 
+  const rewards = useSelector(
+    (state: RootState) => questPluginExtensionSelector(state)?.quests?.[quest.api_no]?.rewards,
+  )
+
   // selects 1-based fleet indices listing qualifiying fleets.
   const qualifyingFleetsSelector = useMemo(
     () => makeQualifyingFleetsSelector(quest.api_no),
@@ -412,6 +425,11 @@ const TaskRow = ({ idx, quest, colwidth }: { idx: number; quest: Quest; colwidth
     : quest
       ? (quest.api_detail?.replace(/<br\s*\/?>/gi, '') ?? '')
       : '...'
+  // the game sends the materials; the items come only from the quest plugin's data
+  const materials = (quest.api_get_material ?? [])
+    .map((amount, i) => (amount > 0 ? `${t(`main:Material.${i}`)} ${amount}` : ''))
+    .filter(Boolean)
+    .join(' / ')
   const [count, required] = sumSubgoals(record)
   const progressIntent = record ? getIntentByPercent(count / required) : getIntentByProgress(quest)
   const progressLabel = record ? `${count} / ${required}` : progressLabelText(quest)
@@ -455,6 +473,13 @@ const TaskRow = ({ idx, quest, colwidth }: { idx: number; quest: Quest; colwidth
             </strong>
             <br />
             {questContent}
+            {(materials || rewards) && (
+              <QuestRewards>
+                <strong>{t('main:QuestRewards')}</strong>
+                {materials && <div>{materials}</div>}
+                {rewards && <div>{rewards}</div>}
+              </QuestRewards>
+            )}
           </QuestDescription>
         }
         rightLabel={progressLabel}

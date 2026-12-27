@@ -75826,7 +75826,8 @@ const getQuestState = (maybeLanguage) => {
 		const typedData = d;
 		return [apiNo, {
 			wiki_id: typedData.code,
-			condition: ["memo2" in typedData ? typedData.memo2 : void 0, typedData.desc].filter(Boolean).join(" | ")
+			condition: ["memo2" in typedData ? typedData.memo2 : void 0, typedData.desc].filter(Boolean).join(" | "),
+			rewards: typedData.rewards
 		}];
 	}));
 };

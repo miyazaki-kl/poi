@@ -8,3 +8,7 @@ export interface QuestLogEntry {
 }
 
 export const createInfoQuestLogAddAction = createAction<QuestLogEntry>('@@info.questLog@Add')
+
+/** The log after joining in the entries of another PC */
+export const createInfoQuestLogMergedAction =
+  createAction<QuestLogEntry[]>('@@info.questLog@Merged')
