@@ -1,11 +1,13 @@
 import type { RootState } from 'views/redux/reducer-factory'
 
+import path from 'path'
 import React, { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { styled } from 'styled-components'
 import { SlotitemIcon } from 'views/components/etc/icon'
 import { slotitemsDataSelectorFactory } from 'views/components/ship-parts/selector-factories'
+import { ALevel } from 'views/components/ship-parts/styled-components'
 import { equipIsAircraft } from 'views/utils/game-utils'
 
 import { Slotitems } from './slotitems'
@@ -47,6 +49,12 @@ const Line = styled.div`
       height: 14px;
     }
   }
+
+  .alv-img {
+    flex: none;
+    height: 13px;
+    margin: 0;
+  }
 `
 
 const Name = styled.span`
@@ -60,8 +68,9 @@ const Onslot = styled.span<{ $short: boolean }>`
 `
 
 /**
- * The equipment slots, one to a line: icon, name, and planes aboard. The reinforcement
- * expansion keeps the fleet tab's icon, beside the list.
+ * The equipment slots, one to a line: icon, name, proficiency, and planes aboard (over the
+ * capacity once some are lost). The reinforcement expansion keeps the fleet tab's icon,
+ * beside the list.
  */
 export const EquipNames = ({ shipId }: { shipId: number }) => {
   const { t } = useTranslation('resources')
@@ -79,12 +88,23 @@ export const EquipNames = ({ shipId }: { shipId: number }) => {
             : '-'
           const level = equip?.api_level ?? 0
           const text = level > 0 ? `${name} ★${level}` : name
+          const alv = equip?.api_alv ?? 0
+          const maxOnslot = api_maxeq?.[i] ?? 0
+          const short = (onslot ?? 0) < maxOnslot
           return (
             <Line key={i} title={text}>
               <SlotitemIcon className="slotitem-img" slotitemId={$equip?.api_type[3] ?? 0} />
               <Name>{text}</Name>
               {$equip && equipIsAircraft($equip) && (
-                <Onslot $short={(onslot ?? 0) < (api_maxeq?.[i] ?? 0)}>×{onslot}</Onslot>
+                <>
+                  {alv >= 1 && alv <= 7 && (
+                    <ALevel
+                      className="alv-img"
+                      src={path.join('assets', 'svg', 'reconstructed', 'airplane', `alv${alv}.svg`)}
+                    />
+                  )}
+                  <Onslot $short={short}>{short ? `${onslot}/${maxOnslot}` : `×${onslot}`}</Onslot>
+                </>
               )}
             </Line>
           )

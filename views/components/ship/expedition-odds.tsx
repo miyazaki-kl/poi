@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { createSelector } from 'reselect'
 import { styled } from 'styled-components'
+import { MaterialIcon } from 'views/components/etc/icon'
 import { PanelTitle } from 'views/components/etc/panel-title'
 import {
   LANDING_CRAFT_CAP,
@@ -98,6 +99,67 @@ const LandingCraft = styled.div`
   padding: 2px 4px;
 `
 
+const Rewards = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+`
+
+const Reward = styled.span<{ $color?: string }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: ${({ $color }) => $color};
+
+  img,
+  svg {
+    height: 16px;
+    width: 16px;
+  }
+`
+
+/** The material of an expedition's reward item, the furniture boxes have none */
+const itemMaterials: Record<number, number> = { 1: 6, 2: 5, 3: 7, 4: 8 }
+
+/** What a plain success brings home, and the items that may come with it */
+const Income = ({ income, items }: { income: number[]; items: (number[] | undefined)[] }) => {
+  const { t } = useTranslation(['main', 'resources'])
+  const $useitems = useSelector((state: RootState) => state.const?.$useitems)
+
+  return (
+    <Rewards>
+      {income.map((amount, i) =>
+        amount ? (
+          <Reward key={i}>
+            <MaterialIcon materialId={i + 1} />
+            {amount}
+          </Reward>
+        ) : null,
+      )}
+      {items.map((item, i) => {
+        const [id = 0, count = 0] = item ?? []
+        const name = $useitems?.[id]?.api_name
+        if (!count || !name) return null
+        // the second item is the one a great success is sure to bring
+        const title = t(i ? 'main:RewardOnGreatSuccess' : 'main:RewardByChance', {
+          name: t(`resources:${name}`),
+          count,
+        })
+        return (
+          <Reward key={i} title={title} $color={i ? '#f1c40f' : undefined}>
+            {itemMaterials[id] ? (
+              <MaterialIcon materialId={itemMaterials[id]} />
+            ) : (
+              t(`resources:${name}`)
+            )}
+            ×{count}
+          </Reward>
+        )
+      })}
+    </Rewards>
+  )
+}
+
 const Verdict = styled.span<{ $color?: string }>`
   color: ${({ $color }) => $color};
   opacity: ${({ $color }) => ($color ? 1 : 0.4)};
@@ -184,12 +246,16 @@ export const ExpeditionOdds = () => {
       <Table>
         <tbody>
           {listedExpeditions.map((expedition) => {
-            const { api_disp_no, api_name } = $missions?.[expedition.id] ?? {}
+            const { api_disp_no, api_name, api_win_item1, api_win_item2 } =
+              $missions?.[expedition.id] ?? {}
             if (!api_name) return null
             return (
               <tr key={expedition.id}>
                 <td>
                   {api_disp_no ?? expedition.id} {t(`resources:${api_name}`)}
+                </td>
+                <td>
+                  <Income income={expedition.income} items={[api_win_item1, api_win_item2]} />
                 </td>
                 <Cells result={checkExpedition(expedition, ships)} />
               </tr>

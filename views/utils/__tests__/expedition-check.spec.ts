@@ -78,6 +78,21 @@ describe('checkExpedition', () => {
   })
 })
 
+describe('listedExpeditions', () => {
+  it('carries the fuel, ammo, steel and bauxite of a plain success', () => {
+    expect(Object.fromEntries(listedExpeditions.map(({ id, income }) => [id, income]))).toEqual({
+      2: [0, 100, 30, 0],
+      5: [200, 200, 20, 20],
+      6: [0, 0, 0, 80],
+      9: [350, 0, 0, 0],
+      11: [0, 0, 0, 250],
+      21: [320, 270, 0, 0],
+      37: [0, 380, 270, 0],
+      38: [420, 0, 200, 0],
+    })
+  })
+})
+
 describe('landingCraft', () => {
   it('counts up to the cap', () => {
     expect(landingCraft([ship({ equips: [DAIHATSU, DAIHATSU, DAIHATSU] })])).toEqual({

@@ -56,15 +56,31 @@ export const FleetColumn = styled.div<{ $split?: boolean }>`
     min-height: 0;
     overflow: ${({ $split }) => ($split ? 'hidden' : 'visible')};
   }
+
+  .ship-view .ship-wrapper {
+    padding-bottom: 0;
+  }
+
+  .ship-view .ship-card {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
 `
 
-/* the odds take what they need, the log what is left */
+/*
+ * The odds take what they need, the log what is left. The odds continue the block of the fleet
+ * above, so the gap and the inner corners between the two are taken away.
+ */
 export const ExpeditionColumn = styled.div`
   display: flex;
   flex-direction: column;
   gap: 4px;
+  margin-top: -4px;
+  padding: 0 2px;
 
   > :first-child {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
     flex: 0 1 auto;
     min-height: 0;
     overflow: auto;

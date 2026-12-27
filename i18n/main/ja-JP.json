@@ -17,6 +17,8 @@
   "ExpeditionOdds": "遠征の見込み",
   "FleetOrdinal": "第{{fleetId}}艦隊",
   "OddsGreatSuccess": "大成功 {{rate}}%",
+  "RewardByChance": "{{name}} 最大{{count}}個(ランダム)",
+  "RewardOnGreatSuccess": "{{name}} 最大{{count}}個(大成功で確定)",
   "OddsSuccess": "成功",
   "OddsFailure": "不可",
   "Need flagshipLevel": "旗艦 Lv{{count}} 以上",

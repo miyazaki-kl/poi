@@ -17,6 +17,8 @@
   "ExpeditionOdds": "Expedition odds",
   "FleetOrdinal": "Fleet {{fleetId}}",
   "OddsGreatSuccess": "Great {{rate}}%",
+  "RewardByChance": "{{name}}, up to {{count}} (by chance)",
+  "RewardOnGreatSuccess": "{{name}}, up to {{count}} (sure on a great success)",
   "OddsSuccess": "Success",
   "OddsFailure": "No",
   "Need flagshipLevel": "Flagship Lv{{count}}+",
