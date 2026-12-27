@@ -12,7 +12,7 @@ const unreadable = new Set<string>()
 const listeners = new Set<() => void>()
 const empty: ResourceHistory = {}
 
-const isHistory = (value: unknown): value is ResourceHistory =>
+export const isHistory = (value: unknown): value is ResourceHistory =>
   typeof value === 'object' &&
   value !== null &&
   Object.values(value).every(
@@ -25,7 +25,7 @@ const isHistory = (value: unknown): value is ResourceHistory =>
       Array.isArray(day.last),
   )
 
-const load = (memberId: string): ResourceHistory => {
+export const getResourceHistory = (memberId: string): ResourceHistory => {
   let history = histories.get(memberId)
   if (!history) {
     try {
@@ -46,9 +46,13 @@ const load = (memberId: string): ResourceHistory => {
 }
 
 export const recordResourceHistory = (memberId: string, values: number[], time: number) => {
-  const history = load(memberId)
-  const next = recordResources(history, dateKey(time), values)
+  const history = getResourceHistory(memberId)
+  const next = recordResources(history, dateKey(time), values, time)
   if (next === history) return
+  replaceResourceHistory(memberId, next)
+}
+
+export const replaceResourceHistory = (memberId: string, next: ResourceHistory) => {
   histories.set(memberId, next)
   if (!unreadable.has(memberId)) {
     try {
@@ -62,7 +66,7 @@ export const recordResourceHistory = (memberId: string, values: number[], time: 
   listeners.forEach((listener) => listener())
 }
 
-const subscribe = (listener: () => void) => {
+export const subscribeResourceHistory = (listener: () => void) => {
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
@@ -70,4 +74,6 @@ const subscribe = (listener: () => void) => {
 }
 
 export const useResourceHistory = (memberId: string | undefined): ResourceHistory =>
-  useSyncExternalStore(subscribe, () => (memberId ? load(memberId) : empty))
+  useSyncExternalStore(subscribeResourceHistory, () =>
+    memberId ? getResourceHistory(memberId) : empty,
+  )

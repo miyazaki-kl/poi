@@ -382,5 +382,15 @@
   "export-Not accepted": "Not accepted",
   "export-In progress": "In progress",
   "export-Completed": "Completed",
-  "export-Claimed": "Claimed"
+  "export-Claimed": "Claimed",
+  "Cloud sync": "Cloud sync",
+  "cloud-sync-description": "Shares quest counts, accepted quests and resource history with your other PCs. Set up the PC you usually play on first.",
+  "Worker URL": "Worker URL",
+  "Passphrase": "Token",
+  "Save and sync": "Save and sync",
+  "cloud-sync-off": "Not set up",
+  "cloud-sync-waiting": "Syncs when you log in to the game",
+  "cloud-sync-syncing": "Syncing…",
+  "cloud-sync-done": "Synced at",
+  "cloud-sync-error": "Sync failed, will retry"
 }

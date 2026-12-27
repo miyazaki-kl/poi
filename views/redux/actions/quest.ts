@@ -1,6 +1,6 @@
 import { createAction } from '@reduxjs/toolkit'
 
-import type { QuestGoalTable } from '../info/quests/types'
+import type { ActiveQuest, QuestGoalTable, QuestRecord } from '../info/quests/types'
 
 export const createInfoResourcesApplyDeltaAction = createAction<{ delta: number[] }>(
   '@@info.resources@ApplyDelta',
@@ -80,6 +80,14 @@ export const createInfoQuestsGoalsUpdatedAction = createAction<{
   /** fcd version of `delivered`, so a payload older than this build can be ignored */
   version?: string
 }>('@@info.quests@GoalsUpdated')
+
+/** Another PC's quest counts and accepted quests, taken over from the cloud. */
+export const createInfoQuestsCloudAppliedAction = createAction<{
+  records: Record<string, QuestRecord>
+  activeQuests: Record<string, ActiveQuest>
+  /** When the other PC took this snapshot, for the resets passed since. */
+  savedAt: number
+}>('@@info.quests@CloudApplied')
 
 export type InfoQuestsDailyRefreshAction = ReturnType<typeof createInfoQuestsDailyRefreshAction>
 export type InfoQuestsApplyProgressAction = ReturnType<typeof createInfoQuestsApplyProgressAction>

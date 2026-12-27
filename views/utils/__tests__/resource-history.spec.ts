@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { dateKey, recordResources, resourceBaseline } from '../resource-history'
+import {
+  dateKey,
+  mergeResourceHistory,
+  recordResources,
+  resourceBaseline,
+} from '../resource-history'
 
 describe('resource history', () => {
   it('names a day after the local date', () => {
@@ -35,5 +40,30 @@ describe('resource history', () => {
 
   it('has nothing to compare with while the history is empty', () => {
     expect(resourceBaseline({}, '2026-01-05')).toBeUndefined()
+  })
+})
+
+describe('mergeResourceHistory', () => {
+  const local = {
+    '2026-01-05': { first: [1], last: [2], at: 10 },
+    '2026-01-06': { first: [5], last: [6], at: 30 },
+  }
+  const cloud = {
+    '2026-01-04': { first: [0], last: [0], at: 1 },
+    '2026-01-05': { first: [3], last: [4], at: 20 },
+    '2026-01-06': { first: [7], last: [8], at: 25 },
+  }
+
+  it('keeps every day, the newer latest amounts and the first ones of the cloud', () => {
+    expect(mergeResourceHistory(local, cloud)).toEqual({
+      '2026-01-04': { first: [0], last: [0], at: 1 },
+      '2026-01-05': { first: [3], last: [4], at: 20 },
+      '2026-01-06': { first: [7], last: [6], at: 30 },
+    })
+  })
+
+  it('changes nothing when joined again', () => {
+    const merged = mergeResourceHistory(local, cloud)
+    expect(mergeResourceHistory(merged, merged)).toEqual(merged)
   })
 })

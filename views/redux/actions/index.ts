@@ -9,6 +9,7 @@ export {
   createInfoQuestsDailyRefreshAction,
   createInfoQuestsApplyProgressAction,
   createInfoQuestsGoalsUpdatedAction,
+  createInfoQuestsCloudAppliedAction,
 } from './quest'
 
 export type {

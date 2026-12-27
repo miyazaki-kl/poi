@@ -2,6 +2,8 @@
 export interface ResourceDay {
   first: number[]
   last: number[]
+  /** When `last` was seen, to tell which of two PCs is newer. */
+  at?: number
 }
 
 /** Keyed by local date, `YYYY-MM-DD`. Two snapshots a day keep years of history small. */
@@ -18,10 +20,29 @@ export const recordResources = (
   history: ResourceHistory,
   date: string,
   values: number[],
+  at?: number,
 ): ResourceHistory => {
   const day = history[date]
   if (day && values.every((value, i) => value === day.last[i])) return history
-  return { ...history, [date]: { first: day?.first ?? values, last: values } }
+  const next = { first: day?.first ?? values, last: values, ...(at !== undefined && { at }) }
+  return { ...history, [date]: next }
+}
+
+/**
+ * Joins this PC's history with the cloud's: every day of both, the newer latest amounts, and
+ * the cloud's first ones, which were seen before this PC sent anything.
+ */
+export const mergeResourceHistory = (
+  local: ResourceHistory,
+  cloud: ResourceHistory,
+): ResourceHistory => {
+  const merged = { ...local }
+  for (const [date, theirs] of Object.entries(cloud)) {
+    const mine = local[date]
+    const newer = mine && (mine.at ?? 0) > (theirs.at ?? 0) ? mine : theirs
+    merged[date] = { ...newer, first: theirs.first }
+  }
+  return merged
 }
 
 /**
