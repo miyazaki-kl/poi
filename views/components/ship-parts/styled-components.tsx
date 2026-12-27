@@ -135,10 +135,12 @@ export const ShipItem = styled.div.withConfig({
     // short horizontal supply gauges and a stopped HP bar leave room for the equipment names
     const hpWidth = wideSupply ? 'minmax(60px, 140px)' : 'minmax(60px, 4fr)'
     const fbWidth = isLBAC ? 0 : wideSupply ? '64px' : '16px'
+    // the wide fleet cards stack the cond over fuel and ammo, which leaves its column empty
+    const condWidth = wideSupply && avatar ? 0 : '54px'
     return css`
       grid-template-columns:
         ${avatarWidth} ${nameWidth} ${hpWidth}
-        18px 54px ${fbWidth} 192px ${wideSupply ? 'minmax(0, 1fr)' : ''};
+        18px ${condWidth} ${fbWidth} 192px ${wideSupply ? 'minmax(0, 1fr)' : ''};
       grid-template-rows: 16px 10px 16px 16px;
       column-gap: 6px;
     `

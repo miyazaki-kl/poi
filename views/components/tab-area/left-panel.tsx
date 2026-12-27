@@ -17,7 +17,6 @@ import { KiraList } from '../kira'
 import * as MAIN_VIEW from '../main'
 import { icon as settingsIcon, name as settingsName, SETTINGS_TAB_KEY } from '../settings/metadata'
 import * as SHIP_VIEW from '../ship'
-import { ExpeditionLog } from '../ship/expedition-log'
 import { ExpeditionOdds } from '../ship/expedition-odds'
 import { LogPanel } from '../ship/log-panel'
 import * as TRAINING_VIEW from '../training'
@@ -323,7 +322,6 @@ export const LeftPanel = ({
                   </div>
                   <ExpeditionColumn>
                     <ExpeditionOdds />
-                    <ExpeditionLog />
                   </ExpeditionColumn>
                 </FleetColumn>
                 <KiraColumn $split>

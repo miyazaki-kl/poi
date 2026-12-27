@@ -26,7 +26,6 @@ export const useAutoSwitch = ({ plugins, selectTab }: UseAutoSwitchOptions) => {
       if (config.get('poi.autoswitch.main', true)) {
         if (
           [
-            '/kcsapi/api_port/port',
             '/kcsapi/api_get_member/ndock',
             '/kcsapi/api_get_member/kdock',
             '/kcsapi/api_get_member/questlist',

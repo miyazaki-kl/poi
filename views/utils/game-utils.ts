@@ -964,3 +964,6 @@ export const LBAC_STATUS_AVATAR_COLOR: Record<AirbaseActionKind, string> = {
   [AirbaseActionKind.Retreat]: shipAvatarColor.BLUE,
   [AirbaseActionKind.Rest]: shipAvatarColor.GREEN,
 }
+
+/** Fuel, ammo, steel and bauxite stop recovering by themselves here */
+export const naturalRegenCap = (admiralLevel: number) => 750 + admiralLevel * 250
