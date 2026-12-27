@@ -1,6 +1,7 @@
 // Success requirements and great success rates of the expeditions worth listing.
 // The conditions follow poi-plugin-ezexped (MIT, https://github.com/Javran/poi-plugin-ezexped),
-// the great success rates the estimates on https://en.kancollewiki.net/Expedition.
+// the great success rates the estimates on https://en.kancollewiki.net/Expedition,
+// the incomes those of poi-plugin-ezexped's exped-extra-info.json.
 
 export interface ExpeditionShip {
   shipId: number
@@ -35,6 +36,8 @@ type Compositions = Partial<Record<ShipKind, number>>[]
 
 interface Expedition {
   id: number
+  /** Fuel, ammo, steel and bauxite of a plain success; the master data does not carry them */
+  income: [number, number, number, number]
   flagshipLevel: number
   shipCount: number
   levelSum?: number
@@ -54,13 +57,14 @@ const escorts: Compositions = [
 ]
 
 export const listedExpeditions: Expedition[] = [
-  { id: 2, flagshipLevel: 2, shipCount: 4 },
-  { id: 5, flagshipLevel: 3, shipCount: 4, compositions: escorts },
-  { id: 6, flagshipLevel: 4, shipCount: 4 },
-  { id: 9, flagshipLevel: 3, shipCount: 4, compositions: escorts },
-  { id: 11, flagshipLevel: 6, shipCount: 4, compositions: [{ DDorDE: 2 }] },
+  { id: 2, income: [0, 100, 30, 0], flagshipLevel: 2, shipCount: 4 },
+  { id: 5, income: [200, 200, 20, 20], flagshipLevel: 3, shipCount: 4, compositions: escorts },
+  { id: 6, income: [0, 0, 0, 80], flagshipLevel: 4, shipCount: 4 },
+  { id: 9, income: [350, 0, 0, 0], flagshipLevel: 3, shipCount: 4, compositions: escorts },
+  { id: 11, income: [0, 0, 0, 250], flagshipLevel: 6, shipCount: 4, compositions: [{ DDorDE: 2 }] },
   {
     id: 21,
+    income: [320, 270, 0, 0],
     flagshipLevel: 15,
     shipCount: 5,
     levelSum: 30,
@@ -70,6 +74,7 @@ export const listedExpeditions: Expedition[] = [
   },
   {
     id: 37,
+    income: [0, 380, 270, 0],
     flagshipLevel: 50,
     shipCount: 6,
     levelSum: 200,
@@ -80,6 +85,7 @@ export const listedExpeditions: Expedition[] = [
   },
   {
     id: 38,
+    income: [420, 0, 200, 0],
     flagshipLevel: 65,
     shipCount: 6,
     levelSum: 240,
