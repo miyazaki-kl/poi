@@ -10,6 +10,7 @@ import type { EquipsState } from './equips'
 import type { ExpeditionLogState } from './expedition-log'
 import type { FleetsState } from './fleets'
 import type { MapsState } from './maps'
+import type { NosakiTimerState } from './nosaki-timer'
 import type { PresetsState } from './presets'
 import type { QuestLogState } from './quest-log'
 import type { QuestsState } from './quests'
@@ -30,6 +31,7 @@ import { reducer as equips } from './equips'
 import { reducer as expeditionLog } from './expedition-log'
 import { reducer as fleets } from './fleets'
 import { reducer as maps } from './maps'
+import { reducer as nosakiTimer } from './nosaki-timer'
 import { reducer as presets } from './presets'
 import { reducer as questLog } from './quest-log'
 import { reducer as quests } from './quests'
@@ -58,6 +60,7 @@ export interface InfoState {
   questLog: QuestLogState
   resourceLog: ResourceLogState
   anchorageRepair: AnchorageRepairState
+  nosakiTimer: NosakiTimerState
 }
 
 export const reducer = reduceReducers(
@@ -89,5 +92,6 @@ export const reducer = reduceReducers(
     questLog,
     resourceLog,
     anchorageRepair,
+    nosakiTimer,
   }),
 )

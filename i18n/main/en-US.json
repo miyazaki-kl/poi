@@ -1,6 +1,8 @@
 {
   "AnchorageRepair": "Anchorage Repair",
   "AnchorageRepairReady": "Return to port to heal",
+  "NosakiSupply": "Nosaki Supply",
+  "NosakiSupplyReady": "Return to port to cheer up the fleet",
   "RegenCap": "Regen cap {{cap}}",
   "Overview": "Overview",
   "Empty": "Empty",

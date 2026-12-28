@@ -37,6 +37,7 @@ const emptyInfo: InfoState = {
   questLog: [],
   resourceLog: { entries: [] },
   anchorageRepair: { since: 0 },
+  nosakiTimer: { since: 0 },
 }
 
 // A real port capture through the info reducer, and real api_start2 master data.

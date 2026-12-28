@@ -26,6 +26,7 @@ import {
 } from 'views/components/etc/styled-components'
 import { CountdownTimer } from 'views/components/main/parts/countdown-timer'
 import { AnchorageTimer } from 'views/components/ship-parts/anchorage-timer'
+import { NosakiTimer } from 'views/components/ship-parts/nosaki-timer'
 import { getStore } from 'views/create-store'
 import { ROOT } from 'views/env'
 import i18next from 'views/env-parts/i18next'
@@ -729,8 +730,9 @@ export const FleetStat = memo(({ fleetId, isMini, isMainView = false }: FleetSta
                 <> {t('main:UntilAllCond', { cond: condTarget })}</>
               )}
             </span>
-            {/* one timer serves every fleet, so only the first fleet's line carries it */}
+            {/* each timer serves every fleet, so only the first fleet's line carries them */}
             {fleetId === 0 && <AnchorageTimer />}
+            {fleetId === 0 && <NosakiTimer />}
             {(combined?.heavilyDamaged ?? heavilyDamaged) > 0 && (
               <DamageAlert className="fleet-damage-alert">
                 <Icon icon="warning-sign" size={12} />

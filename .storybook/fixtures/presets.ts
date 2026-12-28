@@ -354,6 +354,7 @@ const baseState: Partial<RootState> = {
     questLog: [],
     resourceLog: { entries: [] },
     anchorageRepair: { since: 0 },
+    nosakiTimer: { since: 0 },
   },
   sortie: {
     combinedFlag: 0,

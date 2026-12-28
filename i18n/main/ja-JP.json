@@ -1,6 +1,8 @@
 {
   "AnchorageRepair": "泊地修理",
   "AnchorageRepairReady": "母港に戻ると回復します",
+  "NosakiSupply": "野埼給糧",
+  "NosakiSupplyReady": "母港に戻ると疲労が回復します",
   "RegenCap": "回復上限 {{cap}}",
   "Overview": "一覧",
   "Empty": "未使用",
