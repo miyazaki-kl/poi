@@ -158,6 +158,13 @@ const questsSlice = createSlice({
           }
         })
 
+        if (String(action.payload.postBody.api_tab_id) === '0') {
+          const ids = (body.api_list || []).flatMap((quest) =>
+            quest && typeof quest === 'object' && quest.api_no != null ? [quest.api_no] : [],
+          )
+          state.fullList = { ids, time: now }
+        }
+
         state.activeNum = activeNum
         state.records = records
         state.activeQuests = limitActiveQuests(activeQuests, activeNum)
