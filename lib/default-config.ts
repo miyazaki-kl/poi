@@ -258,6 +258,8 @@ interface Poi {
   webview: PoiWebview
   training: PoiTraining
   kira: PoiKira
+  // No default value: unlocked equipment is listed.
+  inventory?: { lockedOnly?: boolean }
   layout: PoiLayout
   // No default value: a missing layout means the classic bar.
   control?: PoiControl
