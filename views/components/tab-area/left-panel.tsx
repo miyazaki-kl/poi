@@ -13,6 +13,7 @@ import { getPluginDisplayIcon } from 'views/services/plugin-manager/display'
 import type { PluginWindowWrapHandle } from './plugin-window-wrapper'
 import type { TabContentsUnionHandle } from './tab-contents-union'
 
+import * as INVENTORY_VIEW from '../inventory'
 import { KiraList } from '../kira'
 import * as MAIN_VIEW from '../main'
 import { icon as settingsIcon, name as settingsName, SETTINGS_TAB_KEY } from '../settings/metadata'
@@ -44,7 +45,7 @@ import { TabContentsUnion } from './tab-contents-union'
 import { isPluginTab } from './tab-keys'
 import { usePluginDrawer } from './use-plugin-drawer'
 
-/** Tabs between the overview and settings, which makes five with the overview */
+/** Tabs between the inventory and settings */
 const DIRECT_TABS = 4
 
 const emptyList: string[] = []
@@ -202,6 +203,7 @@ export const LeftPanel = ({
   ))
 
   const overviewLabel = t('main:Overview')
+  const inventoryLabel = t('main:Inventory')
   const settingsLabel = t('setting:Settings')
   const trainingLabel = t('main:TrainingPlan')
   // Overview (with the fleet below it) first. The single layout follows them with the plugin tab and its drawer
@@ -224,6 +226,14 @@ export const LeftPanel = ({
           icon={<NavIcon icon={MAIN_VIEW.icon} label={overviewLabel} iconOnly={iconOnly} />}
         >
           <span className="poi-nav-label">{MAIN_VIEW.displayName}</span>
+        </Tab>
+        <Tab
+          key={INVENTORY_VIEW.name}
+          id={INVENTORY_VIEW.name}
+          aria-label={inventoryLabel}
+          icon={<NavIcon icon={INVENTORY_VIEW.icon} label={inventoryLabel} iconOnly={iconOnly} />}
+        >
+          <span className="poi-nav-label">{INVENTORY_VIEW.displayName}</span>
         </Tab>
         {directTabs.map((id) => {
           if (id === TRAINING_VIEW.name) {
@@ -330,6 +340,13 @@ export const LeftPanel = ({
                 </KiraColumn>
               </FleetSection>
             </MainViewTabpane>
+            <PoiAppTabpane
+              id={INVENTORY_VIEW.name}
+              className="inventory-view poi-app-tabpane"
+              key={INVENTORY_VIEW.name}
+            >
+              <INVENTORY_VIEW.reactClass />
+            </PoiAppTabpane>
             <PoiAppTabpane
               id={TRAINING_VIEW.name}
               className="training-view poi-app-tabpane"

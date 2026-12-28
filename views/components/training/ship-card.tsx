@@ -16,14 +16,14 @@ import {
   ShipSubText,
 } from '../ship-parts/styled-components'
 
-/** The left end of a fleet row under the game view: avatar, level, name and next level. */
+/** A shorter take on the left end of a fleet row: avatar, level, name and next level. */
 const Card = styled.div<{ $avatar: boolean }>`
   display: grid;
   grid-template-columns: ${({ $avatar }) => ($avatar ? '70px' : 0)} 150px;
-  grid-template-rows: 16px 10px 16px 28px;
+  grid-template-rows: 14px 8px 10px 14px;
   column-gap: 6px;
   align-items: center;
-  padding: 3px 0 0 3px;
+  line-height: 1.2;
 `
 
 export const TrainingShipCard = ({ shipId }: { shipId: number }) => {
@@ -45,7 +45,7 @@ export const TrainingShipCard = ({ shipId }: { shipId: number }) => {
           <ShipAvatar
             mstId={$ship?.api_id ?? -1}
             isDamaged={(ship?.api_nowhp ?? 0) * 2 <= (ship?.api_maxhp ?? 1)}
-            height={70}
+            height={46}
             useDefaultBG={false}
             useFixedWidth={false}
           />

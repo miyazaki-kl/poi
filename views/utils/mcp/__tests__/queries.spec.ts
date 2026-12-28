@@ -64,6 +64,7 @@ const emptyInfo: InfoState = {
   questLog: [],
   resourceLog: { entries: [] },
   anchorageRepair: { since: 0 },
+  nosakiTimer: { since: 0 },
 }
 
 // Real port, ndock and kdock captures run through the info reducer.

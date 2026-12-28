@@ -42,6 +42,7 @@ const emptyInfo: InfoState = {
   questLog: [],
   resourceLog: { entries: [] },
   anchorageRepair: { since: 0 },
+  nosakiTimer: { since: 0 },
 }
 
 const sortie: SortieState = {

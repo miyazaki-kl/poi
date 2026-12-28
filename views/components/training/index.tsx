@@ -32,6 +32,12 @@ const PlanTable = styled(HTMLTable)`
     vertical-align: middle !important;
   }
 
+  /* tighter than compact, so that a ship takes as little height as possible */
+  &&& td {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+
   /* the table layout is fixed, so the card's column has to be named */
   th.ship {
     width: 252px;

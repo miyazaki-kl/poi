@@ -24,6 +24,7 @@ import { faAngleLeft } from '@fortawesome/free-solid-svg-icons/faAngleLeft'
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons/faAngleRight'
 import { faAnglesUp } from '@fortawesome/free-solid-svg-icons/faAnglesUp'
 import { faAngleUp } from '@fortawesome/free-solid-svg-icons/faAngleUp'
+import { faArchive } from '@fortawesome/free-solid-svg-icons/faArchive'
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons/faArrowRight'
 import { faArrowsRotate } from '@fortawesome/free-solid-svg-icons/faArrowsRotate'
 import { faBan } from '@fortawesome/free-solid-svg-icons/faBan'
@@ -144,6 +145,7 @@ const CORE_ICONS: IconDefinition[] = [
   faQq,
   faWeibo,
   faAnchor,
+  faArchive,
   faBatteryThreeQuarters,
   faBook,
   faCalculator,

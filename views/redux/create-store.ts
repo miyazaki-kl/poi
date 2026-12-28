@@ -21,6 +21,7 @@ import { anchorageRepairMiddleware } from './middlewares/anchorage-repair'
 import { cloudSyncMiddleware } from './middlewares/cloud-sync'
 import { equipsCrossSliceMiddleware } from './middlewares/equips-cross-slice'
 import { expeditionLogMiddleware } from './middlewares/expedition-log'
+import { nosakiTimerMiddleware } from './middlewares/nosaki-timer'
 import { questGoalsFcdMiddleware } from './middlewares/quest-goals-fcd'
 import { questLogMiddleware } from './middlewares/quest-log'
 import { questsCrossSliceMiddleware } from './middlewares/quests-cross-slice'
@@ -121,6 +122,7 @@ export const store: Store<RootState> = createStore(
       expeditionLogMiddleware,
       questLogMiddleware,
       anchorageRepairMiddleware,
+      nosakiTimerMiddleware,
       cloudSyncMiddleware,
     ),
   ),
