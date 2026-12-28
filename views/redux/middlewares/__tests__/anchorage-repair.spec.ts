@@ -67,10 +67,12 @@ describe('anchorage repair middleware', () => {
     expect(since(store)).toBe(1000 + ANCHORAGE_REPAIR_INTERVAL)
   })
 
-  it('does not start for a repair ship leading the second fleet', () => {
+  it('starts for a repair ship leading the second fleet', () => {
     const store = makeStore(2, 1)
     store.dispatch(port(1000))
-    expect(since(store)).toBe(0)
+    expect(since(store)).toBe(1000)
+    expect(canAnchorageRepair(store.getState(), 0)).toBe(false)
+    expect(canAnchorageRepair(store.getState(), 1)).toBe(true)
   })
 
   it('does not start while the flagship is moderately damaged', () => {

@@ -95,7 +95,13 @@ describe('nosaki timer middleware', () => {
     ['orange fatigued', { api_cond: 29 }],
     ['short of supplies', { api_fuel: 9 }],
   ])('cannot supply while %s', (_case, nosaki) => {
-    expect(canNosakiSupply(makeStore([1], [], nosaki).getState())).toBe(false)
-    expect(canNosakiSupply(makeStore([1], []).getState())).toBe(true)
+    expect(canNosakiSupply(makeStore([1], [], nosaki).getState(), 0)).toBe(false)
+    expect(canNosakiSupply(makeStore([1], []).getState(), 0)).toBe(true)
+  })
+
+  it('supplies only the fleet she is in', () => {
+    const state = makeStore([2], [1]).getState()
+    expect(canNosakiSupply(state, 0)).toBe(false)
+    expect(canNosakiSupply(state, 1)).toBe(true)
   })
 })
