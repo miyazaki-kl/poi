@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { filterKiraShips, type KiraFilter } from '../kira'
+import { filterExpeditionShips, filterKiraShips, type KiraFilter } from '../kira'
 
 const filter: KiraFilter = {
   types: ['de', 'dd', 'cl', 'ss'],
@@ -50,5 +50,41 @@ describe('filterKiraShips', () => {
     expect(idsOf({ sort: 'lvDesc' })).toEqual([1, 6, 2, 7])
     expect(idsOf({ sort: 'condDesc' })).toEqual([2, 7, 6, 1])
     expect(idsOf({ sort: 'type' })).toEqual([7, 1, 2, 6])
+  })
+})
+
+describe('filterExpeditionShips', () => {
+  const expeditionEntries = [
+    entry(1, 16, { api_cond: 50 }),
+    entry(2, 2),
+    entry(3, 2, { api_cond: 49 }),
+    entry(4, 16),
+  ].map(({ ship, stype }) => ({ stype, ship: { ...ship, api_ship_id: ship.api_id + 100 } }))
+
+  const idsOf = (
+    changes: Partial<KiraFilter & { kiraOnly: boolean }> = {},
+    onExpedition: number[] = [],
+  ) =>
+    filterExpeditionShips(
+      expeditionEntries,
+      { ...filter, types: ['daihatsu', 'dd'], kiraOnly: false, ...changes },
+      new Set(onExpedition),
+      (shipMstId) => shipMstId === 101 || shipMstId === 103,
+    ).map(({ ship }) => ship.api_id)
+
+  it('should include ships that match a selected type or can equip Daihatsu when selected', () => {
+    expect(idsOf({ types: ['daihatsu'] })).toEqual([1, 3])
+    expect(idsOf({ types: ['dd'] })).toEqual([2, 3])
+    expect(idsOf()).toEqual([1, 2, 3])
+  })
+
+  it('should list only sparkling ships when kiraOnly is enabled', () => {
+    expect(idsOf({ kiraOnly: true })).toEqual([1, 2])
+    expect(idsOf({ kiraOnly: false })).toEqual([1, 2, 3])
+  })
+
+  it('should hide ships on an expedition only when asked to', () => {
+    expect(idsOf({}, [1])).toEqual([2, 3])
+    expect(idsOf({ excludeExpedition: false }, [1])).toEqual([1, 2, 3])
   })
 })
