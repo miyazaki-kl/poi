@@ -57,4 +57,8 @@ describe('quest list', () => {
     expect(state.questList?.[202]?.claimed).toBe(true)
     expect(state.questList?.[201]?.claimed).toBeUndefined()
   })
+
+  it('remembers what the "all" tab listed', () => {
+    expect(reducer(undefined, questlist).fullList?.ids).toEqual([201, 202])
+  })
 })

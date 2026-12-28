@@ -16,6 +16,7 @@ import type { TabContentsUnionHandle } from './tab-contents-union'
 import * as INVENTORY_VIEW from '../inventory'
 import { KiraList } from '../kira'
 import * as MAIN_VIEW from '../main'
+import * as QUEST_TREE_VIEW from '../quest-tree'
 import { icon as settingsIcon, name as settingsName, SETTINGS_TAB_KEY } from '../settings/metadata'
 import * as SHIP_VIEW from '../ship'
 import { ExpeditionOdds } from '../ship/expedition-odds'
@@ -204,6 +205,7 @@ export const LeftPanel = ({
 
   const overviewLabel = t('main:Overview')
   const inventoryLabel = t('main:Inventory')
+  const questTreeLabel = t('main:QuestTree')
   const settingsLabel = t('setting:Settings')
   const trainingLabel = t('main:TrainingPlan')
   // Overview (with the fleet below it) first. The single layout follows them with the plugin tab and its drawer
@@ -234,6 +236,14 @@ export const LeftPanel = ({
           icon={<NavIcon icon={INVENTORY_VIEW.icon} label={inventoryLabel} iconOnly={iconOnly} />}
         >
           <span className="poi-nav-label">{INVENTORY_VIEW.displayName}</span>
+        </Tab>
+        <Tab
+          key={QUEST_TREE_VIEW.name}
+          id={QUEST_TREE_VIEW.name}
+          aria-label={questTreeLabel}
+          icon={<NavIcon icon={QUEST_TREE_VIEW.icon} label={questTreeLabel} iconOnly={iconOnly} />}
+        >
+          <span className="poi-nav-label">{QUEST_TREE_VIEW.displayName}</span>
         </Tab>
         {directTabs.map((id) => {
           if (id === TRAINING_VIEW.name) {
@@ -346,6 +356,13 @@ export const LeftPanel = ({
               key={INVENTORY_VIEW.name}
             >
               <INVENTORY_VIEW.reactClass />
+            </PoiAppTabpane>
+            <PoiAppTabpane
+              id={QUEST_TREE_VIEW.name}
+              className="quest-tree-view poi-app-tabpane"
+              key={QUEST_TREE_VIEW.name}
+            >
+              <QUEST_TREE_VIEW.reactClass />
             </PoiAppTabpane>
             <PoiAppTabpane
               id={TRAINING_VIEW.name}

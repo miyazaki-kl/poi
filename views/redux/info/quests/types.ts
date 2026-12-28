@@ -136,6 +136,8 @@ export interface SeenQuest {
 export interface QuestsState {
   /** Missing from a store cache written before it existed. */
   questList?: Record<string | number, SeenQuest>
+  /** What the quest screen's "all" tab last listed: every quest open at that time. */
+  fullList?: { ids: number[]; time: number }
   records: Record<string | number, QuestRecord>
   activeQuests: Record<string | number, ActiveQuest>
   questGoals: Record<string | number, QuestGoal>

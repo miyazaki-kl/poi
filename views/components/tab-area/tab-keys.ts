@@ -2,4 +2,6 @@ import { SETTINGS_TAB_KEY } from '../settings/metadata'
 
 /** Every tab key that is not one of poi's own views names a plugin. */
 export const isPluginTab = (key: string): boolean =>
-  !['main-view', 'inventory-view', 'training-view', SETTINGS_TAB_KEY].includes(key)
+  !['main-view', 'inventory-view', 'quest-tree-view', 'training-view', SETTINGS_TAB_KEY].includes(
+    key,
+  )
