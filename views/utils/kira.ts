@@ -18,6 +18,8 @@ export const KIRA_TYPE_GROUPS = [
   { key: 'other', stypes: [15, 16, 17, 19, 20, 22] },
 ]
 
+export const EXPEDITION_TYPES = ['daihatsu', 'cl', 'dd', 'de', 'ss']
+
 export const KIRA_SORTS = ['lvAsc', 'lvDesc', 'condDesc', 'condAsc', 'type'] as const
 
 export type KiraSort = (typeof KIRA_SORTS)[number]
@@ -62,6 +64,7 @@ export const filterKiraShips = <T extends KiraShip, E extends KiraEntry<T>>(
   filter: KiraFilter,
   onExpedition: Set<number>,
   matchesCond: (cond: number) => boolean = (cond) => cond >= KIRA_COND,
+  matchesAdditionalType: (entry: E) => boolean = () => false,
 ): E[] => {
   const stypes = new Set(
     KIRA_TYPE_GROUPS.filter(({ key }) => filter.types.includes(key)).flatMap(
@@ -69,12 +72,13 @@ export const filterKiraShips = <T extends KiraShip, E extends KiraEntry<T>>(
     ),
   )
   return entries
-    .filter(({ ship, stype }) => {
+    .filter((entry) => {
+      const { ship, stype } = entry
       const married = (ship.api_lv ?? 0) >= 100
       const locked = ship.api_locked === 1
       return (
         matchesCond(ship.api_cond ?? 0) &&
-        stypes.has(stype) &&
+        (stypes.has(stype) || matchesAdditionalType(entry)) &&
         !(filter.excludeExpedition && onExpedition.has(ship.api_id)) &&
         (filter.lock === 'all' || locked === (filter.lock === 'locked')) &&
         (filter.marriage === 'all' || married === (filter.marriage === 'married'))
@@ -86,4 +90,21 @@ export const filterKiraShips = <T extends KiraShip, E extends KiraEntry<T>>(
         byLevel(a, b) ||
         a.ship.api_id - b.ship.api_id,
     )
+}
+
+export const filterExpeditionShips = <E extends KiraEntry<KiraShip & { api_ship_id: number }>>(
+  entries: E[],
+  filter: KiraFilter & { kiraOnly: boolean },
+  onExpedition: Set<number>,
+  canEquipDaihatsu: (shipMstId: number) => boolean,
+): E[] => {
+  const types = EXPEDITION_TYPES.filter((type) => filter.types.includes(type))
+  const includeDaihatsu = types.includes('daihatsu')
+  return filterKiraShips(
+    entries,
+    { ...filter, types },
+    onExpedition,
+    (cond) => !filter.kiraOnly || cond >= KIRA_COND,
+    ({ ship }) => includeDaihatsu && canEquipDaihatsu(ship.api_ship_id),
+  )
 }

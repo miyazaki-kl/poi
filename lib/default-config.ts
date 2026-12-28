@@ -243,7 +243,7 @@ interface PoiKira {
   marriage: 'all' | 'married' | 'unmarried'
   sort: 'lvAsc' | 'lvDesc' | 'condDesc' | 'condAsc' | 'type'
   // No default value: the sparkling ships show first.
-  tab?: 'kira' | 'nosaki'
+  tab?: 'kira' | 'nosaki' | 'expedition'
 }
 
 interface PoiTraining {
@@ -263,6 +263,7 @@ interface Poi {
   kira: PoiKira
   // No default value: every ship 野埼 can cheer up is listed.
   nosakiList?: Omit<PoiKira, 'tab'> & { narrow: boolean }
+  expeditionList?: Omit<PoiKira, 'tab'> & { kiraOnly: boolean }
   // No default value: unlocked equipment is listed.
   inventory?: { lockedOnly?: boolean }
   layout: PoiLayout

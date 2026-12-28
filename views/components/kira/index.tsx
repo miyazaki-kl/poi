@@ -1,7 +1,7 @@
 import type { RootState } from 'views/redux/reducer-factory'
 import type { KiraFilter } from 'views/utils/kira'
 
-import { Card, SegmentedControl, Tag } from '@blueprintjs/core'
+import { Card, Checkbox, SegmentedControl, Tag } from '@blueprintjs/core'
 import React, { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
@@ -20,6 +20,8 @@ import { CondPill } from 'views/components/ship-parts/gauges'
 import { config } from 'views/env'
 import { selectShipAvatarColor } from 'views/utils/game-utils'
 import {
+  EXPEDITION_TYPES,
+  filterExpeditionShips,
   filterKiraShips,
   KIRA_SORTS,
   KIRA_TYPE_GROUPS,
@@ -27,6 +29,7 @@ import {
   NOSAKI_TARGET_COND,
 } from 'views/utils/kira'
 import {
+  canEquipDaihatsuSelector,
   constSelector,
   fcdShipTagColorSelector,
   fleetsSelector,
@@ -49,6 +52,13 @@ const defaultNosakiFilter: KiraFilter & { narrow: boolean } = {
   lock: 'all',
   marriage: 'all',
   narrow: false,
+}
+
+const defaultExpeditionFilter: KiraFilter & { kiraOnly: boolean } = {
+  ...defaultFilter,
+  types: ['daihatsu'],
+  marriage: 'all',
+  kiraOnly: false,
 }
 
 const Panel = styled(Card)`
@@ -101,6 +111,7 @@ export const KiraList = () => {
   const ships = useSelector(shipsSelector)
   const { $ships } = useSelector(constSelector)
   const fleets = useSelector(fleetsSelector)
+  const canEquipDaihatsu = useSelector(canEquipDaihatsuSelector)
   // the fleet each ship is in, by its number in the game
   const fleetOfShip = useMemo(
     () =>
@@ -118,21 +129,39 @@ export const KiraList = () => {
   const enableAvatar = useSelector(
     (state: RootState) => state.config?.poi?.appearance?.avatar ?? true,
   )
-  const nosaki = useSelector((state: RootState) => state.config?.poi?.kira?.tab === 'nosaki')
   const savedKira = useSelector((state: RootState) => state.config?.poi?.kira)
   const savedNosaki = useSelector((state: RootState) => state.config?.poi?.nosakiList)
+  const savedExpedition = useSelector((state: RootState) => state.config?.poi?.expeditionList)
+  const tab = savedKira?.tab ?? 'kira'
+  const nosaki = tab === 'nosaki'
+  const expedition = tab === 'expedition'
   const kiraFilter = useMemo(() => ({ ...defaultFilter, ...savedKira }), [savedKira])
   const nosakiFilter = useMemo(() => ({ ...defaultNosakiFilter, ...savedNosaki }), [savedNosaki])
-  const filter = nosaki ? nosakiFilter : kiraFilter
+  const expeditionFilter = useMemo(() => {
+    const selectedType = EXPEDITION_TYPES.find((type) => savedExpedition?.types?.includes(type))
+    return {
+      ...defaultExpeditionFilter,
+      ...savedExpedition,
+      types: selectedType ? [selectedType] : defaultExpeditionFilter.types,
+    }
+  }, [savedExpedition])
+  const filter = expedition ? expeditionFilter : nosaki ? nosakiFilter : kiraFilter
+  const types = expedition ? EXPEDITION_TYPES : KIRA_TYPE_GROUPS.map(({ key }) => key)
+  const configKey = expedition ? 'poi.expeditionList' : nosaki ? 'poi.nosakiList' : 'poi.kira'
 
-  const change = (next: Partial<typeof defaultNosakiFilter>) =>
-    config.set(nosaki ? 'poi.nosakiList' : 'poi.kira', { ...filter, ...next })
-  const toggleType = (key: string) =>
+  const change = (next: Partial<KiraFilter & { narrow: boolean; kiraOnly: boolean }>) =>
+    config.set(configKey, { ...filter, ...next })
+  const toggleType = (key: string) => {
+    if (expedition) {
+      if (!expeditionFilter.types.includes(key)) change({ types: [key] })
+      return
+    }
     change({
       types: filter.types.includes(key)
         ? filter.types.filter((type) => type !== key)
         : [...filter.types, key],
     })
+  }
 
   const entries = useMemo(
     () =>
@@ -153,12 +182,14 @@ export const KiraList = () => {
     [fleets],
   )
   const condLimit = nosakiFilter.narrow ? NOSAKI_NARROW_COND : NOSAKI_TARGET_COND
-  const shown = filterKiraShips(
-    entries,
-    filter,
-    onExpedition,
-    nosaki ? (cond) => cond < condLimit : undefined,
-  )
+  const shown = expedition
+    ? filterExpeditionShips(entries, expeditionFilter, onExpedition, canEquipDaihatsu)
+    : filterKiraShips(
+        entries,
+        filter,
+        onExpedition,
+        nosaki ? (cond) => cond < condLimit : undefined,
+      )
 
   return (
     <Panel className="kira-list">
@@ -167,12 +198,17 @@ export const KiraList = () => {
         options={[
           { label: t('main:KiraListTitle'), value: 'kira' },
           { label: t('main:NosakiListTitle'), value: 'nosaki' },
+          { label: t('main:ExpeditionListTitle'), value: 'expedition' },
         ]}
-        value={nosaki ? 'nosaki' : 'kira'}
-        onValueChange={(tab) => config.set('poi.kira.tab', tab === 'nosaki' ? 'nosaki' : 'kira')}
+        value={tab}
+        onValueChange={(tab) => {
+          if (tab === 'kira' || tab === 'nosaki' || tab === 'expedition') {
+            config.set('poi.kira.tab', tab)
+          }
+        }}
       />
       <FilterRow>
-        {KIRA_TYPE_GROUPS.map(({ key }) => (
+        {types.map((key) => (
           <TabButton
             key={key}
             small
@@ -185,6 +221,14 @@ export const KiraList = () => {
         ))}
       </FilterRow>
       <FilterRow>
+        {expedition && (
+          <Checkbox
+            checked={expeditionFilter.kiraOnly}
+            label={t('main:ExpeditionKiraOnly')}
+            onChange={(e) => change({ kiraOnly: e.currentTarget.checked })}
+            style={{ margin: 0 }}
+          />
+        )}
         {nosaki && (
           <TabButton
             small
@@ -230,7 +274,9 @@ export const KiraList = () => {
           options={KIRA_SORTS.map((value) => ({ value, label: t(`main:KiraSort_${value}`) }))}
         />
         <Tag minimal>
-          {t(nosaki ? 'main:NosakiCount' : 'main:KiraCount', { count: shown.length })}
+          {t(expedition ? 'main:ExpeditionCount' : nosaki ? 'main:NosakiCount' : 'main:KiraCount', {
+            count: shown.length,
+          })}
         </Tag>
       </FilterRow>
       <List>
