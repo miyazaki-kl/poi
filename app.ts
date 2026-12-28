@@ -16,6 +16,7 @@ import type windowManagerType from './lib/window'
 import type * as windowPinType from './lib/window-pin'
 
 import { createCACertVerifier } from './lib/ca-cert'
+import { linkCacheFolders } from './lib/cache-link'
 import dbg from './lib/debug'
 import { runMainService, scheduleDeferredMainServices } from './lib/deferred-main-services'
 import { APPDATA_PATH, ROOT } from './lib/env'
@@ -234,6 +235,9 @@ function initializePrimaryInstance() {
       }
     }
   })()
+
+  // The browser caches follow the chosen storage folder
+  linkCacheFolders(app.getPath('sessionData'), config.get('poi.misc.storageRoot', ''))
 
   // Cache size
   const cacheSize = Math.trunc(config.get('poi.misc.cache.size'))

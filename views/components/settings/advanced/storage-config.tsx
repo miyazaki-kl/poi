@@ -5,11 +5,13 @@ import { ensureDir, remove } from 'fs-extra'
 import { join } from 'path'
 import React, { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
 import { FolderPickerConfig } from 'views/components/settings/components/folder-picker'
 import { IntegerConfig } from 'views/components/settings/components/integer'
 import { Section } from 'views/components/settings/components/section'
 import { SettingRow } from 'views/components/settings/components/setting-row'
 import { toggleModal } from 'views/env-parts/modal'
+import { type RootState } from 'views/redux/reducer-factory'
 import { getLogDirectory } from 'views/utils/log-file'
 
 import { settingEntryAnchor } from '../schema-types'
@@ -27,6 +29,7 @@ const MEGABYTE = 1048576
 export const StorageConfig = () => {
   const { t } = useTranslation('setting')
   const [cacheSize, setCacheSize] = useState(0)
+  const storageRoot = useSelector((state: RootState) => state.config.poi?.misc?.storageRoot ?? '')
 
   const handleUpdateCacheSize = useCallback(async () => {
     setCacheSize(await session.defaultSession.getCacheSize())
@@ -69,6 +72,15 @@ export const StorageConfig = () => {
       })
   }
 
+  // The resource cache has its own setting, which the parent folder fills in
+  const setResourceCache = (root: string) =>
+    config.set('poi.misc.cache.path', root ? join(root, 'MyCache') : undefined)
+
+  const resetStorageRoot = () => {
+    config.set('poi.misc.storageRoot', '')
+    setResourceCache('')
+  }
+
   const logDirectory = getLogDirectory() ?? ''
 
   const openLogDirectory = () =>
@@ -108,6 +120,28 @@ export const StorageConfig = () => {
           defaultValue={640}
         />
         <span className={Classes.TEXT_MUTED}>MB</span>
+      </SettingRow>
+
+      <SettingRow
+        id={settingEntryAnchor(ADVANCED_ENTRY.storageRoot)}
+        label={t('Parent folder for caches and logs')}
+        description={t('storage-root-description')}
+        stacked
+      >
+        <FolderPickerConfig
+          label={t('Parent folder for caches and logs')}
+          configName="poi.misc.storageRoot"
+          defaultValue=""
+          placeholder={t('Default location')}
+          onChange={setResourceCache}
+          extraControl={
+            storageRoot && (
+              <Button variant="minimal" intent={Intent.PRIMARY} onClick={resetStorageRoot}>
+                {t('Reset to default')}
+              </Button>
+            )
+          }
+        />
       </SettingRow>
 
       <SettingRow
