@@ -17,6 +17,7 @@ import {
   TileName,
 } from 'views/components/etc/global-search/styles'
 import { CondPill } from 'views/components/ship-parts/gauges'
+import { SupplyCost } from 'views/components/ship-parts/supply-cost'
 import { config } from 'views/env'
 import { selectShipAvatarColor } from 'views/utils/game-utils'
 import {
@@ -104,6 +105,12 @@ const Cond = styled.div`
   grid-column: 4 / 6;
   grid-row: 1 / 3;
   place-self: center end;
+`
+
+const CandidateSupplyCost = styled(SupplyCost)`
+  grid-column: 4 / 5;
+  grid-row: 1 / 3;
+  place-self: center start;
 `
 
 export const KiraList = () => {
@@ -312,6 +319,7 @@ export const KiraList = () => {
                 </Tag>
               )}
             </Places>
+            {expedition && <CandidateSupplyCost master={$ship} level={ship.api_lv ?? 0} />}
             <Cond>
               <CondPill cond={ship.api_cond ?? 49} />
             </Cond>
