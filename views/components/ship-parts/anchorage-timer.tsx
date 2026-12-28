@@ -16,13 +16,13 @@ const getTagIntent = (_props: unknown, timeRemaining: number): Intent =>
   timeRemaining > 0 ? Intent.PRIMARY : Intent.SUCCESS
 
 /**
- * Time left until a return to port heals the ships under 明石's anchorage repair, drawn
- * only while the first fleet can repair.
+ * Time left until a return to port heals the ships under 明石's anchorage repair. The
+ * game keeps one timer, but it is drawn only on the fleets that can repair.
  */
-export const AnchorageTimer = () => {
+export const AnchorageTimer = ({ fleetId }: { fleetId: number }) => {
   const { t } = useTranslation('main')
   const since = useSelector((state: RootState) => state.info?.anchorageRepair?.since ?? 0)
-  const repairing = useSelector((state: RootState) => canAnchorageRepair(state, 0))
+  const repairing = useSelector((state: RootState) => canAnchorageRepair(state, fleetId))
   const canNotify = useSelector((state: RootState) => state.misc?.canNotify)
   // the ticker keeps one callback per key, and this timer is drawn in more than one place
   const timerId = useId()
@@ -40,6 +40,9 @@ export const AnchorageTimer = () => {
           canNotify
             ? {
                 type: 'repair',
+                // several fleets' lines can draw this timer: one notification for them all,
+                // kept apart from the dock ones
+                groupKey: 'anchorage',
                 title: t('main:AnchorageRepair'),
                 message: () => t('main:AnchorageRepairReady'),
                 icon: path.join(ROOT, 'assets', 'img', 'operation', 'repair.png'),

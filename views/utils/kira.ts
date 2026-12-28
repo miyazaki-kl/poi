@@ -1,6 +1,10 @@
 /** A ship sparkles from this condition up. */
 export const KIRA_COND = 50
 
+/** 野埼 raises condition up to 54; the list takes the ships below these */
+export const NOSAKI_TARGET_COND = 53
+export const NOSAKI_NARROW_COND = 52
+
 /** The ship types behind each filter button, by `api_stype`. */
 export const KIRA_TYPE_GROUPS = [
   { key: 'de', stypes: [1] },
@@ -52,11 +56,12 @@ const COMPARATORS: Record<KiraSort, Comparator> = {
   type: (a, b) => a.stype - b.stype,
 }
 
-/** The sparkling ships that pass the filter, in the chosen order. */
+/** The ships that pass the filter, in the chosen order; the sparkling ones by default. */
 export const filterKiraShips = <T extends KiraShip, E extends KiraEntry<T>>(
   entries: E[],
   filter: KiraFilter,
   onExpedition: Set<number>,
+  matchesCond: (cond: number) => boolean = (cond) => cond >= KIRA_COND,
 ): E[] => {
   const stypes = new Set(
     KIRA_TYPE_GROUPS.filter(({ key }) => filter.types.includes(key)).flatMap(
@@ -68,7 +73,7 @@ export const filterKiraShips = <T extends KiraShip, E extends KiraEntry<T>>(
       const married = (ship.api_lv ?? 0) >= 100
       const locked = ship.api_locked === 1
       return (
-        (ship.api_cond ?? 0) >= KIRA_COND &&
+        matchesCond(ship.api_cond ?? 0) &&
         stypes.has(stype) &&
         !(filter.excludeExpedition && onExpedition.has(ship.api_id)) &&
         (filter.lock === 'all' || locked === (filter.lock === 'locked')) &&

@@ -42,12 +42,14 @@ export const canAnchorageRepair = (state: RootState, fleetIndex: number): boolea
 
 /**
  * The game keeps one repair timer for all fleets and never reports it, so it is
- * followed from the responses that restart it. Only the first fleet is repaired in
- * this fork, but a repair ship leading another one still restarts the timer:
+ * followed from the responses that restart it:
  * - back at port, it starts, or restarts once 20 minutes have healed the ships
  * - changing a fleet led by a repair ship restarts it; loading a preset does not
  * - sending a repair ship on an expedition restarts or stops it
  */
+const canAnyRepair = (state: RootState, except?: number): boolean =>
+  (state.info?.fleets ?? []).some((_fleet, i) => i !== except && canAnchorageRepair(state, i))
+
 export const anchorageRepairMiddleware: Middleware<unknown, RootState> =
   (store) => (next) => (action) => {
     const before = store.getState()
@@ -59,7 +61,7 @@ export const anchorageRepairMiddleware: Middleware<unknown, RootState> =
 
     if (createAPIPortPortResponseAction.match(action)) {
       const { time } = action.payload
-      if (canAnchorageRepair(state, 0) && (!since || time - since >= ANCHORAGE_REPAIR_INTERVAL)) {
+      if (canAnyRepair(state) && (!since || time - since >= ANCHORAGE_REPAIR_INTERVAL)) {
         restart(time)
       }
     } else if (createAPIReqHenseiChangeResponseAction.match(action)) {
@@ -77,7 +79,7 @@ export const anchorageRepairMiddleware: Middleware<unknown, RootState> =
       const fleetIndex = Number(postBody.api_deck_id) - 1
       const leader = before.info?.fleets?.[fleetIndex]?.api_ship?.[0] ?? -1
       if (isRepairShip(before, leader)) {
-        restart(fleetIndex !== 0 && canAnchorageRepair(before, 0) ? time : 0)
+        restart(canAnyRepair(before, fleetIndex) ? time : 0)
       }
     }
     return result

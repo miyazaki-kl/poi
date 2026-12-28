@@ -1,7 +1,7 @@
 import type { RootState } from 'views/redux/reducer-factory'
 import type { KiraFilter } from 'views/utils/kira'
 
-import { Card, Tag } from '@blueprintjs/core'
+import { Card, SegmentedControl, Tag } from '@blueprintjs/core'
 import React, { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
@@ -16,11 +16,16 @@ import {
   TileLevel,
   TileName,
 } from 'views/components/etc/global-search/styles'
-import { PanelTitle } from 'views/components/etc/panel-title'
 import { CondPill } from 'views/components/ship-parts/gauges'
 import { config } from 'views/env'
 import { selectShipAvatarColor } from 'views/utils/game-utils'
-import { filterKiraShips, KIRA_SORTS, KIRA_TYPE_GROUPS } from 'views/utils/kira'
+import {
+  filterKiraShips,
+  KIRA_SORTS,
+  KIRA_TYPE_GROUPS,
+  NOSAKI_NARROW_COND,
+  NOSAKI_TARGET_COND,
+} from 'views/utils/kira'
 import {
   constSelector,
   fcdShipTagColorSelector,
@@ -34,6 +39,16 @@ const defaultFilter: KiraFilter = {
   excludeExpedition: true,
   lock: 'all',
   marriage: 'unmarried',
+}
+
+// every ship shows until narrowed down
+const defaultNosakiFilter: KiraFilter & { narrow: boolean } = {
+  sort: 'lvDesc',
+  types: KIRA_TYPE_GROUPS.map(({ key }) => key),
+  excludeExpedition: false,
+  lock: 'all',
+  marriage: 'all',
+  narrow: false,
 }
 
 const Panel = styled(Card)`
@@ -57,6 +72,24 @@ const List = styled.div`
   overflow-y: auto;
 `
 
+// between the name and the condition: where the ship is now
+const Places = styled.div`
+  grid-column: 3 / 4;
+  grid-row: 1 / 3;
+  place-self: center end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+
+  .bp6-tag {
+    min-height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+    line-height: 16px;
+  }
+`
+
 const Cond = styled.div`
   grid-column: 4 / 6;
   grid-row: 1 / 3;
@@ -68,6 +101,16 @@ export const KiraList = () => {
   const ships = useSelector(shipsSelector)
   const { $ships } = useSelector(constSelector)
   const fleets = useSelector(fleetsSelector)
+  // the fleet each ship is in, by its number in the game
+  const fleetOfShip = useMemo(
+    () =>
+      new Map<number, number>(
+        (fleets ?? []).flatMap((fleet, i) =>
+          (fleet?.api_ship ?? []).map((id): [number, number] => [id, i + 1]),
+        ),
+      ),
+    [fleets],
+  )
   const shipTagColor = useSelector(fcdShipTagColorSelector)
   const avatarType = useSelector(
     (state: RootState) => state.config?.poi?.appearance?.avatarType ?? 'rarity',
@@ -75,10 +118,15 @@ export const KiraList = () => {
   const enableAvatar = useSelector(
     (state: RootState) => state.config?.poi?.appearance?.avatar ?? true,
   )
-  const saved = useSelector((state: RootState) => state.config?.poi?.kira)
-  const filter = useMemo(() => ({ ...defaultFilter, ...saved }), [saved])
+  const nosaki = useSelector((state: RootState) => state.config?.poi?.kira?.tab === 'nosaki')
+  const savedKira = useSelector((state: RootState) => state.config?.poi?.kira)
+  const savedNosaki = useSelector((state: RootState) => state.config?.poi?.nosakiList)
+  const kiraFilter = useMemo(() => ({ ...defaultFilter, ...savedKira }), [savedKira])
+  const nosakiFilter = useMemo(() => ({ ...defaultNosakiFilter, ...savedNosaki }), [savedNosaki])
+  const filter = nosaki ? nosakiFilter : kiraFilter
 
-  const change = (next: Partial<KiraFilter>) => config.set('poi.kira', { ...filter, ...next })
+  const change = (next: Partial<typeof defaultNosakiFilter>) =>
+    config.set(nosaki ? 'poi.nosakiList' : 'poi.kira', { ...filter, ...next })
   const toggleType = (key: string) =>
     change({
       types: filter.types.includes(key)
@@ -104,11 +152,25 @@ export const KiraList = () => {
       ),
     [fleets],
   )
-  const shown = filterKiraShips(entries, filter, onExpedition)
+  const condLimit = nosakiFilter.narrow ? NOSAKI_NARROW_COND : NOSAKI_TARGET_COND
+  const shown = filterKiraShips(
+    entries,
+    filter,
+    onExpedition,
+    nosaki ? (cond) => cond < condLimit : undefined,
+  )
 
   return (
     <Panel className="kira-list">
-      <PanelTitle>{t('main:KiraListTitle')}</PanelTitle>
+      <SegmentedControl
+        size="small"
+        options={[
+          { label: t('main:KiraListTitle'), value: 'kira' },
+          { label: t('main:NosakiListTitle'), value: 'nosaki' },
+        ]}
+        value={nosaki ? 'nosaki' : 'kira'}
+        onValueChange={(tab) => config.set('poi.kira.tab', tab === 'nosaki' ? 'nosaki' : 'kira')}
+      />
       <FilterRow>
         {KIRA_TYPE_GROUPS.map(({ key }) => (
           <TabButton
@@ -123,6 +185,16 @@ export const KiraList = () => {
         ))}
       </FilterRow>
       <FilterRow>
+        {nosaki && (
+          <TabButton
+            small
+            aria-pressed={nosakiFilter.narrow}
+            $selected={nosakiFilter.narrow}
+            onClick={() => change({ narrow: !nosakiFilter.narrow })}
+          >
+            {t('main:NosakiNarrow')}
+          </TabButton>
+        )}
         <TabButton
           small
           aria-pressed={filter.excludeExpedition}
@@ -157,7 +229,9 @@ export const KiraList = () => {
           width="10em"
           options={KIRA_SORTS.map((value) => ({ value, label: t(`main:KiraSort_${value}`) }))}
         />
-        <Tag minimal>{t('main:KiraCount', { count: shown.length })}</Tag>
+        <Tag minimal>
+          {t(nosaki ? 'main:NosakiCount' : 'main:KiraCount', { count: shown.length })}
+        </Tag>
       </FilterRow>
       <List>
         {shown.map(({ ship, $ship }) => (
@@ -180,6 +254,18 @@ export const KiraList = () => {
               {t(`resources:${$ship.api_name}`, { keySeparator: 'chiba' })}
             </TileName>
             <TileLevel $avatar={enableAvatar}>{t('main:Lv', { level: ship.api_lv })}</TileLevel>
+            <Places>
+              {fleetOfShip.has(ship.api_id) && (
+                <Tag minimal intent="primary">
+                  {t('main:FleetNumber', { fleetId: fleetOfShip.get(ship.api_id) })}
+                </Tag>
+              )}
+              {onExpedition.has(ship.api_id) && (
+                <Tag minimal intent="warning">
+                  {t('main:OnExpedition')}
+                </Tag>
+              )}
+            </Places>
             <Cond>
               <CondPill cond={ship.api_cond ?? 49} />
             </Cond>

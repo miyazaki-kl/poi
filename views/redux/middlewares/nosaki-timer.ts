@@ -20,7 +20,8 @@ const findNosaki = (state: RootState, fleetIndex: number): number | undefined =>
 const isPlaced = (state: RootState): boolean =>
   (state.info?.fleets ?? []).some((_fleet, i) => findNosaki(state, i) != null)
 
-const canSupplyFleet = (state: RootState, fleetIndex: number): boolean => {
+/** Whether the fleet has a 野埼 able to feed it right now */
+export const canNosakiSupply = (state: RootState, fleetIndex: number): boolean => {
   const shipId = findNosaki(state, fleetIndex)
   if (shipId == null) return false
   const ship = state.info?.ships?.[shipId]
@@ -36,10 +37,6 @@ const canSupplyFleet = (state: RootState, fleetIndex: number): boolean => {
     (ship.api_bull ?? 0) >= ($ship.api_bull_max ?? 0)
   )
 }
-
-/** Whether any fleet has a 野埼 able to feed it right now */
-export const canNosakiSupply = (state: RootState): boolean =>
-  (state.info?.fleets ?? []).some((_fleet, i) => canSupplyFleet(state, i))
 
 /**
  * The game keeps one timer for all fleets and never reports it, so it is followed

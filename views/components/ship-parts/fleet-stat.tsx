@@ -730,9 +730,8 @@ export const FleetStat = memo(({ fleetId, isMini, isMainView = false }: FleetSta
                 <> {t('main:UntilAllCond', { cond: condTarget })}</>
               )}
             </span>
-            {/* each timer serves every fleet, so only the first fleet's line carries them */}
-            {fleetId === 0 && <AnchorageTimer />}
-            {fleetId === 0 && <NosakiTimer />}
+            <AnchorageTimer fleetId={fleetId} />
+            <NosakiTimer fleetId={fleetId} />
             {(combined?.heavilyDamaged ?? heavilyDamaged) > 0 && (
               <DamageAlert className="fleet-damage-alert">
                 <Icon icon="warning-sign" size={12} />
