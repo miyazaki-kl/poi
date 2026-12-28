@@ -6,6 +6,7 @@ export const ADVANCED_TAB_TITLE = 'Advanced'
 export const ADVANCED_ENTRY = {
   currentCacheSize: 'advanced.current-cache-size',
   maxCacheSize: 'advanced.max-cache-size',
+  storageRoot: 'advanced.storage-root',
   thirdPartyCache: 'advanced.third-party-cache',
   logFiles: 'advanced.log-files',
   clearStorage: 'advanced.clear-storage',
@@ -46,6 +47,10 @@ export const createAdvancedSchema = (
         {
           id: ADVANCED_ENTRY.maxCacheSize,
           label: 'Maximum cache size',
+        } satisfies SettingsEntry,
+        {
+          id: ADVANCED_ENTRY.storageRoot,
+          label: 'Parent folder for caches and logs',
         } satisfies SettingsEntry,
         {
           id: ADVANCED_ENTRY.thirdPartyCache,

@@ -50,6 +50,7 @@ interface FolderPickerConfigOwnProps {
   defaultValue?: string
   extraControl?: React.ReactNode
   filters?: FileFilter[]
+  onChange?: (path: string) => void
 }
 
 type FolderPickerConfigProps = FolderPickerConfigOwnProps
@@ -63,6 +64,7 @@ export const FolderPickerConfig: React.FC<FolderPickerConfigProps> = ({
   defaultValue,
   extraControl,
   filters,
+  onChange,
 }) => {
   const [locked, setLocked] = useState(false)
 
@@ -86,8 +88,9 @@ export const FolderPickerConfig: React.FC<FolderPickerConfigProps> = ({
       }
       // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
       config.set(configName as ConfigPath, val as never)
+      onChange?.(val)
     },
-    [exclude, configName, emitErrorMessage],
+    [exclude, configName, emitErrorMessage, onChange],
   )
 
   useEffect(() => {

@@ -30,6 +30,7 @@ interface PoiMisc {
   networklog: boolean
   async: boolean
   screenshot: Screenshot
+  storageRoot: string
   cache: Cache
   trustedCerts: string[]
   untrustedCerts?: string[]
@@ -354,6 +355,8 @@ const defaultConfig: Config = {
         format: 'png',
         usecanvas: false,
       },
+      // Parent folder of the caches and logs, empty for their usual places
+      storageRoot: '',
       cache: {
         path: global.DEFAULT_CACHE_PATH,
         size: 640,
