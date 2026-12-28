@@ -119,6 +119,7 @@ export const ShipItem = styled.div.withConfig({
   shipName?: boolean
   isLBAC?: boolean
   wideSupply?: boolean
+  $showSupplyCost?: boolean
 }>`
   align-items: center;
   display: grid;
@@ -129,12 +130,12 @@ export const ShipItem = styled.div.withConfig({
   padding-top: 7px;
   position: relative;
   white-space: nowrap;
-  ${({ avatar = true, shipName = true, isLBAC = false, wideSupply = false }) => {
+  ${({ avatar = true, shipName = true, isLBAC = false, wideSupply = false, $showSupplyCost }) => {
     const avatarWidth = avatar ? '70px' : 0
     const nameWidth = shipName ? 'minmax(95px, 150px)' : '32px'
     // short horizontal supply gauges and a stopped HP bar leave room for the equipment names
     const hpWidth = wideSupply ? 'minmax(60px, 140px)' : 'minmax(60px, 4fr)'
-    const fbWidth = isLBAC ? 0 : wideSupply ? '64px' : '16px'
+    const fbWidth = isLBAC ? 0 : wideSupply ? ($showSupplyCost ? '90px' : '64px') : '16px'
     // the wide fleet cards stack the cond over fuel and ammo, which leaves its column empty
     const condWidth = wideSupply && avatar ? 0 : '54px'
     return css`

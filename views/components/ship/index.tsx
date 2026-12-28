@@ -126,6 +126,7 @@ export const FleetShipView = ({
             showSpAttackLabel={i === 0 && isSpAttack}
             wideSupply={wideSupply}
             iconSlots={iconSlots}
+            showSupplyCost={iconSlots && fleetId > 0 && wideSupply}
           />
         ))}
       </ShipDetails>

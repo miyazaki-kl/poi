@@ -27,6 +27,7 @@ import {
   StatusLabelContainer,
   ShipStatusContainer,
 } from 'views/components/ship-parts/styled-components'
+import { fullSupplyCost } from 'views/components/ship-parts/supply-cost'
 import { getSpeedColor, getSpeedLabel, getStatusStyle } from 'views/utils/game-utils'
 
 import { shipRowDataSelectorFactory } from '../ship-parts/selector-factories'
@@ -39,6 +40,14 @@ import { Slotitems } from './slotitems'
 
 const SpeedName = styled.span`
   font-weight: bold;
+`
+
+const FleetSupplyAmount = styled.span`
+  flex: 0 0 22px;
+  font-size: 11px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
 `
 
 /** The usual abbreviation of each ship type, keyed by `api_stype` */
@@ -148,10 +157,19 @@ interface ShipRowProps {
   wideSupply?: boolean
   /** Keep the equipment as icons on a `wideSupply` row */
   iconSlots?: boolean
+  showSupplyCost?: boolean
 }
 
 export const ShipRow = memo(
-  ({ shipId, enableAvatar, compact, showSpAttackLabel, wideSupply, iconSlots }: ShipRowProps) => {
+  ({
+    shipId,
+    enableAvatar,
+    compact,
+    showSpAttackLabel,
+    wideSupply,
+    iconSlots,
+    showSupplyCost,
+  }: ShipRowProps) => {
     'use memo'
     const { t } = useTranslation(['main', 'resources'])
     const selector = React.useMemo(() => shipRowDataSelectorFactory(shipId), [shipId])
@@ -189,6 +207,7 @@ export const ShipRow = memo(
     )
     // the wide fleet rows are laid out as cards
     const card = wideSupply && enableAvatar
+    const supplyCostMaster = showSupplyCost ? $ship : undefined
     const damage = damageState(hpPercentage)
     const shipIndicatorsContent = (
       <>
@@ -227,6 +246,7 @@ export const ShipRow = memo(
         avatar={enableAvatar}
         shipName={!hideShipName}
         wideSupply={wideSupply}
+        $showSupplyCost={Boolean(supplyCostMaster)}
       >
         {enableAvatar && (
           <>
@@ -326,10 +346,20 @@ export const ShipRow = memo(
           <span className="ship-fb-item">
             {wideSupply && <MaterialIcon materialId={1} className="material-icon" />}
             <SupplyBar percent={fuelPercentage} horizontal={wideSupply} />
+            {supplyCostMaster && (
+              <FleetSupplyAmount>
+                {fullSupplyCost(supplyCostMaster.api_fuel_max, apiLv) ?? '–'}
+              </FleetSupplyAmount>
+            )}
           </span>
           <span className="ship-fb-item">
             {wideSupply && <MaterialIcon materialId={2} className="material-icon" />}
             <SupplyBar percent={ammoPercentage} horizontal={wideSupply} />
+            {supplyCostMaster && (
+              <FleetSupplyAmount>
+                {fullSupplyCost(supplyCostMaster.api_bull_max, apiLv) ?? '–'}
+              </FleetSupplyAmount>
+            )}
           </span>
         </ShipFB>
 
