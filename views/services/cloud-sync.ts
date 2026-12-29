@@ -2,6 +2,7 @@
 // through the Worker in `cloud-sync/`. Nothing here may throw into the game handling: a
 // failure leaves the local data as it is and is retried later.
 import type { Dispatch } from 'redux'
+import type I18next from 'views/env-parts/i18next'
 
 import { outputJsonSync, readJsonSync, renameSync } from 'fs-extra'
 import { isEqual, pickBy } from 'lodash'
@@ -241,7 +242,8 @@ const syncCsv = async (id: string) => {
   const state = store!.getState()
   if (String(state.info.basic.api_member_id) !== id) return
   // loaded here: at import time it needs the whole app, which the store does not
-  const { default: i18next } = await import('views/env-parts/i18next')
+  // `require`, not `import()`: the built app cannot resolve `views/…` that way
+  const { default: i18next }: { default: typeof I18next } = require('views/env-parts/i18next')
   const lists: Record<string, string> = {}
   for (const kind of CSV_LISTS) {
     const csv = exportList(kind, state, (key) => i18next.t(`setting:export-${key}`))
