@@ -1,6 +1,6 @@
 import type { RootState } from 'views/redux/reducer-factory'
 
-import { Button, ButtonGroup, Checkbox, InputGroup } from '@blueprintjs/core'
+import { Button, ButtonGroup, Checkbox, InputGroup, Position, Tooltip } from '@blueprintjs/core'
 import React, { useMemo, useState } from 'react'
 import FontAwesome from 'react-fontawesome'
 import { Trans, useTranslation } from 'react-i18next'
@@ -8,12 +8,19 @@ import { useSelector } from 'react-redux'
 import { styled } from 'styled-components'
 import { SlotitemIcon } from 'views/components/etc/icon'
 import { useConfig } from 'views/components/settings/components/use-config'
+import { getItemData } from 'views/components/ship/slotitems-data'
 import { config } from 'views/env'
 import { constSelector, equipsSelector, shipsSelector } from 'views/utils/selectors'
 
 import type { EquipEntry } from './equip-list'
 
-import { EQUIP_CATEGORIES, equipCategory, groupEquips, OTHER_CATEGORY } from './equip-list'
+import {
+  EQUIP_CATEGORIES,
+  equipCategory,
+  getCraftableMark,
+  groupEquips,
+  OTHER_CATEGORY,
+} from './equip-list'
 
 export const name = 'inventory-view'
 
@@ -81,6 +88,12 @@ const Line = styled.div`
     width: 36px;
   }
 
+  .craftable {
+    flex: 0 0 30px;
+    text-align: center;
+    font-weight: 700;
+  }
+
   .none {
     opacity: 0.5;
   }
@@ -139,7 +152,8 @@ const GroupHead = styled(Line)`
   border-bottom: 1px solid rgb(128 128 128 / 0.4);
 
   .count,
-  .free {
+  .free,
+  .craftable {
     font-weight: 400;
     font-size: 11px;
     opacity: 0.6;
@@ -154,6 +168,33 @@ const Row = styled(Line)`
 
 const airbaseSelector = (state: RootState) => state.info.airbase
 const useitemsSelector = (state: RootState) => state.info.useitems
+const wctfItemsSelector = (state: RootState) => state.wctf.items
+
+interface EquipTooltipContentProps {
+  equip: Parameters<typeof getItemData>[1] | undefined
+  label: string
+  level: number
+}
+
+// Blueprint mounts the content on demand, so only hovered rows format their stats.
+const EquipTooltipContent = ({ equip, label, level }: EquipTooltipContentProps) => {
+  const { t } = useTranslation('data')
+  return (
+    <div>
+      <div>
+        {label}
+        {level > 0 && (
+          <strong style={{ color: '#45A9A5' }}>
+            {' '}
+            <FontAwesome name="star" />
+            {level}
+          </strong>
+        )}
+      </div>
+      {equip && getItemData(t, equip).map((stat) => <div key={stat}>{stat}</div>)}
+    </div>
+  )
+}
 
 const InventoryView = () => {
   const { t } = useTranslation(['main', 'resources'])
@@ -161,6 +202,7 @@ const InventoryView = () => {
   const ships = useSelector(shipsSelector)
   const airbase = useSelector(airbaseSelector)
   const useitems = useSelector(useitemsSelector)
+  const wctfItems = useSelector(wctfItemsSelector)
   const { $equips, $equipTypes, $useitems } = useSelector(constSelector)
   const lockedOnly = useConfig('poi.inventory.lockedOnly', false)
   const [category, setCategory] = useState('All')
@@ -243,21 +285,33 @@ const InventoryView = () => {
                 <span className="name">{translate($equipTypes?.[typeId]?.api_name)}</span>
                 <span className="count">{t('main:Owned')}</span>
                 <span className="free">{t('main:Unequipped')}</span>
+                <span className="craftable">{t('main:EquipmentCraftable')}</span>
               </GroupHead>
               {entries.map((entry) => {
                 const $equip = $equips?.[entry.masterId]
                 const label = translate($equip?.api_name)
+                const craftableMark = getCraftableMark(wctfItems, entry.masterId)
                 return (
-                  <Row
+                  <Tooltip
                     key={`${entry.masterId}:${entry.level}`}
-                    title={entry.level > 0 ? `${label} ★${entry.level}` : label}
-                  >
-                    <SlotitemIcon slotitemId={$equip?.api_type[3]} />
-                    <span className="name">{label}</span>
-                    {entry.level > 0 && <span className="star">★{entry.level}</span>}
-                    <span className="count">{entry.count}</span>
-                    <span className={entry.free ? 'free' : 'free none'}>{entry.free}</span>
-                  </Row>
+                    position={Position.TOP}
+                    openOnTargetFocus={false}
+                    content={
+                      <EquipTooltipContent equip={$equip} label={label} level={entry.level} />
+                    }
+                    renderTarget={({ isOpen: _isOpen, ...targetProps }) => (
+                      <Row {...targetProps}>
+                        <SlotitemIcon slotitemId={$equip?.api_type[3]} />
+                        <span className="name">{label}</span>
+                        {entry.level > 0 && <span className="star">★{entry.level}</span>}
+                        <span className="count">{entry.count}</span>
+                        <span className={entry.free ? 'free' : 'free none'}>{entry.free}</span>
+                        <span className={craftableMark === '○' ? 'craftable' : 'craftable none'}>
+                          {craftableMark}
+                        </span>
+                      </Row>
+                    )}
+                  />
                 )
               })}
             </Group>

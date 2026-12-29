@@ -16,7 +16,7 @@ import React, {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSelector } from 'react-redux'
+import { shallowEqual, useSelector } from 'react-redux'
 import { createSelector } from 'reselect'
 import { styled } from 'styled-components'
 import {
@@ -54,6 +54,8 @@ import {
   fleetSlotCountSelectorFactory,
   miscSelector,
 } from 'views/utils/selectors'
+
+import { getFleetSortieLocation } from './fleet-sortie-location'
 
 const FleetStats = styled.div`
   white-space: nowrap;
@@ -119,7 +121,7 @@ const useSharedHeight = <T extends HTMLElement>() => {
   return { ref, minHeight: scope?.minHeight }
 }
 
-// the full layout: a line of fleet totals, then the resting/expedition timer and alerts
+// The full layout shows totals, timers and alerts, then the fleet name when requested.
 const StatLines = styled.div`
   display: flex;
   flex-direction: column;
@@ -542,6 +544,10 @@ interface FleetStatProps {
 export const FleetStat = memo((props: FleetStatProps) => {
   const { fleetId, isMini, isMainView = false, showName } = props
   const { t } = useTranslation('main')
+  const sortieLocation = useSelector(
+    (state: RootState) => getFleetSortieLocation(state, props),
+    shallowEqual,
+  )
   const selector = useMemo(() => fleetStatSelectorFactory(fleetId), [fleetId])
   const {
     inExpedition,
@@ -622,7 +628,6 @@ export const FleetStat = memo((props: FleetStatProps) => {
       ) : (
         <StatLines ref={ref}>
           <StatLine>
-            {showName && <FleetName className="fleet-stat-name">{fleetName}</FleetName>}
             {combined && (
               <CombinedTag className="combined-fleet-mark" title={t('main:Combined Fleet (Fleet)')}>
                 {t('main:ComFl')}
@@ -748,6 +753,12 @@ export const FleetStat = memo((props: FleetStatProps) => {
               </DamageAlert>
             )}
           </StatLine>
+          {showName && (
+            <StatLine>
+              <FleetName className="fleet-stat-name">{fleetName}</FleetName>
+              {sortieLocation && <span>{t('main:FleetSortieLocation', sortieLocation)}</span>}
+            </StatLine>
+          )}
         </StatLines>
       )}
     </FleetStats>

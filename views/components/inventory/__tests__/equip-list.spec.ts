@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { equipCategory, groupEquips } from '../equip-list'
+import { equipCategory, getCraftableMark, groupEquips } from '../equip-list'
 
 const equips = {
   1: { api_id: 1, api_slotitem_id: 10, api_level: 0, api_locked: 1 },
@@ -11,6 +11,12 @@ const equips = {
 const ships = { 1: { api_id: 1, api_slot: [1, -1], api_slot_ex: 0 } }
 const airbase = [{ api_plane_info: [{ api_slotid: 4 }] }]
 const $equips = { 10: { api_type: [0, 0, 1, 1] }, 20: { api_type: [0, 0, 47, 1] } }
+
+it('distinguishes developable, unavailable, and unknown equipment', () => {
+  const items = { 10: { craftable: true }, 20: { craftable: false }, 30: {} }
+  expect([10, 20, 30, 40].map((id) => getCraftableMark(items, id))).toEqual(['○', '×', '−', '−'])
+  expect(getCraftableMark(undefined, 10)).toBe('−')
+})
 
 const group = (lockedOnly: boolean) =>
   // @ts-expect-error minimal fixture: only the fields the grouping reads

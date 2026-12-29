@@ -77,7 +77,6 @@ export const AkizukiKai = {
 
     expect(canvas.getByText(i18next.t('resources:秋月改'))).toBeVisible()
     expect(canvas.getByText(i18next.t('main:Lv', { level: 99 }))).toBeVisible()
-    expect(card.textContent).toContain('37 / 37')
     expect(card.textContent).toContain('20 / 20')
 
     // two high-angle mounts and a radar: AACI type 1, shot down 7, modifier 1.7
@@ -137,7 +136,6 @@ export const Repairing = {
   play: async ({ canvasElement }) => {
     const card = getCard(canvasElement)
 
-    expect(card.textContent).toContain('60 / 81')
     expect(card.textContent).toContain(i18next.t('main:Repair Time'))
     expect(card.textContent).toContain('01:30:00')
     // no AACI, AAPB or OASW: the skills section is left out

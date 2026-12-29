@@ -1,7 +1,12 @@
 import type { AirBase } from 'views/redux/info/airbase'
 import type { RootState } from 'views/redux/reducer-factory'
 
-import { countBy, groupBy, sortBy } from 'lodash'
+import { countBy, get, groupBy, sortBy } from 'lodash'
+
+export function getCraftableMark(items: unknown, masterId: number) {
+  const craftable: unknown = get(items, [masterId, 'craftable'])
+  return craftable === true ? '○' : craftable === false ? '×' : '−'
+}
 
 export interface EquipEntry {
   masterId: number
