@@ -247,18 +247,14 @@ export const HealthySparkled = {
     // Sparkled, fully supplied and untagged: no status label is shown.
     expect(row.querySelectorAll('.status-label .bp6-tag')).toHaveLength(0)
 
-    // HP, experience, morale, supply and skills all live in the one ship card, whichever
-    // field the cursor is over.
+    // Hovering any of these fields opens the same ship card.
     for (const field of ['.ship-hp', '.ship-exp', '.ship-cond', '.ship-fb']) {
       await hoverShipCard(row.querySelector(field), i18next.t('resources:秋月改'))
     }
-    const card = await hoverShipCard(row.querySelector('.ship-hp'), i18next.t('main:HP'))
+    const card = await hoverShipCard(row.querySelector('.ship-hp'), i18next.t('data:Firepower'))
     const text = card.textContent ?? ''
-    expect(text).toContain('37 / 37')
     expect(text).toContain(i18next.t('main:Lv', { level: 99 }))
     expect(text).toContain(i18next.t('main:TotalExp', { exp: 822489 }))
-    expect(text).toContain(i18next.t('main:NextExp', { nextExp: 29011 }))
-    expect(text).toContain('cond')
     expect(text).toContain('20 / 20')
     expect(text).toContain(i18next.t('main:AACIType', { count: 1 }))
     expect(text).toContain(i18next.t('main:OASW Eligible', { asw: 105 }))
@@ -344,12 +340,11 @@ export const RepairingAndResupplyNeeded = {
 
     const statusTags = row.querySelectorAll('.status-label .bp6-tag')
     expect(statusTags).toHaveLength(1)
-    // The repair time is shown once, in the card, beside HP and morale.
+    // The repair time is shown in the card.
     const card = await hoverShipCard(row.querySelector('.hp-progress'), '01:30:00')
     const text = card.textContent ?? ''
     expect(text).toContain(i18next.t('main:Repairing'))
     expect(text).toContain(i18next.t('main:Resupply Needed'))
-    expect(text).toContain('60 / 81')
     expect(text).toContain(i18next.t('main:Repair Time'))
 
     await expectImagesLoaded(row)
@@ -459,7 +454,6 @@ export const WithAvatarToggle = {
     )
     expect(tooltip.textContent).toContain(i18next.t('main:Lv', { level: 99 }))
     expect(tooltip.textContent).toContain(i18next.t('main:TotalExp', { exp: 822489 }))
-    expect(tooltip.textContent).toContain(i18next.t('main:NextExp', { nextExp: 29011 }))
 
     await expectImagesLoaded(avatarRow)
     await expectImagesLoaded(plainRow)

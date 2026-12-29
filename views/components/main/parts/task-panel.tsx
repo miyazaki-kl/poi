@@ -1,7 +1,8 @@
 import type { RootState } from 'views/redux/reducer-factory'
 
-import { Tag, Intent, ResizeSensor, Tooltip } from '@blueprintjs/core'
-import { map, range, forEach, values, sortBy } from 'lodash'
+import { Button, ButtonGroup, Tag, Intent, ResizeSensor, Tooltip } from '@blueprintjs/core'
+import questData from 'assets/data/quest-tree.json'
+import { map, range, values, sortBy } from 'lodash'
 import React, { useCallback, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
@@ -9,8 +10,8 @@ import { createSelector } from 'reselect'
 import { css, styled } from 'styled-components'
 import { FleetMark } from 'views/components/etc/fleet-mark'
 import { usePanelModalState } from 'views/components/etc/panel-modal'
-import { PanelTitle } from 'views/components/etc/panel-title'
 import ScrollShadow from 'views/components/etc/scroll-shadow'
+import { questCategory, type QuestTreeData } from 'views/components/quest-tree/tree'
 import { config } from 'views/env'
 import i18next from 'views/env-parts/i18next'
 import {
@@ -31,28 +32,17 @@ import {
 import { escapeI18nKey } from 'views/utils/tools'
 
 import { QuestDetailDialog } from './quest-detail/quest-detail-dialog'
+import { getInProgressQuestIds, sumSubgoals } from './quest-progress'
 import { CardWrapper as CardWrapperL } from './styled-components'
 
 const defaultLayout = config.getDefault('poi.mainpanel.layout')
+const questTree: QuestTreeData = questData
 
 const getPanelDimension = (width: number): number => {
   if (width > 700) return 4
   if (width > 525) return 3
   if (width > 240) return 2
   return 1
-}
-
-function sumSubgoals(record?: QuestRecord): [number, number] {
-  if (!record) return [0, 0]
-  let count = 0
-  let required = 0
-  forEach(record, (subgoal) => {
-    if (subgoal && typeof subgoal === 'object') {
-      count += subgoal.count
-      required += subgoal.required
-    }
-  })
-  return [count, required]
 }
 
 function getCategory(api_category: number): string {
@@ -150,9 +140,15 @@ const CardWrapper = styled(CardWrapperL)`
   overflow: hidden;
 `
 
-// the margin makes up for the one the list below pulls itself up by
-const TaskTitle = styled(PanelTitle)`
+// The margin makes up for the negative margin on the scroll area.
+const TaskListSwitch = styled(ButtonGroup)`
+  flex: none;
   margin-bottom: 8px;
+`
+
+const EmptyQuestList = styled.div`
+  padding: 4px;
+  opacity: 0.7;
 `
 
 const ScollShadowWrapper = styled(ScrollShadow)`
@@ -392,7 +388,17 @@ const makeQualifyingFleetsSelector = (questNo: number) =>
     },
   )
 
-const TaskRow = ({ idx, quest, colwidth }: { idx: number; quest: Quest; colwidth: number }) => {
+const TaskRow = ({
+  idx,
+  quest,
+  colwidth,
+  fallbackCode,
+}: {
+  idx: number
+  quest: Quest
+  colwidth: number
+  fallbackCode?: string
+}) => {
   const { t } = useTranslation('resources')
   const record = useSelector((state: RootState) => state?.info?.quests?.records?.[quest.api_no])
   const translation = useSelector(
@@ -416,7 +422,8 @@ const TaskRow = ({ idx, quest, colwidth }: { idx: number; quest: Quest; colwidth
   const hasGoal = !!goal
   const detailModal = usePanelModalState()
 
-  const wikiIdPrefix = wikiId ? `${wikiId} - ` : ''
+  const questCode = wikiId || fallbackCode
+  const wikiIdPrefix = questCode ? `${questCode} - ` : ''
   const questName = quest?.api_title
     ? t(`resources:${quest.api_title}`, { context: quest.api_no?.toString() })
     : '???'
@@ -510,13 +517,14 @@ export const TaskPanel = ({
   activeOnly,
 }: {
   editable?: boolean
-  /** One column of the accepted quests alone, without the empty and locked slots */
+  /** One column with the accepted and in-progress views, without empty and locked slots */
   activeOnly?: boolean
 }) => {
   const activeQuests = useSelector((state: RootState) => state.info?.quests?.activeQuests)
   const activeCapacity = useSelector((state: RootState) => state.info?.quests?.activeCapacity ?? 0)
   const activeNum = useSelector((state: RootState) => state.info?.quests?.activeNum ?? 0)
   const [dimension, setDimension] = useState(1)
+  const [showInProgress, setShowInProgress] = useState(false)
   const { t } = useTranslation('main')
 
   const handleResize = useCallback((entries: ResizeObserverEntry[]) => {
@@ -525,21 +533,78 @@ export const TaskPanel = ({
   }, [])
 
   const colwidth = activeOnly ? 12 : Math.floor(12 / dimension)
+  const inProgress = activeOnly && showInProgress
   return (
     <ResizeSensor onResize={handleResize}>
       <CardWrapper className="task-card" elevation={editable ? 2 : 0} interactive={editable}>
-        {activeOnly && <TaskTitle>{t('main:ActiveQuestList')}</TaskTitle>}
-        <ScollShadowWrapper>
-          <TaskPanelContent
-            activeQuests={activeQuests}
-            activeCapacity={activeCapacity}
-            activeNum={activeNum}
-            colwidth={colwidth}
-            activeOnly={activeOnly}
-          />
+        {activeOnly && (
+          <TaskListSwitch>
+            <Button
+              size="small"
+              active={!showInProgress}
+              intent={!showInProgress ? 'primary' : 'none'}
+              aria-pressed={!showInProgress}
+              onClick={() => setShowInProgress(false)}
+            >
+              {t('main:QuestAccepted')}
+            </Button>
+            <Button
+              size="small"
+              active={showInProgress}
+              intent={showInProgress ? 'primary' : 'none'}
+              aria-pressed={showInProgress}
+              onClick={() => setShowInProgress(true)}
+            >
+              {t('main:QuestInProgress')}
+            </Button>
+          </TaskListSwitch>
+        )}
+        <ScollShadowWrapper key={inProgress ? 'progress' : 'accepted'}>
+          {inProgress ? (
+            <InProgressQuestList activeQuests={activeQuests} />
+          ) : (
+            <TaskPanelContent
+              activeQuests={activeQuests}
+              activeCapacity={activeCapacity}
+              activeNum={activeNum}
+              colwidth={colwidth}
+              activeOnly={activeOnly}
+            />
+          )}
         </ScollShadowWrapper>
       </CardWrapper>
     </ResizeSensor>
+  )
+}
+
+const inProgressQuestIdsSelector = createSelector(
+  (state: RootState) => state.info?.quests?.records,
+  getInProgressQuestIds,
+)
+
+const InProgressQuestList = ({
+  activeQuests,
+}: {
+  activeQuests: Record<string, { detail: Quest }>
+}) => {
+  const { t } = useTranslation('main')
+  const ids = useSelector(inProgressQuestIdsSelector)
+  if (ids.length === 0) return <EmptyQuestList>{t('main:NoQuestsInProgress')}</EmptyQuestList>
+
+  return (
+    <TaskList>
+      {ids.map((id, idx) => {
+        const entry = questTree[id]
+        const category = questCategory(entry?.code ?? '')
+        const quest = activeQuests[id]?.detail ?? {
+          api_no: id,
+          api_title: entry?.name ?? String(id),
+          api_detail: entry?.desc,
+          api_category: category ? 'ABCDEFG'.indexOf(category) + 1 : 0,
+        }
+        return <TaskRow key={id} idx={idx} quest={quest} colwidth={12} fallbackCode={entry?.code} />
+      })}
+    </TaskList>
   )
 }
 

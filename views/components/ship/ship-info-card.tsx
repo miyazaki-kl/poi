@@ -18,10 +18,7 @@ import { resolveTime } from 'views/utils/tools'
 
 import { AACITypeDetail, useShipAACI, useShipAAPB, useShipOASW } from './ship-skills'
 
-// Everything about one ship, in the one card both ship panels show for it. It reads top to bottom
-// in a fixed order (who, condition, supply, skills, equipment) and drops what is empty. The row
-// already draws the HP, supply and exp bars and the morale pill, so the card gives numbers and
-// words only.
+// Both ship panels use this card for combat stats, supply, skills, and equipment details.
 const Card = styled.div`
   padding: 10px 12px;
   display: flex;
@@ -66,6 +63,19 @@ const Divider = styled.div`
   height: 1px;
   background: currentcolor;
   opacity: 0.15;
+`
+
+const CombatStats = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+
+  .muted {
+    font-size: 11px;
+  }
 `
 
 // label on the left, value on the right, numbers lined up
@@ -124,7 +134,7 @@ interface ShipInfoCardProps {
 }
 
 export const ShipInfoCard = memo(({ shipId, showEquipment }: ShipInfoCardProps) => {
-  const { t } = useTranslation(['main', 'resources'])
+  const { t } = useTranslation(['main', 'resources', 'data'])
   const selector = useMemo(() => shipRowDataSelectorFactory(shipId), [shipId])
   const { ship, $ship, $shipTypes, labelStatus } = useSelector((state: RootState) =>
     selector(state),
@@ -142,9 +152,14 @@ export const ShipInfoCard = memo(({ shipId, showEquipment }: ShipInfoCardProps) 
   if (!ship) return null
 
   const level = ship.api_lv ?? 0
-  const [totalExp = 0, nextExp = 0] = ship.api_exp ?? []
-  const nowHp = ship.api_nowhp ?? 0
-  const maxHp = ship.api_maxhp ?? 1
+  const totalExp = ship.api_exp?.[0] ?? 0
+  const combatStats = [
+    ['data:Firepower', ship.api_karyoku?.[0]],
+    ['data:Torpedo', ship.api_raisou?.[0]],
+    ['data:AA', ship.api_taiku?.[0]],
+    ['data:Armor', ship.api_soukou?.[0]],
+    ['data:ASW', ship.api_taisen?.[0]],
+  ] as const
   const fuel = ship.api_fuel ?? 0
   const ammo = ship.api_bull ?? 0
   const fuelMax = $ship?.api_fuel_max ?? 1
@@ -179,12 +194,7 @@ export const ShipInfoCard = memo(({ shipId, showEquipment }: ShipInfoCardProps) 
         </span>
         {remodel && <span>{remodel}</span>}
       </SubLine>
-      {(totalExp > 0 || nextExp > 0) && (
-        <SubLine className="muted">
-          <span>{nextExp > 0 && t('main:NextExp', { nextExp })}</span>
-          <span>{totalExp > 0 && t('main:TotalExp', { exp: totalExp })}</span>
-        </SubLine>
-      )}
+      {totalExp > 0 && <SubLine className="muted">{t('main:TotalExp', { exp: totalExp })}</SubLine>}
       {!!labelStatus?.length && (
         <Labels>
           {labelStatus.map((label) => (
@@ -196,19 +206,21 @@ export const ShipInfoCard = memo(({ shipId, showEquipment }: ShipInfoCardProps) 
       )}
 
       <Divider />
+      <CombatStats>
+        {combatStats.map(([label, value]) => (
+          <div key={label}>
+            <div className="muted">{t(label)}</div>
+            <strong>{value ?? '—'}</strong>
+          </div>
+        ))}
+      </CombatStats>
       <StatGrid className="ship-info-stats">
-        <span className="muted">{t('main:HP')}</span>
-        <span>
-          {nowHp} / {maxHp}
-        </span>
         {repairTime > 0 && (
           <>
             <span className="muted">{t('main:Repair Time')}</span>
             <span>{resolveTime(repairTime / 1000)}</span>
           </>
         )}
-        <span className="muted">cond</span>
-        <span>{ship.api_cond ?? 49}</span>
         <MaterialIcon materialId={1} className="material-icon" />
         <span>
           {fuel} / {fuelMax}
