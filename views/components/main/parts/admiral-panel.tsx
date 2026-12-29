@@ -17,6 +17,7 @@ import { getSlotitemCount, naturalRegenCap } from 'views/utils/game-utils'
 import { configSelector, basicSelector, equipsSelector, shipsSelector } from 'views/utils/selectors'
 
 import { CountdownNotifierLabel } from './countdown-timer'
+import { ExpToday } from './exp-today'
 import { CardWrapper as CardWrapperL } from './styled-components'
 
 const rankName = [
@@ -340,6 +341,7 @@ export const AdmiralPanel = ({ editable }: { editable?: boolean }) => {
           {equipNum || '?'} / {maxSlotitem || '?'}
         </Tag>
       </span>
+      <ExpToday />
       <SearchControl />
     </CardWrapper>
   )

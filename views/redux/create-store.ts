@@ -20,6 +20,7 @@ import { dockingCompleteObserver } from './info/repairs'
 import { anchorageRepairMiddleware } from './middlewares/anchorage-repair'
 import { cloudSyncMiddleware } from './middlewares/cloud-sync'
 import { equipsCrossSliceMiddleware } from './middlewares/equips-cross-slice'
+import { expHistoryMiddleware } from './middlewares/exp-history'
 import { expeditionLogMiddleware } from './middlewares/expedition-log'
 import { nosakiTimerMiddleware } from './middlewares/nosaki-timer'
 import { questGoalsFcdMiddleware } from './middlewares/quest-goals-fcd'
@@ -119,6 +120,7 @@ export const store: Store<RootState> = createStore(
       questGoalsFcdMiddleware,
       selectorCachesMiddleware,
       resourceHistoryMiddleware,
+      expHistoryMiddleware,
       expeditionLogMiddleware,
       questLogMiddleware,
       anchorageRepairMiddleware,

@@ -2,6 +2,7 @@ import type { Middleware } from 'redux'
 
 import { isMain } from 'views/env'
 import {
+  markCloudCsvChanged,
   markCloudLogsChanged,
   markCloudQuestsChanged,
   startCloudSync,
@@ -12,6 +13,7 @@ import type { RootState } from '../reducer-factory'
 import {
   createAPIGetMemberQuestlistResponseAction,
   createAPIGetMemberRequireInfoAction,
+  createAPIPortPortResponseAction,
   createAPIReqQuestClearitemgetResponseAction,
   createInfoQuestsApplyProgressAction,
 } from '../actions'
@@ -25,6 +27,14 @@ export const cloudSyncMiddleware: Middleware<unknown, RootState> =
     const before = store.getState().info?.quests
     const result = next(action)
     if (!isMain || window.isSafeMode) return result
+
+    // the home port reports ships and items, the quest screen the quests
+    if (
+      createAPIPortPortResponseAction.match(action) ||
+      createAPIGetMemberQuestlistResponseAction.match(action)
+    ) {
+      markCloudCsvChanged()
+    }
 
     if (createAPIGetMemberRequireInfoAction.match(action)) {
       const memberId = action.payload.body.api_basic?.api_member_id
