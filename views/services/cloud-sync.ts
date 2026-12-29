@@ -1,4 +1,4 @@
-// Shares the quest counts, the accepted quests and the daily resource history between PCs,
+// Shares the quest counts, the accepted quests and the daily histories between PCs,
 // through the Worker in `cloud-sync/`. Nothing here may throw into the game handling: a
 // failure leaves the local data as it is and is retried later.
 import type { Dispatch } from 'redux'
@@ -8,6 +8,8 @@ import { isEqual, pickBy } from 'lodash'
 import { join } from 'path'
 import { useSyncExternalStore } from 'react'
 import { APPDATA_PATH } from 'views/env'
+import { mergeExpHistory } from 'views/utils/exp-history'
+import { exportList, type ExportListKind } from 'views/utils/export-lists'
 import { mergeLogs, parseLogs, type Logs } from 'views/utils/log-merge'
 import { mergeResourceHistory } from 'views/utils/resource-history'
 
@@ -18,6 +20,7 @@ import { createInfoQuestsCloudAppliedAction } from '../redux/actions'
 import { createInfoExpeditionLogMergedAction } from '../redux/actions/expedition-log'
 import { createInfoQuestLogMergedAction } from '../redux/actions/quest-log'
 import { createInfoResourceLogMergedAction } from '../redux/actions/resource-log'
+import { getExpHistory, isExpHistory, replaceExpHistory, subscribeExpHistory } from './exp-history'
 import {
   getResourceHistory,
   isHistory,
@@ -30,6 +33,9 @@ const QUEST_DELAY = 3 * 1000
 /** Amounts change with every sortie; the other PC only needs them once this one is left. */
 const RESOURCE_DELAY = 30 * 1000
 const RETRY_DELAY = 60 * 1000
+const CSV_DELAY = 10 * 1000
+/** The lists are rebuilt whole, so they go up no more often than this. */
+const CSV_INTERVAL = 3 * 60 * 1000
 
 interface SyncedQuests {
   /** The cloud's revision this PC last matched. */
@@ -216,6 +222,38 @@ const syncResources = async (id: string) => {
   if (!isEqual(merged, theirs)) await putDoc(path, remote.rev, Date.now(), merged)
 }
 
+const syncExp = async (id: string) => {
+  const path = `${id}/exp`
+  const remote = await getDoc(path)
+  if (remote.rev !== 0 && !isExpHistory(remote.data)) throw new Error('unexpected experience data')
+  const theirs = isExpHistory(remote.data) ? remote.data : { days: {} }
+  const mine = getExpHistory(id)
+  const merged = mergeExpHistory(mine, theirs)
+  if (!isEqual(merged, mine)) replaceExpHistory(id, merged)
+  if (!isEqual(merged, theirs)) await putDoc(path, remote.rev, Date.now(), merged)
+}
+
+const CSV_LISTS: ExportListKind[] = ['ships', 'equips', 'quests', 'useitems']
+let csvSent: { id: string; time: number; lists: Record<string, string> } | undefined
+
+/** The same lists as Settings > Export, for readers outside poi. Only ever sent, not taken. */
+const syncCsv = async (id: string) => {
+  const state = store!.getState()
+  if (String(state.info.basic.api_member_id) !== id) return
+  // loaded here: at import time it needs the whole app, which the store does not
+  const { default: i18next } = await import('views/env-parts/i18next')
+  const lists: Record<string, string> = {}
+  for (const kind of CSV_LISTS) {
+    const csv = exportList(kind, state, (key) => i18next.t(`setting:export-${key}`))
+    if (csv != null) lists[kind] = csv
+  }
+  if (csvSent?.id === id && isEqual(csvSent.lists, lists)) return
+  const path = `${id}/csv`
+  const remote = await getDoc(path)
+  await putDoc(path, remote.rev, Date.now(), lists)
+  csvSent = { id, time: Date.now(), lists }
+}
+
 type LogWriter = (local: Logs, merged: Logs) => Promise<void>
 let writeLines: LogWriter | undefined
 
@@ -248,7 +286,13 @@ const syncLogs = async (id: string) => {
   if (!isEqual(merged, theirs)) await putDoc(path, remote.rev, Date.now(), merged)
 }
 
-const SYNCS = { quests: syncQuests, resources: syncResources, logs: syncLogs }
+const SYNCS = {
+  quests: syncQuests,
+  resources: syncResources,
+  exp: syncExp,
+  logs: syncLogs,
+  csv: syncCsv,
+}
 type SyncName = keyof typeof SYNCS
 
 // one request chain, so a sync never overtakes another
@@ -275,21 +319,27 @@ const run = (name: SyncName) => {
 
 function schedule(name: SyncName, delay: number) {
   clearTimeout(timers.get(name))
-  timers.set(
-    name,
-    setTimeout(() => void run(name), delay),
-  )
+  const timer = setTimeout(() => {
+    timers.delete(name)
+    void run(name)
+  }, delay)
+  timers.set(name, timer)
 }
 
 const syncAll = () => {
   void run('quests')
   void run('resources')
+  void run('exp')
   void run('logs')
 }
 
 subscribeResourceHistory(() => {
   // a sync writing the merged history lands here too, and then finds nothing to send
   if (memberId && isCloudSyncConfigured()) schedule('resources', RESOURCE_DELAY)
+})
+
+subscribeExpHistory(() => {
+  if (memberId && isCloudSyncConfigured()) schedule('exp', RESOURCE_DELAY)
 })
 
 export const startCloudSync = (target: Store, id: string) => {
@@ -309,10 +359,18 @@ export const markCloudLogsChanged = () => {
   if (memberId && isCloudSyncConfigured()) schedule('logs', RESOURCE_DELAY)
 }
 
+/** Called when the game reports the lists. A send already waiting will take the newest. */
+export const markCloudCsvChanged = () => {
+  if (!memberId || !isCloudSyncConfigured() || timers.has('csv')) return
+  const wait = (csvSent?.time ?? 0) + CSV_INTERVAL - Date.now()
+  schedule('csv', Math.max(CSV_DELAY, wait))
+}
+
 export const saveCloudSyncSettings = (url: string, token: string) => {
   const current = load()
   // revisions belong to one server
   if (current.url !== url || current.token !== token) current.quests = {}
+  csvSent = undefined
   current.url = url
   current.token = token
   save()

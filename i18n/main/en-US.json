@@ -1,6 +1,12 @@
 {
   "AnchorageRepair": "Anchorage Repair",
   "AnchorageRepairReady": "Return to port to heal",
+  "ExpAdmiral": "Admiral",
+  "ExpNoGain": "None yet",
+  "ExpOtherShips": "Other ships: {{count}}",
+  "ExpPastDays": "Last 7 days",
+  "ExpShipsToday": "Ship experience today",
+  "ExpToday": "Today {{exp}}",
   "NosakiSupply": "Nosaki Supply",
   "NosakiSupplyReady": "Return to port to receive supplies",
   "RegenCap": "Regen cap {{cap}}",

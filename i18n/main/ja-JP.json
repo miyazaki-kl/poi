@@ -1,6 +1,12 @@
 {
   "AnchorageRepair": "泊地修理",
   "AnchorageRepairReady": "母港に戻ると回復します",
+  "ExpAdmiral": "提督",
+  "ExpNoGain": "まだ増えていません",
+  "ExpOtherShips": "ほか{{count}}隻",
+  "ExpPastDays": "直近7日",
+  "ExpShipsToday": "今日の艦娘の経験値",
+  "ExpToday": "今日 {{exp}}",
   "NosakiSupply": "野埼給糧",
   "NosakiSupplyReady": "母港に戻ると給糧されます",
   "RegenCap": "回復上限 {{cap}}",
