@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { gameDateKey, gained, mergeExpHistory, recordExp, shipsGained } from '../exp-history'
 
 const at = (iso: string) => Date.parse(iso)
-const now = (admiral: number, exp: number) => ({ admiral, ships: [{ id: 1, shipId: 187, exp }] })
+const now = (admiral: number, exp: number, locked = true) => ({
+  admiral,
+  ships: [{ id: 1, shipId: 187, exp, locked }],
+})
 const empty = { days: {} }
 
 describe('experience history', () => {
@@ -27,6 +30,16 @@ describe('experience history', () => {
 
     expect(shipsGained(history.days['2026-12-30'])).toBe(400)
     expect(gained(history.days['2026-12-30'].admiral)).toBe(10)
+  })
+
+  it('leaves unlocked ships out, and counts the whole day once one is locked', () => {
+    const time = at('2026-12-30T12:00:00+09:00')
+    let history = recordExp(empty, now(10, 100, false), time)
+    history = recordExp(history, now(10, 300, false), time + 1)
+    expect(shipsGained(history.days['2026-12-30'])).toBe(0)
+
+    history = recordExp(history, now(10, 450), time + 2)
+    expect(shipsGained(history.days['2026-12-30'])).toBe(350)
   })
 
   it('takes the widest range of two PCs without counting twice', () => {

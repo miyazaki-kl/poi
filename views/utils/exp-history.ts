@@ -5,6 +5,8 @@ export interface ExpShip {
   exp: ExpRange
   /** Master id, so a ship that has since been scrapped can still be named. */
   shipId: number
+  /** Unlocked ships are throwaway ones, kept here but left out of what is shown. */
+  locked?: boolean
 }
 
 export interface ExpDay {
@@ -29,7 +31,7 @@ export interface ExpHistory {
 
 export interface ExpNow {
   admiral: number
-  ships: { id: number; shipId: number; exp: number }[]
+  ships: { id: number; shipId: number; exp: number; locked: boolean }[]
 }
 
 export const EXP_HISTORY_DAYS = 90
@@ -58,10 +60,12 @@ export const recordExp = (history: ExpHistory, now: ExpNow, time: number): ExpHi
   ]
   const ships = { ...day?.ships }
   const totals: Record<string, number> = {}
-  for (const { id, shipId, exp } of now.ships) {
+  for (const { id, shipId, exp, locked } of now.ships) {
     totals[id] = exp
     const from = ships[id]?.exp[0] ?? base?.ships[id] ?? exp
-    if (exp > from) ships[id] = { exp: [from, Math.max(ships[id]?.exp[1] ?? 0, exp)], shipId }
+    if (exp > from) {
+      ships[id] = { exp: [from, Math.max(ships[id]?.exp[1] ?? 0, exp)], shipId, locked }
+    }
   }
 
   return {
@@ -90,7 +94,10 @@ export const mergeExpHistory = (local: ExpHistory, cloud: ExpHistory): ExpHistor
     }
     const ships = { ...mine.ships }
     for (const [id, ship] of Object.entries(theirs.ships)) {
-      ships[id] = ships[id] ? { ...ship, exp: widen(ships[id].exp, ship.exp) } : ship
+      const own = ships[id]
+      ships[id] = own
+        ? { ...ship, exp: widen(own.exp, ship.exp), locked: own.locked || ship.locked }
+        : ship
     }
     days[date] = { admiral: widen(mine.admiral, theirs.admiral), ships }
   }
@@ -103,5 +110,9 @@ export const mergeExpHistory = (local: ExpHistory, cloud: ExpHistory): ExpHistor
 
 export const gained = ([from, to]: ExpRange): number => to - from
 
+/** The ships to show: days recorded before the lock was noted count every ship. */
+export const countedShips = (day: ExpDay | undefined): [string, ExpShip][] =>
+  Object.entries(day?.ships ?? {}).filter(([, ship]) => ship.locked !== false)
+
 export const shipsGained = (day: ExpDay | undefined): number =>
-  Object.values(day?.ships ?? {}).reduce((sum, ship) => sum + gained(ship.exp), 0)
+  countedShips(day).reduce((sum, [, ship]) => sum + gained(ship.exp), 0)

@@ -27,6 +27,7 @@ export const expHistoryMiddleware: Middleware<unknown, RootState> =
               id: ship.api_id,
               shipId: ship.api_ship_id ?? 0,
               exp: ship.api_exp?.[0] ?? 0,
+              locked: !!ship.api_locked,
             })),
           },
           Date.now(),
