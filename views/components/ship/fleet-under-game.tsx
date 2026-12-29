@@ -90,7 +90,13 @@ export const FleetUnderGame = () => {
     <Container className="fleet-under-game">
       <ResizeSensor onResize={handleResize}>
         <Fleet>
-          <FleetShipView fleetId={0} enableAvatar={enableAvatar} width={width} wideSupply />
+          <FleetShipView
+            fleetId={0}
+            enableAvatar={enableAvatar}
+            width={width}
+            wideSupply
+            showFleetName
+          />
         </Fleet>
       </ResizeSensor>
       <Side>

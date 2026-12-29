@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { filterExpeditionShips, filterKiraShips, type KiraFilter } from '../kira'
+import {
+  filterExpeditionShips,
+  filterKiraShips,
+  KIRA_TYPE_GROUPS,
+  selectKiraTypes,
+  type KiraFilter,
+} from '../kira'
 
 const filter: KiraFilter = {
   types: ['de', 'dd', 'cl', 'ss'],
@@ -29,6 +35,24 @@ const idsOf = (changes: Partial<KiraFilter> = {}, onExpedition: number[] = []) =
   filterKiraShips(entries, { ...filter, ...changes }, new Set(onExpedition)).map(
     ({ ship }) => ship.api_id,
   )
+
+describe('selectKiraTypes', () => {
+  const all = KIRA_TYPE_GROUPS.map(({ key }) => key)
+
+  it('should keep a single type or every type', () => {
+    expect(selectKiraTypes(['cl'], ['de'])).toEqual(['cl'])
+    expect(selectKiraTypes(all, ['de'])).toEqual(all)
+  })
+
+  it('should narrow any other saved set to its first type', () => {
+    expect(selectKiraTypes(['ss', 'dd'], ['de'])).toEqual(['dd'])
+  })
+
+  it('should fall back when nothing usable is saved', () => {
+    expect(selectKiraTypes(undefined, ['de'])).toEqual(['de'])
+    expect(selectKiraTypes([], ['de'])).toEqual(['de'])
+  })
+})
 
 describe('filterKiraShips', () => {
   it('should list sparkling unmarried ships of the chosen types, the lowest level first', () => {

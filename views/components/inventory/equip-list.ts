@@ -1,15 +1,15 @@
 import type { AirBase } from 'views/redux/info/airbase'
 import type { RootState } from 'views/redux/reducer-factory'
 
-import { groupBy, sortBy } from 'lodash'
+import { countBy, groupBy, sortBy } from 'lodash'
 
 export interface EquipEntry {
   masterId: number
+  /** improvement level, 0 to 10 */
+  level: number
   count: number
   /** how many of them no ship or land base carries */
   free: number
-  /** number of copies at each improvement level above ★0, highest first */
-  stars: [level: number, count: number][]
 }
 
 export interface EquipGroup {
@@ -44,7 +44,11 @@ const carriedIds = (ships: RootState['info']['ships'], airbase: AirBase[]): Set<
     ),
   ])
 
-/** The player's equipment, one entry per kind, grouped by type in the game's type order. */
+/**
+ * The player's equipment, one entry per kind and improvement level, grouped by
+ * type in the game's type order. The levels of a kind stay together, highest
+ * first, and the kinds with the most copies come first.
+ */
 export const groupEquips = (
   equips: RootState['info']['equips'],
   ships: RootState['info']['ships'],
@@ -54,20 +58,22 @@ export const groupEquips = (
 ): EquipGroup[] => {
   const carried = carriedIds(ships, airbase)
   const owned = Object.values(equips).filter((equip) => !lockedOnly || equip.api_locked)
-  const entries = Object.values(groupBy(owned, 'api_slotitem_id')).map((copies): EquipEntry => {
-    const improved = copies.filter((equip) => (equip.api_level ?? 0) > 0)
-    return {
-      masterId: copies[0].api_slotitem_id,
-      count: copies.length,
-      free: copies.filter((equip) => !carried.has(equip.api_id)).length,
-      stars: sortBy(Object.entries(groupBy(improved, 'api_level')), ([level]) => -level).map(
-        ([level, list]) => [Number(level), list.length],
-      ),
-    }
-  })
+  const ownedOfKind = countBy(owned, 'api_slotitem_id')
+  const entries = Object.values(
+    groupBy(owned, (equip) => `${equip.api_slotitem_id}:${equip.api_level ?? 0}`),
+  ).map((copies): EquipEntry => ({
+    masterId: copies[0].api_slotitem_id,
+    level: copies[0].api_level ?? 0,
+    count: copies.length,
+    free: copies.filter((equip) => !carried.has(equip.api_id)).length,
+  }))
   const byType = groupBy(entries, (entry) => $equips?.[entry.masterId]?.api_type[2] ?? 0)
   return sortBy(Object.entries(byType), ([typeId]) => Number(typeId)).map(([typeId, list]) => ({
     typeId: Number(typeId),
-    entries: sortBy(list, [(entry) => -entry.count, 'masterId']),
+    entries: sortBy(list, [
+      (entry) => -ownedOfKind[entry.masterId],
+      'masterId',
+      (entry) => -entry.level,
+    ]),
   }))
 }

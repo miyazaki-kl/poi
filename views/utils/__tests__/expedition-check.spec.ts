@@ -82,6 +82,7 @@ describe('listedExpeditions', () => {
   it('carries the fuel, ammo, steel and bauxite of a plain success', () => {
     expect(Object.fromEntries(listedExpeditions.map(({ id, income }) => [id, income]))).toEqual({
       2: [0, 100, 30, 0],
+      3: [30, 30, 40, 0],
       5: [200, 200, 20, 20],
       6: [0, 0, 0, 80],
       9: [350, 0, 0, 0],

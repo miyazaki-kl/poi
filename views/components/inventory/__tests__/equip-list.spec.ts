@@ -17,28 +17,22 @@ const group = (lockedOnly: boolean) =>
   groupEquips(equips, ships, airbase, $equips, lockedOnly)
 
 describe('groupEquips', () => {
-  it('counts each kind, its free copies and its improvements by type', () => {
+  it('counts each improvement level of a kind apart, by type', () => {
     expect(group(false)).toEqual([
       {
         typeId: 1,
         entries: [
-          {
-            masterId: 10,
-            count: 3,
-            free: 2,
-            stars: [
-              [10, 1],
-              [4, 1],
-            ],
-          },
+          { masterId: 10, level: 10, count: 1, free: 1 },
+          { masterId: 10, level: 4, count: 1, free: 1 },
+          { masterId: 10, level: 0, count: 1, free: 0 },
         ],
       },
-      { typeId: 47, entries: [{ masterId: 20, count: 1, free: 0, stars: [] }] },
+      { typeId: 47, entries: [{ masterId: 20, level: 0, count: 1, free: 0 }] },
     ])
   })
 
   it('leaves unlocked equipment out when asked', () => {
-    expect(group(true)[0].entries[0]).toMatchObject({ count: 2, free: 1 })
+    expect(group(true)[0].entries.map(({ level }) => level)).toEqual([10, 0])
   })
 
   it('puts types without a button of their own under others', () => {

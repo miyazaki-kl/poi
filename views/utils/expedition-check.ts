@@ -58,6 +58,7 @@ const escorts: Compositions = [
 
 export const listedExpeditions: Expedition[] = [
   { id: 2, income: [0, 100, 30, 0], flagshipLevel: 2, shipCount: 4 },
+  { id: 3, income: [30, 30, 40, 0], flagshipLevel: 3, shipCount: 3 },
   { id: 5, income: [200, 200, 20, 20], flagshipLevel: 3, shipCount: 4, compositions: escorts },
   { id: 6, income: [0, 0, 0, 80], flagshipLevel: 4, shipCount: 4 },
   { id: 9, income: [350, 0, 0, 0], flagshipLevel: 3, shipCount: 4, compositions: escorts },
