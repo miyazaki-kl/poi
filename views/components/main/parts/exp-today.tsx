@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { styled } from 'styled-components'
 import { useExpHistory } from 'views/services/exp-history'
-import { gameDateKey, gained, shipsGained } from 'views/utils/exp-history'
+import { countedShips, gameDateKey, gained, shipsGained } from 'views/utils/exp-history'
 
 const TOP_SHIPS = 10
 const PAST_DAYS = 7
@@ -60,9 +60,7 @@ const ExpDetail = ({ today }: { today: string }) => {
   const $ships = useSelector((state: RootState) => state.const?.$ships)
   const history = useExpHistory(memberId)
   const day = history.days[today]
-  const ships = Object.entries(day?.ships ?? {}).sort(
-    ([, a], [, b]) => gained(b.exp) - gained(a.exp),
-  )
+  const ships = countedShips(day).sort(([, a], [, b]) => gained(b.exp) - gained(a.exp))
   const past = Object.keys(history.days).sort().reverse().slice(0, PAST_DAYS)
 
   return (
