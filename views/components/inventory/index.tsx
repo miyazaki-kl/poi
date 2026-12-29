@@ -203,7 +203,7 @@ const InventoryView = () => {
         <small>
           {t('main:EquipmentTotal', {
             num: listed.reduce((sum, entry) => sum + entry.count, 0),
-            kinds: listed.length,
+            kinds: new Set(listed.map((entry) => entry.masterId)).size,
           })}
         </small>
       </Title>
@@ -249,12 +249,12 @@ const InventoryView = () => {
                 const label = translate($equip?.api_name)
                 return (
                   <Row
-                    key={entry.masterId}
-                    title={[label, ...entry.stars.map(([lv, n]) => `★${lv}×${n}`)].join(' ')}
+                    key={`${entry.masterId}:${entry.level}`}
+                    title={entry.level > 0 ? `${label} ★${entry.level}` : label}
                   >
                     <SlotitemIcon slotitemId={$equip?.api_type[3]} />
                     <span className="name">{label}</span>
-                    {entry.stars.length > 0 && <span className="star">★{entry.stars[0][0]}</span>}
+                    {entry.level > 0 && <span className="star">★{entry.level}</span>}
                     <span className="count">{entry.count}</span>
                     <span className={entry.free ? 'free' : 'free none'}>{entry.free}</span>
                   </Row>

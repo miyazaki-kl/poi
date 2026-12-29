@@ -102,8 +102,8 @@ import {
 import { TranslatorSearchHint } from './translator-hint'
 import { useSearchHotkey } from './use-search-hotkey'
 
-/** Cap the rendered rows: the list is a lookup aid, not a browsable roster. */
-const MAX_RESULTS = 60
+/** Rows are rendered this many at a time, more as the list is scrolled to its end. */
+const RESULT_BATCH = 60
 
 /**
  * Render code passes the `t` from `useTranslation`, which is replaced when the
@@ -550,12 +550,11 @@ const GlobalSearchPanel = ({
       const position = positions.get(entry.ship.api_id)
       if (match.kind === 'direct') {
         direct.push({ entry, position })
-        if (direct.length >= MAX_RESULTS) break
-      } else if (viaFamily.length < MAX_RESULTS) {
+      } else {
         viaFamily.push({ entry, position, via: match.via })
       }
     }
-    return [...direct, ...viaFamily].slice(0, MAX_RESULTS)
+    return [...direct, ...viaFamily]
   }, [
     mode,
     remodelScene,
@@ -601,7 +600,6 @@ const GlobalSearchPanel = ({
       const name = entry.$equip.api_name
       if (!matchesName(query, name)) continue
       matched.push({ entry, position: positions.get(entry.equip.api_id) })
-      if (matched.length >= MAX_RESULTS) break
     }
     return matched
     // translationsVersion is not read here, but a new one means new names.
@@ -627,7 +625,6 @@ const GlobalSearchPanel = ({
     for (const entry of list) {
       if (!matchesName(query, entry.$equip.api_name)) continue
       matched.push({ entry, position: positions.get(entry.equip.api_id) })
-      if (matched.length >= MAX_RESULTS) break
     }
     return matched
     // translationsVersion is not read here, but a new one means new names.
@@ -706,6 +703,25 @@ const GlobalSearchPanel = ({
     () => (activeKey == null ? -1 : resultKeys.indexOf(activeKey)),
     [activeKey, resultKeys],
   )
+
+  // Rendering the whole roster at once would slow down opening the panel. The
+  // highlighted row is always rendered, as arrow up wraps to the last one.
+  const [shownCount, setShownCount] = useState(RESULT_BATCH)
+  const renderCount = Math.max(shownCount, highlightedIndex + 1)
+  const hasMore = renderCount < results.length
+  const moreRef = useRef<HTMLDivElement>(null)
+
+  // Observed again after each batch, so a tall panel keeps filling until the
+  // end of the list is out of sight.
+  useEffect(() => {
+    const more = moreRef.current
+    if (!more) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) setShownCount(renderCount + RESULT_BATCH)
+    })
+    observer.observe(more)
+    return () => observer.disconnect()
+  }, [renderCount, hasMore])
 
   // The caret stays in the search box while the list is navigated, so keep the
   // highlighted row in view as the selection moves below the fold.
@@ -1039,23 +1055,25 @@ const GlobalSearchPanel = ({
         {results.length === 0 ? (
           <Empty>{t('main:No matching entry')}</Empty>
         ) : mode === 'ship' ? (
-          shipResults.map(({ entry, position, via }, index) => (
-            <ShipResultRow
-              key={entry.ship.api_id}
-              entry={entry}
-              position={position}
-              enableAvatar={enableAvatar}
-              avatarType={avatarType}
-              shipTagColor={shipTagColor}
-              inRepair={inRepair.has(entry.ship.api_id)}
-              onSearchEquips={searchEquipsFor}
-              active={index === highlightedIndex}
-              via={via}
-              planned={planned.has(entry.ship.api_id)}
-            />
-          ))
+          shipResults
+            .slice(0, renderCount)
+            .map(({ entry, position, via }, index) => (
+              <ShipResultRow
+                key={entry.ship.api_id}
+                entry={entry}
+                position={position}
+                enableAvatar={enableAvatar}
+                avatarType={avatarType}
+                shipTagColor={shipTagColor}
+                inRepair={inRepair.has(entry.ship.api_id)}
+                onSearchEquips={searchEquipsFor}
+                active={index === highlightedIndex}
+                via={via}
+                planned={planned.has(entry.ship.api_id)}
+              />
+            ))
         ) : !airbaseScene ? (
-          equipResults.map(({ entry, position }, index) => (
+          equipResults.slice(0, renderCount).map(({ entry, position }, index) => (
             <ResultRow
               key={entry.equip.api_id}
               $active={index === highlightedIndex}
@@ -1079,7 +1097,7 @@ const GlobalSearchPanel = ({
             </ResultRow>
           ))
         ) : (
-          airbaseResults.map(({ entry, position }, index) => {
+          airbaseResults.slice(0, renderCount).map(({ entry, position }, index) => {
             const deployment = airbaseDeployments.get(entry.equip.api_id)
             return (
               <ResultRow
@@ -1105,6 +1123,7 @@ const GlobalSearchPanel = ({
             )
           })
         )}
+        {hasMore && <div ref={moreRef} style={{ height: 1 }} />}
       </Results>
     </>
   )

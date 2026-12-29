@@ -28,6 +28,7 @@ import {
   KIRA_TYPE_GROUPS,
   NOSAKI_NARROW_COND,
   NOSAKI_TARGET_COND,
+  selectKiraTypes,
 } from 'views/utils/kira'
 import {
   canEquipDaihatsuSelector,
@@ -39,7 +40,7 @@ import {
 
 const defaultFilter: KiraFilter = {
   sort: 'lvAsc',
-  types: ['de', 'dd', 'cl', 'ss'],
+  types: ['de'],
   excludeExpedition: true,
   lock: 'all',
   marriage: 'unmarried',
@@ -142,7 +143,14 @@ export const KiraList = () => {
   const tab = savedKira?.tab ?? 'kira'
   const nosaki = tab === 'nosaki'
   const expedition = tab === 'expedition'
-  const kiraFilter = useMemo(() => ({ ...defaultFilter, ...savedKira }), [savedKira])
+  const kiraFilter = useMemo(
+    () => ({
+      ...defaultFilter,
+      ...savedKira,
+      types: selectKiraTypes(savedKira?.types, defaultFilter.types),
+    }),
+    [savedKira],
+  )
   const nosakiFilter = useMemo(() => ({ ...defaultNosakiFilter, ...savedNosaki }), [savedNosaki])
   const expeditionFilter = useMemo(() => {
     const selectedType = EXPEDITION_TYPES.find((type) => savedExpedition?.types?.includes(type))
@@ -158,9 +166,10 @@ export const KiraList = () => {
 
   const change = (next: Partial<KiraFilter & { narrow: boolean; kiraOnly: boolean }>) =>
     config.set(configKey, { ...filter, ...next })
+  const allKiraTypes = tab === 'kira' && filter.types.length === KIRA_TYPE_GROUPS.length
   const toggleType = (key: string) => {
-    if (expedition) {
-      if (!expeditionFilter.types.includes(key)) change({ types: [key] })
+    if (!nosaki) {
+      if (allKiraTypes || !filter.types.includes(key)) change({ types: [key] })
       return
     }
     change({
@@ -215,17 +224,30 @@ export const KiraList = () => {
         }}
       />
       <FilterRow>
-        {types.map((key) => (
+        {types.map((key) => {
+          const selected = !allKiraTypes && filter.types.includes(key)
+          return (
+            <TabButton
+              key={key}
+              small
+              aria-pressed={selected}
+              $selected={selected}
+              onClick={() => toggleType(key)}
+            >
+              {t(`main:KiraType_${key}`)}
+            </TabButton>
+          )
+        })}
+        {tab === 'kira' && (
           <TabButton
-            key={key}
             small
-            aria-pressed={filter.types.includes(key)}
-            $selected={filter.types.includes(key)}
-            onClick={() => toggleType(key)}
+            aria-pressed={allKiraTypes}
+            $selected={allKiraTypes}
+            onClick={() => change({ types: KIRA_TYPE_GROUPS.map(({ key }) => key) })}
           >
-            {t(`main:KiraType_${key}`)}
+            {t('main:KiraType_all')}
           </TabButton>
-        ))}
+        )}
       </FilterRow>
       <FilterRow>
         {expedition && (

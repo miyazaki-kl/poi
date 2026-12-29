@@ -44,6 +44,17 @@ export interface KiraEntry<T extends KiraShip> {
   stype: number
 }
 
+/**
+ * The types to show on the sparkling list: one of them, or every one. A saved
+ * set of some other size, from before the choice became exclusive, falls back to
+ * its first type.
+ */
+export const selectKiraTypes = (saved: string[] | undefined, fallback: string[]): string[] => {
+  const keys = KIRA_TYPE_GROUPS.map(({ key }) => key).filter((key) => saved?.includes(key))
+  if (keys.length === KIRA_TYPE_GROUPS.length) return keys
+  return keys.length > 0 ? keys.slice(0, 1) : fallback
+}
+
 type Comparator = (a: KiraEntry<KiraShip>, b: KiraEntry<KiraShip>) => number
 
 const byLevel: Comparator = (a, b) => (a.ship.api_lv ?? 0) - (b.ship.api_lv ?? 0)

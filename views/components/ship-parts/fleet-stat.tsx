@@ -27,7 +27,6 @@ import {
 import { CountdownTimer } from 'views/components/main/parts/countdown-timer'
 import { AnchorageTimer } from 'views/components/ship-parts/anchorage-timer'
 import { NosakiTimer } from 'views/components/ship-parts/nosaki-timer'
-import { getStore } from 'views/create-store'
 import { ROOT } from 'views/env'
 import i18next from 'views/env-parts/i18next'
 import { recoveryEndTime } from 'views/redux/timers/cond'
@@ -55,8 +54,6 @@ import {
   fleetSlotCountSelectorFactory,
   miscSelector,
 } from 'views/utils/selectors'
-
-const isActive = () => getStore('ui.activeMainTab') === 'main-view'
 
 const FleetStats = styled.div`
   white-space: nowrap;
@@ -142,6 +139,10 @@ const StatLine = styled.div`
   align-items: center;
   flex-wrap: wrap;
   gap: 2px 14px;
+`
+
+const FleetName = styled.span`
+  font-weight: 700;
 `
 
 // the mini layout keeps everything on one line, in the smaller panel's font size
@@ -311,7 +312,6 @@ const CountdownLabel = memo(
     return (
       <span className="expedition-timer">
         <CountdownTimer
-          isActive={isActive}
           countdownId={`resting-fleet-${fleetId}`}
           completeTime={completeTime}
           tickCallback={tick}
@@ -535,9 +535,12 @@ interface FleetStatProps {
   fleetId: number
   isMini?: boolean
   isMainView?: boolean
+  /** for places without fleet tabs, which would otherwise not name the fleet */
+  showName?: boolean
 }
 
-export const FleetStat = memo(({ fleetId, isMini, isMainView = false }: FleetStatProps) => {
+export const FleetStat = memo((props: FleetStatProps) => {
+  const { fleetId, isMini, isMainView = false, showName } = props
   const { t } = useTranslation('main')
   const selector = useMemo(() => fleetStatSelectorFactory(fleetId), [fleetId])
   const {
@@ -619,6 +622,7 @@ export const FleetStat = memo(({ fleetId, isMini, isMainView = false }: FleetSta
       ) : (
         <StatLines ref={ref}>
           <StatLine>
+            {showName && <FleetName className="fleet-stat-name">{fleetName}</FleetName>}
             {combined && (
               <CombinedTag className="combined-fleet-mark" title={t('main:Combined Fleet (Fleet)')}>
                 {t('main:ComFl')}

@@ -180,7 +180,16 @@ const useDescribeShortage = () => {
 }
 
 /** The verdict and what it lacks, as two cells */
-const Cells = ({ result }: { result: ExpeditionResult }) => {
+const Cells = ({
+  result,
+  needsAllSparkled,
+  shipCount,
+}: {
+  result: ExpeditionResult
+  /** without drums to make up for it, one ship short of sparkle rules out a great success */
+  needsAllSparkled: boolean
+  shipCount: number
+}) => {
   const { t } = useTranslation('main')
   const describe = useDescribeShortage()
   const { shortages, greatSuccessRate, greatSuccessLack } = result
@@ -189,7 +198,12 @@ const Cells = ({ result }: { result: ExpeditionResult }) => {
   const reasons = shortages.length
     ? shortages.map(describe)
     : compact([
-        unsparkled > 0 && t('main:LackSparkle', { num: unsparkled }),
+        unsparkled > 0 &&
+          (!needsAllSparkled
+            ? t('main:LackSparkle', { num: unsparkled })
+            : unsparkled < shipCount
+              ? t('main:NeedAllSparkleRemaining', { num: unsparkled })
+              : t('main:NeedAllSparkle')),
         drums > 0 && t('main:LackDrums', { num: drums }),
         ships > 0 && t('main:LackShips', { num: ships }),
       ])
@@ -257,7 +271,11 @@ export const ExpeditionOdds = () => {
                 <td>
                   <Income income={expedition.income} items={[api_win_item1, api_win_item2]} />
                 </td>
-                <Cells result={checkExpedition(expedition, ships)} />
+                <Cells
+                  result={checkExpedition(expedition, ships)}
+                  needsAllSparkled={!expedition.greatSuccessDrums}
+                  shipCount={ships.length}
+                />
               </tr>
             )
           })}

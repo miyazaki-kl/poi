@@ -103,18 +103,20 @@ export const FleetShipView = ({
   width,
   wideSupply,
   iconSlots,
+  showFleetName,
 }: {
   fleetId: number
   enableAvatar: boolean
   width: number
   wideSupply?: boolean
   iconSlots?: boolean
+  showFleetName?: boolean
 }) => {
   const selector = React.useMemo(() => fleetShipViewDataSelectorFactory(fleetId), [fleetId])
   const { shipsId, isSpAttack } = useSelector((state: RootState) => selector(state))
   return (
     <>
-      <FleetStat fleetId={fleetId} isMini={false} />
+      <FleetStat fleetId={fleetId} isMini={false} showName={showFleetName} />
       <ShipContextMenuHint />
       <ShipDetails className="ship-details">
         {(shipsId ?? []).map((shipId, i) => (
