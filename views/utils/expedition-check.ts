@@ -98,7 +98,12 @@ export const listedExpeditions: Expedition[] = [
 ]
 
 export type Shortage =
-  | { type: 'flagshipLevel' | 'shipCount' | 'levelSum' | 'drumCarriers' | 'drums'; need: number }
+  | {
+      type: 'flagshipLevel' | 'shipCount' | 'levelSum' | 'drumCarriers' | 'drums'
+      need: number
+      /** How far the fleet is from `need` */
+      lack: number
+    }
   | { type: 'composition'; compositions: Compositions }
 
 export interface ExpeditionResult {
@@ -110,6 +115,7 @@ export interface ExpeditionResult {
 }
 
 export interface GreatSuccessLack {
+  /** Ships still to sparkle */
   unsparkled: number
   drums: number
   /** Sparkled ships to add, listed only when the rest does not reach 100% */
@@ -147,8 +153,13 @@ const greatSuccessLack = (
 ): GreatSuccessLack => {
   const [, max] = expedition.greatSuccessDrums ?? [0, 0]
   const reachable = ships.length * 15 + (expedition.greatSuccessDrums ? 41 : 21)
+  const sparkled = ships.filter((ship) => ship.cond >= 50).length
+  const unsparkled = ships.length - sparkled
   return {
-    unsparkled: ships.filter((ship) => ship.cond < 50).length,
+    // with the drums for the better rate, only as many as reach 100% are needed
+    unsparkled: expedition.greatSuccessDrums
+      ? Math.min(unsparkled, Math.max(0, Math.ceil((100 - 41) / 15) - sparkled))
+      : unsparkled,
     drums: Math.max(0, max - drums),
     ships: reachable < 100 ? Math.max(0, FLEET_SIZE - ships.length) : 0,
   }
@@ -164,7 +175,7 @@ export const checkExpedition = (
     actual: number,
     need = 0,
   ) => {
-    if (actual < need) shortages.push({ type, need })
+    if (actual < need) shortages.push({ type, need, lack: need - actual })
   }
   const drums = ships.reduce((sum, ship) => sum + countDrums(ship), 0)
 

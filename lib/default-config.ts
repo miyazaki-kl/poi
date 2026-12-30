@@ -146,7 +146,7 @@ interface PoiTabarea {
   /** Ids of the tabs the user turned off; plugins stay reachable from the drawer */
   hiddentabs?: string[]
   /** the log last looked at */
-  logtab?: 'quest' | 'resource' | 'expedition'
+  logtab?: 'quest' | 'resource' | 'expedition' | 'chart'
 }
 
 interface NotifyItem {

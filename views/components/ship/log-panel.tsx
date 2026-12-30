@@ -1,15 +1,24 @@
 import type { RootState } from 'views/redux/reducer-factory'
 
 import { Button, Card, SegmentedControl } from '@blueprintjs/core'
+import questData from 'assets/data/quest-tree.json'
 import moment from 'moment-timezone'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { styled } from 'styled-components'
 import { MaterialIcon } from 'views/components/etc/icon'
+import { ResourceChart } from 'views/components/ship/resource-chart'
 import { config } from 'views/env'
 import { success } from 'views/services/alert'
 import { describeResourceCause, resourceChanges } from 'views/utils/resource-log'
+import { extensionSelectorFactory } from 'views/utils/selectors'
+
+const questTree: Record<string, { code?: string } | undefined> = questData
+
+const questInfoSelector = extensionSelectorFactory('poi-plugin-quest-info') as (
+  state: RootState,
+) => { quests?: Record<number, { wiki_id?: string }> } | undefined
 
 /** How many of the latest entries the button copies */
 const COPIED_ENTRIES = 10
@@ -83,6 +92,7 @@ const logTabs = {
   quest: { label: 'main:QuestLog', copied: 'main:QuestLogCopied' },
   resource: { label: 'main:ResourceLog', copied: 'main:ResourceLogCopied' },
   expedition: { label: 'main:ExpeditionLog', copied: 'main:ExpeditionLogCopied' },
+  chart: { label: 'main:ResourceChart', copied: undefined },
 } as const
 
 type LogTab = keyof typeof logTabs
@@ -102,9 +112,10 @@ export const LogPanel = () => {
   const questLog = useSelector((state: RootState) => state.info?.questLog)
   const resourceLog = useSelector((state: RootState) => state.info?.resourceLog?.entries)
   const expeditionLog = useSelector((state: RootState) => state.info?.expeditionLog)
+  const questInfo = useSelector((state: RootState) => questInfoSelector(state)?.quests)
 
   const listRows: Record<
-    LogTab,
+    Exclude<LogTab, 'chart'>,
     () => {
       key: string
       time: string
@@ -114,12 +125,16 @@ export const LogPanel = () => {
     }[]
   > = {
     quest: () =>
-      (questLog ?? []).map((entry) => ({
-        key: `${entry.time}-${entry.questId}`,
-        time: formatTime(entry.time),
-        text: entry.title,
-        changes: [],
-      })),
+      (questLog ?? []).map((entry) => {
+        // as in the task panel: the quest plugin knows newer quests than the bundled tree
+        const code = questInfo?.[entry.questId]?.wiki_id || questTree[entry.questId]?.code
+        return {
+          key: `${entry.time}-${entry.questId}`,
+          time: formatTime(entry.time),
+          text: t('main:QuestLogEntry', { quest: code ? `${code} - ${entry.title}` : entry.title }),
+          changes: [],
+        }
+      }),
     resource: () =>
       (resourceLog ?? []).map((entry, i) => ({
         key: `${entry.time}-${entry.source}-${i}`,
@@ -142,9 +157,10 @@ export const LogPanel = () => {
         changes: [],
       })),
   }
-  const rows = listRows[tab]()
+  const rows = tab === 'chart' ? [] : listRows[tab]()
+  const { copied } = logTabs[tab]
 
-  const copy = () => {
+  const copy = (message: string) => {
     const latest = rows
       .slice(0, COPIED_ENTRIES)
       .map((row) =>
@@ -154,7 +170,7 @@ export const LogPanel = () => {
       )
     return navigator.clipboard
       .writeText(latest.join('\n'))
-      .then(() => success(t(logTabs[tab].copied, { num: latest.length })))
+      .then(() => success(t(message, { num: latest.length })))
   }
 
   return (
@@ -169,28 +185,34 @@ export const LogPanel = () => {
           value={tab}
           onValueChange={(value) => isLogTab(value) && config.set('poi.tabarea.logtab', value)}
         />
-        <Button small icon="duplicate" disabled={!rows.length} onClick={copy}>
-          {t('main:CopyLatest', { num: COPIED_ENTRIES })}
-        </Button>
+        {copied && (
+          <Button small icon="duplicate" disabled={!rows.length} onClick={() => copy(copied)}>
+            {t('main:CopyLatest', { num: COPIED_ENTRIES })}
+          </Button>
+        )}
       </Header>
-      <Entries>
-        {rows.map((row) => (
-          <Row key={row.key}>
-            <Time>{row.time}</Time>
-            <Text $color={row.color}>{row.text}</Text>
-            {row.changes.length > 0 && (
-              <Changes>
-                {row.changes.map((change) => (
-                  <Change key={change.id} $value={change.value} title={change.name}>
-                    <MaterialIcon materialId={change.id} />
-                    {change.amount}
-                  </Change>
-                ))}
-              </Changes>
-            )}
-          </Row>
-        ))}
-      </Entries>
+      {tab === 'chart' ? (
+        <ResourceChart />
+      ) : (
+        <Entries>
+          {rows.map((row) => (
+            <Row key={row.key}>
+              <Time>{row.time}</Time>
+              <Text $color={row.color}>{row.text}</Text>
+              {row.changes.length > 0 && (
+                <Changes>
+                  {row.changes.map((change) => (
+                    <Change key={change.id} $value={change.value} title={change.name}>
+                      <MaterialIcon materialId={change.id} />
+                      {change.amount}
+                    </Change>
+                  ))}
+                </Changes>
+              )}
+            </Row>
+          ))}
+        </Entries>
+      )}
     </Container>
   )
 }

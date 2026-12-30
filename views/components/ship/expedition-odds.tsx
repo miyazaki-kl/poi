@@ -89,9 +89,10 @@ const Table = styled.table`
   }
 `
 
-const Reason = styled.span`
-  display: inline-block;
-  margin-right: 10px;
+/* one to a line; only the compositions are long enough to need a second */
+const Reason = styled.div<{ $wrap?: boolean }>`
+  white-space: ${({ $wrap }) => ($wrap ? 'normal' : 'nowrap')};
+  word-break: keep-all;
   opacity: 0.6;
 `
 
@@ -170,40 +171,38 @@ const useDescribeShortage = () => {
   return (shortage: Shortage) =>
     shortage.type === 'composition'
       ? shortage.compositions
+          // the escort carrier ones are not worth the room, though they still count
+          .filter((composition) => !composition.CVE)
           .map((composition) =>
             Object.entries(composition)
               .map(([kind, need]) => `${t(`main:ShipKind${kind}`)}${need}`)
               .join(' '),
           )
           .join(' / ')
-      : t(`main:Need ${shortage.type}`, { count: shortage.need })
+      : t(`main:Need ${shortage.type}`, { count: shortage.need, lack: shortage.lack })
 }
 
 /** The verdict and what it lacks, as two cells */
 const Cells = ({
   result,
   needsAllSparkled,
-  shipCount,
 }: {
   result: ExpeditionResult
   /** without drums to make up for it, one ship short of sparkle rules out a great success */
   needsAllSparkled: boolean
-  shipCount: number
 }) => {
   const { t } = useTranslation('main')
   const describe = useDescribeShortage()
   const { shortages, greatSuccessRate, greatSuccessLack } = result
   const { unsparkled = 0, drums = 0, ships = 0 } = greatSuccessLack ?? {}
 
-  const reasons = shortages.length
+  const reasons: string[] = shortages.length
     ? shortages.map(describe)
     : compact([
         unsparkled > 0 &&
           (!needsAllSparkled
             ? t('main:LackSparkle', { num: unsparkled })
-            : unsparkled < shipCount
-              ? t('main:NeedAllSparkleRemaining', { num: unsparkled })
-              : t('main:NeedAllSparkle')),
+            : t('main:NeedAllSparkle')),
         drums > 0 && t('main:LackDrums', { num: drums }),
         ships > 0 && t('main:LackShips', { num: ships }),
       ])
@@ -222,8 +221,10 @@ const Cells = ({
         )}
       </td>
       <td>
-        {reasons.map((reason) => (
-          <Reason key={reason}>{reason}</Reason>
+        {reasons.map((reason, i) => (
+          <Reason key={reason} $wrap={shortages[i]?.type === 'composition'}>
+            {reason}
+          </Reason>
         ))}
       </td>
     </>
@@ -274,7 +275,6 @@ export const ExpeditionOdds = () => {
                 <Cells
                   result={checkExpedition(expedition, ships)}
                   needsAllSparkled={!expedition.greatSuccessDrums}
-                  shipCount={ships.length}
                 />
               </tr>
             )
