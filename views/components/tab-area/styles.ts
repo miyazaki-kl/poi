@@ -33,16 +33,27 @@ export const OverviewSection = styled.div`
   overflow-y: auto;
 `
 
-export const FleetSection = styled.div`
+export const FleetSection = styled.div<{ $narrow?: boolean }>`
   display: flex;
   flex: 1 0 320px;
   gap: 4px;
   min-height: 0;
   font-size: 15px;
+
+  ${({ $narrow }) =>
+    $narrow &&
+    css`
+      position: relative;
+      margin-top: 4px;
+    `}
 `
 
 /** An equal half of the fleet section, or all of it when alone */
-export const FleetColumn = styled.div<{ $split?: boolean }>`
+export const FleetColumn = styled.div<{
+  $split?: boolean
+  $narrow?: boolean
+  $inactive?: boolean
+}>`
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
@@ -65,6 +76,35 @@ export const FleetColumn = styled.div<{ $split?: boolean }>`
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
   }
+
+  ${({ $inactive }) =>
+    $inactive &&
+    css`
+      position: absolute;
+      inset: 0;
+      content-visibility: hidden;
+
+      /* or the hidden column lies over the shown one and takes its pointer events */
+      visibility: hidden;
+    `}
+
+  ${({ $narrow }) =>
+    $narrow &&
+    css`
+      .fleet-name-button-container {
+        flex-wrap: wrap;
+
+        .${Classes.BUTTON} {
+          flex: 1 1 auto;
+          max-width: 100%;
+          white-space: normal;
+        }
+
+        .${Classes.BUTTON_TEXT} {
+          overflow-wrap: anywhere;
+        }
+      }
+    `}
 `
 
 /*

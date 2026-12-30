@@ -3,11 +3,12 @@ import type { RootState } from 'views/redux/reducer-factory'
 import { ResizeSensor } from '@blueprintjs/core'
 import React, { useCallback, useState } from 'react'
 import { useSelector } from 'react-redux'
-import { styled } from 'styled-components'
+import { css, styled } from 'styled-components'
 import { ExpeditionPanel } from 'views/components/main/parts/expedition-panel'
 import { RepairPanel } from 'views/components/main/parts/repair-panel'
 import { Panel } from 'views/components/main/parts/styled-components'
 import { TaskPanel } from 'views/components/main/parts/task-panel'
+import { isNarrowWindow } from 'views/utils/narrow-window'
 
 import { FleetShipView } from '.'
 
@@ -20,7 +21,7 @@ const Container = styled.div`
   padding: 2px;
 `
 
-const Fleet = styled.div`
+const Fleet = styled.div<{ $narrow: boolean }>`
   display: flex;
 
   /* the ship rows stack above 100 among themselves, which must not cover the quest tooltips */
@@ -29,11 +30,26 @@ const Fleet = styled.div`
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
+
+  ${({ $narrow }) =>
+    $narrow &&
+    css`
+      /* the low ship rows are not squeezed; the column beside them gives way first */
+      flex-basis: 475px;
+
+      .fleet-stat {
+        margin: 2px 0;
+      }
+
+      .fleet-stat > div {
+        gap: 2px;
+      }
+    `}
 `
 
-const Side = styled.div`
+const Side = styled.div<{ $narrow: boolean }>`
   display: flex;
-  flex: 0 1 340px;
+  flex: 0 1 ${({ $narrow }) => ($narrow ? 400 : 340)}px;
   flex-direction: column;
   font-size: 12px;
   gap: 2px;
@@ -41,11 +57,90 @@ const Side = styled.div`
   overflow: auto;
 
   /* the quests, expeditions and docks are read at a glance, so they are drawn larger */
-  zoom: 1.25;
+  zoom: ${({ $narrow }) => ($narrow ? 1 : 1.25)};
 
   .countdown-timer-label {
     flex: none;
   }
+
+  /* the quests get the full width and a line each, so that eight fit without scrolling;
+     the expeditions and docks stand side by side below them */
+  ${({ $narrow }) =>
+    $narrow &&
+    css`
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr) auto;
+
+      > * {
+        min-width: 0;
+        min-height: 0;
+      }
+
+      > :first-child {
+        grid-column: 1 / -1;
+      }
+
+      .task-card {
+        padding-block: 2px;
+      }
+
+      .task-item {
+        height: 16px;
+        padding-block: 0;
+      }
+
+      /* the lower two cards take the height of their rows rather than the space given */
+      > :not(:first-child) .bp6-card {
+        container-type: inline-size;
+        height: auto;
+        overflow: hidden;
+        padding-block: 2px;
+
+        > div {
+          height: auto;
+        }
+      }
+
+      h6 {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      /* one dock per row, without the faces: half the column has no room beside the names */
+      ${Panel} {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .expedition-item,
+      .ndock-item {
+        flex: none;
+        height: 17px;
+      }
+
+      .expedition-item {
+        padding: 0;
+      }
+
+      .ndock-item > * {
+        height: 17px;
+        padding: 0;
+      }
+
+      .ndock-item :has(+ .ndock-name) {
+        display: none;
+      }
+
+      .expedition-name,
+      .ndock-name {
+        padding-right: 2px;
+      }
+
+      .ndock-name {
+        opacity: 1;
+      }
+    `}
 `
 
 const Quests = styled.div`
@@ -78,6 +173,7 @@ const Repairs = styled.div`
 
 /** The first fleet, accepted quests, expeditions and docks, shown under the game view. */
 export const FleetUnderGame = () => {
+  const narrow = useSelector(isNarrowWindow)
   const enableAvatar = useSelector(
     (state: RootState) => state.config?.poi?.appearance?.avatar ?? true,
   )
@@ -89,17 +185,18 @@ export const FleetUnderGame = () => {
   return (
     <Container className="fleet-under-game">
       <ResizeSensor onResize={handleResize}>
-        <Fleet>
+        <Fleet $narrow={narrow}>
           <FleetShipView
             fleetId={0}
             enableAvatar={enableAvatar}
             width={width}
             wideSupply
             showFleetName
+            lowProfile={narrow}
           />
         </Fleet>
       </ResizeSensor>
-      <Side>
+      <Side $narrow={narrow}>
         <Quests>
           <TaskPanel activeOnly />
         </Quests>

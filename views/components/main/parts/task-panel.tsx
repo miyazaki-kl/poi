@@ -143,7 +143,14 @@ const CardWrapper = styled(CardWrapperL)`
 // The margin makes up for the negative margin on the scroll area.
 const TaskListSwitch = styled(ButtonGroup)`
   flex: none;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
+
+  /* as large as the headings of the lists beside it */
+  > * {
+    min-height: 19px;
+    padding-block: 0;
+    font-size: 13px;
+  }
 `
 
 const EmptyQuestList = styled.div`
