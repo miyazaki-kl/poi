@@ -14,26 +14,18 @@ import type { PluginWindowWrapHandle } from './plugin-window-wrapper'
 import type { TabContentsUnionHandle } from './tab-contents-union'
 
 import * as INVENTORY_VIEW from '../inventory'
-import { KiraList } from '../kira'
 import * as MAIN_VIEW from '../main'
 import * as QUEST_TREE_VIEW from '../quest-tree'
 import { icon as settingsIcon, name as settingsName, SETTINGS_TAB_KEY } from '../settings/metadata'
-import * as SHIP_VIEW from '../ship'
-import { ExpeditionOdds } from '../ship/expedition-odds'
-import { LogPanel } from '../ship/log-panel'
 import * as TRAINING_VIEW from '../training'
+import { HomePane } from './home-pane'
 import { arrangeTabs } from './nav-tabs'
 import { PluginDrawer } from './plugin-drawer'
 import { PluginWindowWrap } from './plugin-window-wrapper'
 import { PluginWrap } from './plugin-wrapper'
 import {
-  ExpeditionColumn,
-  FleetColumn,
-  FleetSection,
-  KiraColumn,
   MainViewTabpane,
   NAV_DENSITIES,
-  OverviewSection,
   NavTabs,
   PluginAppTabpane,
   PluginContentArea,
@@ -332,23 +324,7 @@ export const LeftPanel = ({
               className="main-view poi-app-tabpane"
               key="main-view"
             >
-              <OverviewSection>
-                <MAIN_VIEW.reactClass />
-              </OverviewSection>
-              <FleetSection>
-                <FleetColumn $split>
-                  <div id={SHIP_VIEW.name} className="ship-view">
-                    <SHIP_VIEW.reactClass />
-                  </div>
-                  <ExpeditionColumn>
-                    <ExpeditionOdds />
-                  </ExpeditionColumn>
-                </FleetColumn>
-                <KiraColumn $split>
-                  <KiraList />
-                  <LogPanel />
-                </KiraColumn>
-              </FleetSection>
+              <HomePane />
             </MainViewTabpane>
             <PoiAppTabpane
               id={INVENTORY_VIEW.name}

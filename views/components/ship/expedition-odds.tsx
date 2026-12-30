@@ -1,13 +1,13 @@
 import type { RootState } from 'views/redux/reducer-factory'
 import type { ExpeditionShip, ExpeditionResult, Shortage } from 'views/utils/expedition-check'
 
-import { Card } from '@blueprintjs/core'
+import { Card, Tooltip } from '@blueprintjs/core'
 import { compact } from 'lodash'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { createSelector } from 'reselect'
-import { styled } from 'styled-components'
+import { css, styled } from 'styled-components'
 import { MaterialIcon } from 'views/components/etc/icon'
 import { PanelTitle } from 'views/components/etc/panel-title'
 import {
@@ -67,7 +67,7 @@ const Container = styled(Card)`
 `
 
 /* the name and the verdict stay together, the reasons take the rest */
-const Table = styled.table`
+const Table = styled.table<{ $wrapRewards?: boolean }>`
   width: 100%;
   border-collapse: collapse;
   table-layout: auto;
@@ -87,6 +87,20 @@ const Table = styled.table`
     padding-left: 10px;
     white-space: normal;
   }
+
+  ${({ $wrapRewards }) =>
+    $wrapRewards &&
+    css`
+      td:nth-child(2),
+      td:last-child > div {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      td:last-child {
+        width: auto;
+      }
+    `}
 `
 
 /* one to a line; only the compositions are long enough to need a second */
@@ -100,10 +114,18 @@ const LandingCraft = styled.div`
   padding: 2px 4px;
 `
 
-const Rewards = styled.span`
+const Rewards = styled.span<{ $wrap?: boolean }>`
   display: inline-flex;
   align-items: center;
   gap: 8px;
+
+  ${({ $wrap }) =>
+    $wrap &&
+    css`
+      display: flex;
+      flex-wrap: wrap;
+      row-gap: 2px;
+    `}
 `
 
 const Reward = styled.span<{ $color?: string }>`
@@ -120,15 +142,48 @@ const Reward = styled.span<{ $color?: string }>`
 `
 
 /** The material of an expedition's reward item, the furniture boxes have none */
+/** The small, medium and large furniture boxes, shown only on hover */
+const FURNITURE_BOXES = [10, 11, 12]
+
 const itemMaterials: Record<number, number> = { 1: 6, 2: 5, 3: 7, 4: 8 }
 
 /** What a plain success brings home, and the items that may come with it */
-const Income = ({ income, items }: { income: number[]; items: (number[] | undefined)[] }) => {
+export const Income = ({
+  income,
+  items,
+  wrap,
+}: {
+  income: number[]
+  items: (number[] | undefined)[]
+  wrap?: boolean
+}) => {
   const { t } = useTranslation(['main', 'resources'])
   const $useitems = useSelector((state: RootState) => state.const?.$useitems)
 
-  return (
-    <Rewards>
+  const renderItem = (item: number[] | undefined, i: number) => {
+    const [id = 0, count = 0] = item ?? []
+    const name = $useitems?.[id]?.api_name
+    if (!count || !name) return null
+    // the second item is the one a great success is sure to bring
+    const title = t(i ? 'main:RewardOnGreatSuccess' : 'main:RewardByChance', {
+      name: t(`resources:${name}`),
+      count,
+    })
+    return (
+      <Reward key={i} title={title} $color={i ? '#f1c40f' : undefined}>
+        {itemMaterials[id] ? (
+          <MaterialIcon materialId={itemMaterials[id]} />
+        ) : (
+          t(`resources:${name}`)
+        )}
+        ×{count}
+      </Reward>
+    )
+  }
+  const isBox = (item: number[] | undefined) => FURNITURE_BOXES.includes(item?.[0] ?? 0)
+
+  const rewards = (
+    <Rewards $wrap={wrap}>
       {income.map((amount, i) =>
         amount ? (
           <Reward key={i}>
@@ -137,27 +192,20 @@ const Income = ({ income, items }: { income: number[]; items: (number[] | undefi
           </Reward>
         ) : null,
       )}
-      {items.map((item, i) => {
-        const [id = 0, count = 0] = item ?? []
-        const name = $useitems?.[id]?.api_name
-        if (!count || !name) return null
-        // the second item is the one a great success is sure to bring
-        const title = t(i ? 'main:RewardOnGreatSuccess' : 'main:RewardByChance', {
-          name: t(`resources:${name}`),
-          count,
-        })
-        return (
-          <Reward key={i} title={title} $color={i ? '#f1c40f' : undefined}>
-            {itemMaterials[id] ? (
-              <MaterialIcon materialId={itemMaterials[id]} />
-            ) : (
-              t(`resources:${name}`)
-            )}
-            ×{count}
-          </Reward>
-        )
-      })}
+      {items.map((item, i) => (isBox(item) ? null : renderItem(item, i)))}
     </Rewards>
+  )
+
+  if (!items.some(isBox)) return rewards
+  return (
+    <Tooltip
+      fill
+      content={
+        <Rewards>{items.map((item, i) => (isBox(item) ? renderItem(item, i) : null))}</Rewards>
+      }
+    >
+      {rewards}
+    </Tooltip>
   )
 }
 
@@ -232,7 +280,7 @@ const Cells = ({
 }
 
 /** Whether the fleet selected above would succeed at the common expeditions, as it is equipped now. */
-export const ExpeditionOdds = () => {
+export const ExpeditionOdds = ({ wrapRewards }: { wrapRewards?: boolean }) => {
   const { t } = useTranslation(['main', 'resources'])
   const fleetCount = useSelector((state: RootState) => state.info?.fleets?.length ?? 4)
   const selectedFleetId = useSelector((state: RootState) => state.ui?.activeFleetId ?? 0)
@@ -258,7 +306,7 @@ export const ExpeditionOdds = () => {
           : t('main:LandingCraftFull')}
         {toku > 0 && ` ${t('main:LandingCraftToku', { bonus: toku })}`}
       </LandingCraft>
-      <Table>
+      <Table $wrapRewards={wrapRewards}>
         <tbody>
           {listedExpeditions.map((expedition) => {
             const { api_disp_no, api_name, api_win_item1, api_win_item2 } =
@@ -270,7 +318,11 @@ export const ExpeditionOdds = () => {
                   {api_disp_no ?? expedition.id} {t(`resources:${api_name}`)}
                 </td>
                 <td>
-                  <Income income={expedition.income} items={[api_win_item1, api_win_item2]} />
+                  <Income
+                    income={expedition.income}
+                    items={[api_win_item1, api_win_item2]}
+                    wrap={wrapRewards}
+                  />
                 </td>
                 <Cells
                   result={checkExpedition(expedition, ships)}

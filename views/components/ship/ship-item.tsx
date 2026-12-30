@@ -4,7 +4,7 @@ import { Colors, Intent, Tag } from '@blueprintjs/core'
 import React, { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
-import { styled } from 'styled-components'
+import { css, styled } from 'styled-components'
 import { MaterialIcon } from 'views/components/etc/icon'
 import { CondPill, HpBar, HpText, SupplyBar } from 'views/components/ship-parts/gauges'
 import { useShipContextMenu } from 'views/components/ship-parts/ship-context-menu'
@@ -48,6 +48,99 @@ const FleetSupplyAmount = styled.span`
   line-height: 14px;
   font-variant-numeric: tabular-nums;
   text-align: end;
+`
+
+const FleetShipItem = styled(ShipItem)<{ $lowProfile?: boolean }>`
+  ${({ $lowProfile }) =>
+    $lowProfile &&
+    css`
+      grid-template-columns: minmax(84px, 1fr) 60px 24px 44px var(--supply-width, 50px) 170px;
+      grid-template-rows: 14px 14px;
+      column-gap: 5px;
+      min-width: min-content;
+      margin-bottom: 2px;
+      padding: 2px 6px;
+      line-height: 14px;
+
+      /* the needed amounts stand beside the bars */
+      &:has(.ship-fb-item > :nth-child(3)) {
+        --supply-width: 76px;
+      }
+
+      .ship-name {
+        grid-area: 1 / 1;
+        font-size: 13px;
+      }
+
+      .ship-basic {
+        grid-area: 2 / 1;
+        width: auto;
+        overflow: hidden;
+        font-size: 11px;
+        text-overflow: ellipsis;
+      }
+
+      .ship-hp {
+        grid-area: 1 / 2;
+        align-self: end;
+        margin: 0;
+      }
+
+      .hp-progress {
+        grid-area: 2 / 2;
+        align-self: center;
+      }
+
+      .status-label {
+        grid-area: 1 / 3 / 3 / 4;
+        margin: 0;
+      }
+
+      .status-cond {
+        grid-area: 1 / 4 / 3 / 5;
+        margin: 0;
+      }
+
+      .ship-fb {
+        grid-area: 1 / 5 / 3 / 6;
+        justify-content: center;
+        padding: 0;
+
+        .material-icon {
+          width: 12px;
+          height: 12px;
+        }
+      }
+
+      .ship-card-zone {
+        grid-area: 1 / 1 / 3 / 6;
+      }
+
+      .ship-slot {
+        grid-area: 1 / 6 / 3 / 7;
+        align-self: center;
+        padding-bottom: 2px;
+      }
+
+      .slotitem-container {
+        width: 24px;
+        height: 24px;
+
+        .slotitem-img {
+          width: 22px;
+          height: 22px;
+          margin: 0;
+        }
+
+        &::after {
+          bottom: -2px;
+        }
+      }
+
+      .slotitem-level {
+        top: -3px;
+      }
+    `}
 `
 
 /** The usual abbreviation of each ship type, keyed by `api_stype` */
@@ -158,17 +251,19 @@ interface ShipRowProps {
   /** Keep the equipment as icons on a `wideSupply` row */
   iconSlots?: boolean
   showSupplyCost?: boolean
+  lowProfile?: boolean
 }
 
 export const ShipRow = memo(
   ({
     shipId,
-    enableAvatar,
+    enableAvatar: avatarEnabled,
     compact,
     showSpAttackLabel,
     wideSupply,
     iconSlots,
     showSupplyCost,
+    lowProfile,
   }: ShipRowProps) => {
     'use memo'
     const { t } = useTranslation(['main', 'resources'])
@@ -176,6 +271,7 @@ export const ShipRow = memo(
     const { ship, $ship, $shipTypes, labelStatus, shipAvatarColor } = useSelector(
       (state: RootState) => selector(state),
     )
+    const enableAvatar = avatarEnabled && !lowProfile
     const hideShipName = enableAvatar && compact
     const handleContextMenu = useShipContextMenu(ship, $ship)
     const labelStatusStyle = getStatusStyle(labelStatus)
@@ -196,10 +292,17 @@ export const ShipRow = memo(
     const hpPercentage = (apiNowhp / apiMaxhp) * 100
     const fuelPercentage = (apiFuel / apiFuelMax) * 100
     const ammoPercentage = (apiBull / apiBullMax) * 100
+    const shipName = apiName ? t(`resources:${apiName}`, { keySeparator: 'chiba' }) : '??'
+    const level = t('main:Lv', { level: apiLv || '??' })
+    const speed = (
+      <SpeedName style={{ color: getSpeedColor(apiSoku) }}>
+        {t(`main:${getSpeedLabel(apiSoku)}`)}
+      </SpeedName>
+    )
 
     const shipBasicContent = (
       <>
-        <span className="ship-lv">{t('main:Lv', { level: apiLv || '??' })}</span>
+        <span className="ship-lv">{level}</span>
         <ShipLabel className="ship-type">
           {$shipTypes[apiStype]?.api_name ? t(`resources:${$shipTypes[apiStype].api_name}`) : '??'}
         </ShipLabel>
@@ -213,9 +316,7 @@ export const ShipRow = memo(
       <>
         <ShipLabel className="ship-speed">
           {shipTypeCodes[apiStype] && `${shipTypeCodes[apiStype]} / `}
-          <SpeedName style={{ color: getSpeedColor(apiSoku) }}>
-            {t(`main:${getSpeedLabel(apiSoku)}`)}
-          </SpeedName>
+          {speed}
         </ShipLabel>
         <AACIIndicator shipId={shipId} />
         <AAPBIndicator shipId={shipId} />
@@ -238,7 +339,7 @@ export const ShipRow = memo(
     )
 
     return (
-      <ShipItem
+      <FleetShipItem
         className="ship-item"
         onContextMenu={handleContextMenu}
         data-master-id={$ship?.api_id}
@@ -247,6 +348,7 @@ export const ShipRow = memo(
         shipName={!hideShipName}
         wideSupply={wideSupply}
         $showSupplyCost={Boolean(supplyCostMaster)}
+        $lowProfile={lowProfile}
       >
         {enableAvatar && (
           <>
@@ -261,12 +363,22 @@ export const ShipRow = memo(
           </>
         )}
 
-        <ShipExpBar className="ship-exp-bar" percent={apiExp[2] ?? 0} $avatar={enableAvatar} />
+        {!lowProfile && (
+          <ShipExpBar className="ship-exp-bar" percent={apiExp[2] ?? 0} $avatar={enableAvatar} />
+        )}
 
         {!hideShipName && (
           <ShipBasic className="ship-basic" avatar={enableAvatar}>
-            {shipBasicContent}
-            {!enableAvatar && shipIndicatorsContent}
+            {lowProfile ? (
+              <>
+                <span className="ship-lv">{level}</span> {speed}
+              </>
+            ) : (
+              <>
+                {shipBasicContent}
+                {!enableAvatar && shipIndicatorsContent}
+              </>
+            )}
           </ShipBasic>
         )}
 
@@ -279,12 +391,18 @@ export const ShipRow = memo(
 
         {!hideShipName && (
           <>
-            <ShipName className="ship-name" avatar={enableAvatar}>
-              {apiName ? t(`resources:${apiName}`, { keySeparator: 'chiba' }) : '??'}
+            <ShipName
+              className="ship-name"
+              avatar={enableAvatar}
+              title={lowProfile ? shipName : undefined}
+            >
+              {shipName}
             </ShipName>
-            <ShipSubText className="ship-exp" avatar={enableAvatar}>
-              {t('main:NextExp', { nextExp: apiExp[1] })}
-            </ShipSubText>
+            {!lowProfile && (
+              <ShipSubText className="ship-exp" avatar={enableAvatar}>
+                {t('main:NextExp', { nextExp: apiExp[1] })}
+              </ShipSubText>
+            )}
           </>
         )}
 
@@ -304,7 +422,7 @@ export const ShipRow = memo(
               )}
             </HpLine>
           ) : (
-            <HpText now={apiNowhp} max={apiMaxhp} />
+            <HpText now={apiNowhp} max={apiMaxhp} compact={lowProfile} />
           )}
         </ShipHP>
 
@@ -319,7 +437,7 @@ export const ShipRow = memo(
           </CondColumn>
         ) : (
           <ShipStatusContainer className="status-cond" style={labelStatusStyle}>
-            <CondPill cond={apiCond} />
+            <CondPill cond={apiCond} compact={lowProfile} />
           </ShipStatusContainer>
         )}
 
@@ -363,14 +481,14 @@ export const ShipRow = memo(
           </span>
         </ShipFB>
 
-        {wideSupply && !compact && !iconSlots ? (
+        {wideSupply && !compact && !iconSlots && !lowProfile ? (
           <EquipNames shipId={shipId} />
         ) : (
           <ShipSlot className="ship-slot" style={labelStatusStyle}>
             <Slotitems shipId={shipId} />
           </ShipSlot>
         )}
-      </ShipItem>
+      </FleetShipItem>
     )
   },
 )

@@ -18,7 +18,7 @@ import React, {
 import { useTranslation } from 'react-i18next'
 import { shallowEqual, useSelector } from 'react-redux'
 import { createSelector } from 'reselect'
-import { styled } from 'styled-components'
+import { styled, keyframes, css } from 'styled-components'
 import {
   InfoTooltip,
   InfoTooltipEntry,
@@ -183,17 +183,33 @@ const CombinedTag = styled.span`
   }
 `
 
-const MiniDamageAlert = styled.span`
+// going on with a heavily damaged ship can sink it, so the warning has to catch the eye
+const damageBlink = keyframes`
+  50% {
+    color: #fff;
+    background: ${Colors.RED3};
+  }
+`
+
+// after the themed colour, so that the animation's colours win over it
+const blinking = css`
+  animation: ${damageBlink} 1s step-end infinite;
+`
+
+const MiniDamageAlert = styled.span<{ $blink: boolean }>`
   margin-left: auto;
+  border-radius: 999px;
   font-weight: 500;
   color: ${Colors.RED2};
 
   .${Classes.DARK} & {
     color: ${Colors.RED5};
   }
+
+  ${({ $blink }) => $blink && blinking}
 `
 
-const DamageAlert = styled.span`
+const DamageAlert = styled.span<{ $blink: boolean }>`
   margin-left: auto;
   display: flex;
   align-items: center;
@@ -209,6 +225,8 @@ const DamageAlert = styled.span`
   .${Classes.DARK} & {
     color: ${Colors.RED5};
   }
+
+  ${({ $blink }) => $blink && blinking}
 `
 
 const ReconTile = styled.span`
@@ -615,7 +633,7 @@ export const FleetStat = memo((props: FleetStatProps) => {
             <DualStat own={totalLv} combined={combined?.totalLv} />
           </Item>
           {(combined?.heavilyDamaged ?? heavilyDamaged) > 0 && (
-            <MiniDamageAlert className="fleet-damage-alert">
+            <MiniDamageAlert className="fleet-damage-alert" $blink={inBattle}>
               <DualStat
                 own={t('main:HeavilyDamagedShort', { count: heavilyDamaged })}
                 combined={
@@ -742,7 +760,7 @@ export const FleetStat = memo((props: FleetStatProps) => {
             <AnchorageTimer fleetId={fleetId} />
             <NosakiTimer fleetId={fleetId} />
             {(combined?.heavilyDamaged ?? heavilyDamaged) > 0 && (
-              <DamageAlert className="fleet-damage-alert">
+              <DamageAlert className="fleet-damage-alert" $blink={inBattle}>
                 <Icon icon="warning-sign" size={12} />
                 <DualStat
                   own={t('main:HeavilyDamagedCount', { count: heavilyDamaged })}

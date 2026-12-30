@@ -14,6 +14,7 @@ import { InfoTooltipEntry, InfoTooltipItem } from 'views/components/etc/styled-c
 import { getStore } from 'views/create-store'
 import i18next from 'views/env-parts/i18next'
 import { getSlotitemCount, naturalRegenCap } from 'views/utils/game-utils'
+import { isNarrowWindow } from 'views/utils/narrow-window'
 import { configSelector, basicSelector, equipsSelector, shipsSelector } from 'views/utils/selectors'
 
 import { CountdownNotifierLabel } from './countdown-timer'
@@ -298,6 +299,7 @@ const equipCountSelector = createSelector([equipsSelector], getSlotitemCount)
 
 export const AdmiralPanel = ({ editable }: { editable?: boolean }) => {
   const { t } = useTranslation(['main', 'resources'])
+  const narrow = useSelector(isNarrowWindow)
   const admiralInfo = useSelector((state: RootState) => admiralInfoSelector(state))
   const numCheck = useSelector((state: RootState) => numCheckSelector(state))
   const equipNum = useSelector(equipCountSelector)
@@ -321,8 +323,12 @@ export const AdmiralPanel = ({ editable }: { editable?: boolean }) => {
           <span>
             {`Lv. ${level}　`}
             <RegenCap>{t('main:RegenCap', { cap: naturalRegenCap(level) })}</RegenCap>
-            <span className="nickname">{nickname}</span>
-            <Tag minimal>{t(`resources:${rankName[rank]}`)}</Tag>
+            {!narrow && (
+              <>
+                <span className="nickname">{nickname}</span>
+                <Tag minimal>{t(`resources:${rankName[rank]}`)}</Tag>
+              </>
+            )}
           </span>
         ) : (
           <span>{t('Admiral [Not logged in]')}</span>

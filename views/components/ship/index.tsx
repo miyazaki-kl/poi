@@ -24,6 +24,7 @@ import { createLayoutUpdateAction } from 'views/redux/actions/layout'
 import { createTabSwitchAction } from 'views/redux/actions/ui'
 import { isSpAttackAvailable } from 'views/utils/combat/sp-attack'
 import { DEFAULT_FLEET_NAMES, getFleetIntent } from 'views/utils/game-utils'
+import { isNarrowWindow } from 'views/utils/narrow-window'
 import {
   airbaseAreaIdsSelector,
   fleetNameSelectorFactory,
@@ -104,6 +105,7 @@ export const FleetShipView = ({
   wideSupply,
   iconSlots,
   showFleetName,
+  lowProfile,
 }: {
   fleetId: number
   enableAvatar: boolean
@@ -111,6 +113,7 @@ export const FleetShipView = ({
   wideSupply?: boolean
   iconSlots?: boolean
   showFleetName?: boolean
+  lowProfile?: boolean
 }) => {
   const selector = React.useMemo(() => fleetShipViewDataSelectorFactory(fleetId), [fleetId])
   const { shipsId, isSpAttack } = useSelector((state: RootState) => selector(state))
@@ -128,6 +131,7 @@ export const FleetShipView = ({
             showSpAttackLabel={i === 0 && isSpAttack}
             wideSupply={wideSupply}
             iconSlots={iconSlots}
+            lowProfile={lowProfile}
             showSupplyCost={iconSlots && fleetId > 0 && wideSupply}
           />
         ))}
@@ -176,6 +180,7 @@ const ShipView: FC = () => {
     (state: RootState) => state.config?.poi?.appearance?.avatar ?? true,
   )
   const width = useSelector(shipRowWidthSelector)
+  const narrow = useSelector(isNarrowWindow)
 
   const [lastFleetId, setLastFleetId] = useState<number | null>(null)
   // With transitions off no deck transition ever ends to clear it, so ignore it outright
@@ -272,8 +277,9 @@ const ShipView: FC = () => {
                       enableAvatar={enableAvatar}
                       width={width}
                       // the wide gauges need this much to keep the equipment icons in view
-                      wideSupply={width >= 600}
+                      wideSupply={narrow || width >= 600}
                       iconSlots
+                      lowProfile={narrow}
                     />
                   </ShipDeck>
                 ),
