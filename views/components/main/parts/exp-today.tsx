@@ -41,6 +41,12 @@ const Table = styled.table`
   }
 `
 
+/* a long day is scrolled, so the past days below stay in sight */
+const Ships = styled.div`
+  max-height: 360px;
+  overflow-y: auto;
+`
+
 const Heading = styled.div`
   font-weight: 600;
   margin: 8px 0 2px;
@@ -59,6 +65,7 @@ const ExpDetail = ({ today }: { today: string }) => {
   const memberId = useSelector((state: RootState) => state.info?.basic?.api_member_id)
   const $ships = useSelector((state: RootState) => state.const?.$ships)
   const history = useExpHistory(memberId)
+  const [showAll, setShowAll] = useState(false)
   const day = history.days[today]
   const ships = countedShips(day).sort(([, a], [, b]) => gained(b.exp) - gained(a.exp))
   const past = Object.keys(history.days).sort().reverse().slice(0, PAST_DAYS)
@@ -67,24 +74,30 @@ const ExpDetail = ({ today }: { today: string }) => {
     <Content>
       <Heading>{t('main:ExpShipsToday')}</Heading>
       {ships.length ? (
-        <Table>
-          <tbody>
-            {ships.slice(0, TOP_SHIPS).map(([id, ship]) => {
-              const name = $ships?.[ship.shipId]?.api_name
-              return (
-                <tr key={id}>
-                  <td>{name ? t(`resources:${name}`) : id}</td>
-                  <td>{signed(gained(ship.exp))}</td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </Table>
+        <Ships>
+          <Table>
+            <tbody>
+              {(showAll ? ships : ships.slice(0, TOP_SHIPS)).map(([id, ship]) => {
+                const name = $ships?.[ship.shipId]?.api_name
+                return (
+                  <tr key={id}>
+                    <td>{name ? t(`resources:${name}`) : id}</td>
+                    <td>{signed(gained(ship.exp))}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </Table>
+        </Ships>
       ) : (
         <Muted>{t('main:ExpNoGain')}</Muted>
       )}
       {ships.length > TOP_SHIPS && (
-        <Muted>{t('main:ExpOtherShips', { count: ships.length - TOP_SHIPS })}</Muted>
+        <Button variant="minimal" size="small" onClick={() => setShowAll(!showAll)}>
+          {showAll
+            ? t('main:ExpTopShips', { count: TOP_SHIPS })
+            : t('main:ExpOtherShips', { count: ships.length - TOP_SHIPS })}
+        </Button>
       )}
       {past.length > 0 && (
         <>

@@ -6,6 +6,7 @@
   "ExpOtherShips": "Other ships: {{count}}",
   "ExpPastDays": "Last 7 days",
   "ExpShipsToday": "Ship experience today",
+  "ExpTopShips": "Show top {{count}} only",
   "ExpToday": "Today {{exp}}",
   "NosakiSupply": "Nosaki Supply",
   "NosakiSupplyReady": "Return to port to receive supplies",
