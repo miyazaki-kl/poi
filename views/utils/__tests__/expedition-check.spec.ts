@@ -38,6 +38,15 @@ describe('checkExpedition', () => {
     ])
   })
 
+  it('reports how many flagship and total levels are missing', () => {
+    const ships = [ship({ stype: 3, level: 12 }), ...fleet(4, { level: 3, equips: [DRUM] })]
+
+    expect(check(21, ships).shortages).toEqual([
+      { type: 'flagshipLevel', need: 15, lack: 3 },
+      { type: 'levelSum', need: 30, lack: 6 },
+    ])
+  })
+
   it('needs one of the escort compositions', () => {
     expect(check(5, fleet(4)).shortages.map((shortage) => shortage.type)).toEqual(['composition'])
     expect(check(5, [ship({ stype: 3 }), ...fleet(3)]).shortages).toEqual([])
@@ -68,13 +77,42 @@ describe('checkExpedition', () => {
 
     expect(check(21, escorted(3))).toMatchObject({
       greatSuccessRate: 6,
-      greatSuccessLack: { unsparkled: 5, drums: 1 },
+      greatSuccessLack: { unsparkled: 4, drums: 1 },
     })
     expect(check(21, escorted(4))).toMatchObject({
       greatSuccessRate: 41,
       greatSuccessLack: { drums: 0 },
     })
-    expect(check(21, escorted(2)).shortages).toEqual([{ type: 'drumCarriers', need: 3 }])
+    expect(check(21, escorted(2)).shortages).toEqual([{ type: 'drumCarriers', need: 3, lack: 1 }])
+  })
+
+  it.each([21, 37])('needs only four sparkled ships on drum expedition %i', (id) => {
+    const ships = [
+      ship({ stype: 3, cond: 50 }),
+      ship({ cond: 50, equips: [DRUM] }),
+      ...fleet(4, { equips: [DRUM] }),
+    ]
+
+    expect(check(id, ships).greatSuccessLack?.unsparkled).toBe(2)
+    expect(
+      check(
+        id,
+        ships.map((member, i) => (i < 4 ? { ...member, cond: 50 } : member)),
+      ),
+    ).toMatchObject({ greatSuccessRate: 100, greatSuccessLack: undefined })
+  })
+
+  it('caps the sparkle shortage at the unsparkled ships', () => {
+    const expedition = listedExpeditions.find(({ id }) => id === 21)!
+    const ships = [
+      ship({ stype: 3, cond: 50, equips: [DRUM, DRUM] }),
+      ...fleet(2, { equips: [DRUM] }),
+    ]
+
+    expect(
+      checkExpedition({ ...expedition, shipCount: 3, compositions: [{ CL: 1, DD: 2 }] }, ships)
+        .greatSuccessLack?.unsparkled,
+    ).toBe(2)
   })
 })
 
