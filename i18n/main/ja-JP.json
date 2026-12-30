@@ -6,6 +6,7 @@
   "ExpOtherShips": "ほか{{count}}隻",
   "ExpPastDays": "直近7日",
   "ExpShipsToday": "今日の艦娘の経験値",
+  "ExpTopShips": "上位{{count}}隻だけ表示",
   "ExpToday": "今日 {{exp}}",
   "NosakiSupply": "野埼給糧",
   "NosakiSupplyReady": "母港に戻ると給糧されます",
