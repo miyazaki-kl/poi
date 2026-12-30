@@ -49,7 +49,12 @@ import {
   isEventActive,
   shipPositions,
 } from 'views/utils/game-selector'
-import { getShipLabelStatus, getStatusStyle, selectShipAvatarColor } from 'views/utils/game-utils'
+import {
+  getCondStyle,
+  getShipLabelStatus,
+  getStatusStyle,
+  selectShipAvatarColor,
+} from 'views/utils/game-utils'
 import {
   constSelector,
   fcdShipTagColorSelector,
@@ -88,6 +93,7 @@ import {
   RowAvatar,
   RowIcon,
   ShipTile,
+  StatCell,
   TileGradient,
   TileFormTag,
   TileHP,
@@ -217,6 +223,14 @@ type ShipScene = 'organize' | 'remodel'
  */
 type EquipScene = 'equip' | 'airbase'
 
+/**
+ * The picker's sort keys plus 対潜, which the game does not have. Under it there
+ * is no in-game page and row to report.
+ */
+type ShipListSortKey = ShipSortKey | 'asw'
+
+const aswOf = ({ ship }: ShipEntry): number => ship.api_taisen?.[0] ?? 0
+
 interface Result<T> {
   entry: T
   position: SelectorPosition | undefined
@@ -334,6 +348,12 @@ const ShipResultRow = ({
           <StatusLabel label={labelStatus} />
         </TileStatusLabel>
       </ShipTile>
+      <StatCell>
+        {t('main:ASW')} <b>{aswOf(entry)}</b>
+      </StatCell>
+      <StatCell>
+        cond <b className={getCondStyle(ship.api_cond ?? 0)}>{ship.api_cond ?? 0}</b>
+      </StatCell>
       <Tooltip
         content={planned ? t('main:RemoveFromTrainingPlan') : t('main:AddToTrainingPlan')}
         position={Position.TOP}
@@ -444,7 +464,7 @@ const GlobalSearchPanel = ({
   const [query, setQuery] = useState(initialQuery ?? '')
   const [tabs, setTabs] = useState<number[] | null>(null)
   const [tag, setTag] = useState<ShipTagFilter>('all')
-  const [sortKey, setSortKey] = useState<ShipSortKey>(1)
+  const [sortKey, setSortKey] = useState<ShipListSortKey>(1)
   const [shipScene, setShipScene] = useState<ShipScene>('organize')
   const [equipCategory, setEquipCategory] = useState(ALL_EQUIPS_CATEGORY)
   const [equipScene, setEquipScene] = useState<EquipScene>('equip')
@@ -532,15 +552,26 @@ const GlobalSearchPanel = ({
     // exist on that screen, so none of them are consulted here either.
     const list = remodelScene
       ? buildRemodelList(shipEntries, fleets)
-      : buildShipList(shipEntries, { tabs: activeTabs, tag: effectiveTag, sortKey }, tables)
+      : buildShipList(
+          shipEntries,
+          { tabs: activeTabs, tag: effectiveTag, sortKey: sortKey === 'asw' ? 1 : sortKey },
+          tables,
+        )
+    // A stable sort, so ships with equal 対潜 stay in Lv order.
+    const aswSort = !remodelScene && sortKey === 'asw'
+    if (aswSort) list.sort((a, b) => aswOf(b) - aswOf(a))
     const positions: Map<number, SelectorPosition | RemodelPosition> = remodelScene
       ? buildRemodelPositions(shipEntries, fleets)
-      : shipPositions(list)
+      : aswSort
+        ? new Map()
+        : shipPositions(list)
     // Ships matching by their own name come first, in list order; ships found
     // only through another form of the same ship follow them.
     const direct: ShipResult[] = []
     const viaFamily: ShipResult[] = []
     for (const entry of list) {
+      // Unlocked ships are hidden after numbering, as the game still lists them.
+      if (!entry.ship.api_locked) continue
       if (plannedOnly && !planned.has(entry.ship.api_id)) continue
       if (shipScope && !shipTakesEquip(entry, shipScope, shipScopeSlot, constState, tables)) {
         continue
@@ -842,11 +873,14 @@ const GlobalSearchPanel = ({
               onSelect={setSortKey}
               disabled={remodelScene}
               title={remodelScene ? t('main:The remodel screen has no sort') : undefined}
-              width="7em"
-              options={SHIP_SORT_KEYS.map((key) => ({
-                value: key,
-                label: translateSortCaption(t, SHIP_SORT_KEY_NAMES[key]),
-              }))}
+              width="8em"
+              options={[
+                ...SHIP_SORT_KEYS.map((key) => ({
+                  value: key as ShipListSortKey,
+                  label: translateSortCaption(t, SHIP_SORT_KEY_NAMES[key]),
+                })),
+                { value: 'asw' as ShipListSortKey, label: translateSortCaption(t, '対潜') },
+              ]}
             />
             {/* The game only offers the sortie-tag filter while an event runs */}
             <FilterSelect

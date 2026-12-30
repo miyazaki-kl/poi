@@ -220,6 +220,14 @@ export const TileHP = styled.span`
   text-align: right;
 `
 
+/** 対潜 and cond, fixed width so they line up down the list. */
+export const StatCell = styled.span`
+  flex: 0 0 auto;
+  width: 5em;
+  text-align: right;
+  white-space: nowrap;
+`
+
 /**
  * Wide enough for the tag Blueprint draws inside it — at the mini panel's 18px
  * the icon is clipped, since that column carries no tag of its own.

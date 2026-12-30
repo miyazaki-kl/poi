@@ -607,3 +607,32 @@ export const LanguageSwitchWhileOpen = {
     </Frame>
   ),
 } satisfies Story
+
+/** Unlocked ships are left out, and 対潜 is a sort key of its own. */
+export const LockedShipsSortedByAsw = {
+  parameters: {
+    portState: createPresetPortState({ info: { ships: { 2: { api_locked: 0 } } } }),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await openSearch(canvasElement, 'ship')
+    expect(canvas.getByText(shownCount(5))).toBeVisible()
+    expect(canvas.queryByText(resourceName('大和改二'))).toBeNull()
+
+    await userEvent.click(canvas.getByRole('button', { name: i18next.t('main:Sort Lv') }))
+    await userEvent.click(
+      await within(document.body).findByRole('menuitem', { name: i18next.t('main:Sort 対潜') }),
+    )
+    // 秋月改 has the highest 対潜 of the preset roster.
+    await waitFor(() =>
+      expect(getBackdrop(canvasElement)?.querySelector('[title="秋月改"]')).toBe(
+        getBackdrop(canvasElement)?.querySelector('[title]'),
+      ),
+    )
+  },
+  render: () => (
+    <Frame>
+      <GlobalSearch />
+    </Frame>
+  ),
+} satisfies Story
