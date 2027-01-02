@@ -2,7 +2,7 @@ import type { RootState } from 'views/redux/reducer-factory'
 import type { CountdownNotifyOptions } from 'views/utils/notifiers'
 import type { ShipData } from 'views/utils/selectors'
 
-import { Classes, Colors, Icon, Position, Tooltip } from '@blueprintjs/core'
+import { Classes, Colors, Icon, Position, Tag, Tooltip } from '@blueprintjs/core'
 import path from 'path'
 import React, {
   createContext,
@@ -775,6 +775,7 @@ export const FleetStat = memo((props: FleetStatProps) => {
             <StatLine>
               <FleetName className="fleet-stat-name">{fleetName}</FleetName>
               {sortieLocation && <span>{t('main:FleetSortieLocation', sortieLocation)}</span>}
+              {sortieLocation?.boss && <Tag intent="danger">{t('main:Boss')}</Tag>}
             </StatLine>
           )}
         </StatLines>

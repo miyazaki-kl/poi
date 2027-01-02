@@ -14,7 +14,12 @@ const state = {
 
 it('shows the current node and step only for the named, full first fleet on sortie', () => {
   const props = { fleetId: 0, showName: true }
-  expect(getFleetSortieLocation(state, props)).toEqual({ map: '2-3', node: 'C', count: 2 })
+  expect(getFleetSortieLocation(state, props)).toEqual({
+    map: '2-3',
+    node: 'C',
+    count: 2,
+    boss: false,
+  })
   expect(getFleetSortieLocation({ ...state, fcd: { map: {} } }, props)?.node).toBe(8)
   expect(getFleetSortieLocation(state, { ...props, fleetId: 1 })).toBeUndefined()
   expect(getFleetSortieLocation(state, { ...props, isMini: true })).toBeUndefined()
