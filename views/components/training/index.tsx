@@ -5,6 +5,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import { styled } from 'styled-components'
 import { MaterialIcon } from 'views/components/etc/icon'
+import { CondPill } from 'views/components/ship-parts/gauges'
 import { constSelector, shipsSelector } from 'views/utils/selectors'
 import { remainingRemodels, remodelCost, totalExpForLevel } from 'views/utils/training-plan'
 
@@ -41,6 +42,15 @@ const PlanTable = styled(HTMLTable)`
   /* the table layout is fixed, so the card's column has to be named */
   th.ship {
     width: 252px;
+  }
+
+  th.cond {
+    width: 72px;
+  }
+
+  th.cond,
+  td.cond {
+    text-align: center;
   }
 
   /* narrow number columns leave the room to the costs */
@@ -115,6 +125,7 @@ const TrainingView = () => {
         <thead>
           <tr>
             <th className="ship">{t('main:Ships')}</th>
+            <th className="cond">cond</th>
             <th>{t('main:RemodelTo')}</th>
             <th className="number level">{t('main:RemodelLevel')}</th>
             <th className="number exp">{t('main:ExpToRemodel')}</th>
@@ -136,6 +147,11 @@ const TrainingView = () => {
                     {index === 0 && (
                       <td rowSpan={rows.length}>
                         <TrainingShipCard shipId={ship.api_id} />
+                      </td>
+                    )}
+                    {index === 0 && (
+                      <td className="cond" rowSpan={rows.length}>
+                        <CondPill cond={ship.api_cond ?? 49} />
                       </td>
                     )}
                     {stage ? (

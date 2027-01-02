@@ -138,6 +138,7 @@
   "Resupply Needed": "Resupply needed",
   "In Sortie": "In Sortie",
   "FleetSortieLocation": "{{map}} Node {{node}} (Stop {{count}})",
+  "Boss": "Boss",
   "Ship tag": "Ship tag",
   "Shot down": "Shot down: {{count}}",
   "Modifier": "Modifier: {{count}}",

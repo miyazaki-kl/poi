@@ -133,6 +133,7 @@
   "Resupply Needed": "補給不足",
   "In Sortie": "出撃中",
   "FleetSortieLocation": "{{map}} {{node}}マス（{{count}}マス目）",
+  "Boss": "ボス",
   "Ship tag": "出撃限定",
   "Slow": "低速",
   "Fast": "高速",
